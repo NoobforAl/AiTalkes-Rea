@@ -10,7 +10,7 @@
 </head>
 <body>
 <div id="chrome">
-  <div id="re-progress" class="off" aria-label="Reverse engineering progress"></div>
+  <nav id="re-progress" class="off" aria-label="Reverse engineering progress"></nav>
   <div id="footer"><span class="label">Reverse Engineering with AI</span><span class="num"></span></div>
 </div>
 
@@ -20,40 +20,53 @@
 <section class="cover" data-anim="cover">
   <div class="blob"></div><div class="blob2"></div>
   <div class="deco" aria-hidden="true">
-    <div class="bar"><i></i> weak_encrypt</div>
-    <span class="r"><b>0x140001177</b> div qword [var_10h]</span>
-    <span class="r"><b>0x140001180</b> lea rcx, str.S3cr3t_</span>
-    <span class="r hot"><b>0x14000118b</b> xor eax, ecx</span>
-    <span class="r"><b>0x14000118d</b> add eax, 7</span>
+    <div class="bar"><i></i> FUN_140001130</div>
+    <span class="r"><b>0x140001177</b> DIV qword ptr [RSP + 0x10]</span>
+    <span class="r"><b>0x140001180</b> LEA RCX,[0x140003000]</span>
+    <span class="r hot"><b>0x14000118b</b> XOR EAX,ECX</span>
+    <span class="r"><b>0x14000118d</b> ADD EAX,0x7</span>
   </div>
   <span class="badge tag">AI Talks · Reverse Engineering</span>
   <h1>Reverse Engineering<br><span class="green">with AI</span></h1>
-  <p class="sub">From manual analysis with Radare2 to an AI agent with REA</p>
+  <p class="sub">From manual analysis with Ghidra to an AI agent with REA</p>
 </section>
 
 <!-- 1b · Contents -->
 <section class="frame" data-anim="toc">
   <h2>Contents</h2>
   <ol class="toc">
-    <li><a href="#/why"><span class="no">1</span><span class="tx"><b>Why reverse engineering</b><small>Understanding a program without its source</small></span></a></li>
+    <li><a href="#/why"><span class="no">1</span><span class="tx"><b>Why reverse engineering</b><small>Who does it, and what we do today</small></span></a></li>
     <li><a href="#/target"><span class="no">2</span><span class="tx"><b>The target</b><small>A C program with weak cryptography</small></span></a></li>
-    <li><a href="#/manual"><span class="no">3</span><span class="tx"><b>Manual analysis with Radare2</b><small>Six steps, from recon to the key</small></span></a></li>
+    <li><a href="#/manual"><span class="no">3</span><span class="tx"><b>Manual analysis with Ghidra</b><small>Six steps, from recon to the key</small></span></a></li>
     <li><a href="#/agent"><span class="no">4</span><span class="tx"><b>AI agent with REA</b><small>The same target, driven by one prompt</small></span></a></li>
-    <li><a href="#/hard"><span class="no">5</span><span class="tx"><b>A harder target</b><small>Stripped, static, hidden key, decoys</small></span></a></li>
-    <li><a href="#/verify"><span class="no">6</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
-    <li><a href="#/summary"><span class="no">7</span><span class="tx"><b>Summary</b><small>Manual, agent, hybrid</small></span></a></li>
+    <li><a href="#/todo"><span class="no">5</span><span class="tx"><b>A todo app with SQLite</b><small>Find the schema and two bugs</small></span></a></li>
+    <li><a href="#/hard"><span class="no">6</span><span class="tx"><b>A harder target</b><small>Stripped, static, hidden key, decoys</small></span></a></li>
+    <li><a href="#/qa"><span class="no">7</span><span class="tx"><b>Questions</b><small>Five to ask the room</small></span></a></li>
+    <li><a href="#/verify"><span class="no">8</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
+    <li><a href="#/summary"><span class="no">9</span><span class="tx"><b>Summary</b><small>Manual, agent, hybrid</small></span></a></li>
   </ol>
 </section>
 
 <!-- 2 · Why -->
 <section id="why" class="frame" data-anim="stagger">
-  <h2>Reverse engineering: understanding without source code</h2>
+  <h2>Understanding a program without its source</h2>
   <div class="cards">
     <div class="card"><h3>1 · We read the binary</h3><p>All we have is an executable; there is no source.</p></div>
     <div class="card"><h3>2 · We recover the behavior</h3><p>We rebuild the strings, functions and algorithm.</p></div>
     <div class="card soft"><h3>3 · AI helps</h3><p>An agent runs the tools itself and summarizes the results.</p></div>
   </div>
   <div class="callout">Today we take one target apart twice: <span class="green">once by hand, once with an agent.</span></div>
+</section>
+
+<!-- 2b · Who does RE -->
+<section class="frame" data-anim="stagger">
+  <h2>Who reverse engineers, and why</h2>
+  <div class="cards two dense">
+    <div class="card"><h3>Malware analysis</h3><p>Work out what a sample does, so it can be detected and stopped.</p><p class="eg">2017: WannaCry's kill switch was found by reading its code.</p></div>
+    <div class="card"><h3>Vulnerability research</h3><p>Find the bug when there is no source.</p><p class="eg">Patch diffing: compare a binary before and after an update to see what was fixed.</p></div>
+    <div class="card"><h3>Interoperability</h3><p>Make software work with a closed format or API.</p><p class="eg">Wine runs Windows programs by re-implementing their APIs.</p></div>
+    <div class="card soft"><h3>Legacy code and CTFs</h3><p>Recover the logic of code whose source is lost; practice on crackmes.</p><p class="eg">Today's targets are exercises of exactly this kind.</p></div>
+  </div>
 </section>
 
 <!-- 3 · Target overview -->
@@ -105,12 +118,12 @@
 <!-- 3d · After compile -->
 <section class="frame" data-anim="map">
   <h2>After compiling: the same code as disassembly</h2>
-  <div class="maphead"><span>Source (C)</span><span></span><span>Disassembly (radare2)</span></div>
-  <div class="maprow"><div class="ltr">klen = strlen(KEY)</div><div class="arrow">→</div><div class="ltr hlc">mov qword [var_10h], 7</div></div>
-  <div class="maprow"><div class="ltr">i % klen</div><div class="arrow">→</div><div class="ltr hlc">div qword [var_10h]</div></div>
-  <div class="maprow"><div class="ltr">KEY[...]</div><div class="arrow">→</div><div class="ltr hlc">lea rcx, str.S3cr3t_</div></div>
-  <div class="maprow"><div class="ltr">buf[i] ^ KEY[..]</div><div class="arrow">→</div><div class="ltr hlc">xor eax, ecx</div></div>
-  <div class="maprow"><div class="ltr">... + 7</div><div class="arrow">→</div><div class="ltr hlc">add eax, 7</div></div>
+  <div class="maphead"><span>Source (C)</span><span></span><span>Disassembly (Ghidra)</span></div>
+  <div class="maprow"><div class="ltr">klen = strlen(KEY)</div><div class="arrow">→</div><div class="ltr hlc">MOV qword ptr [RSP + 0x10],0x7</div></div>
+  <div class="maprow"><div class="ltr">i % klen</div><div class="arrow">→</div><div class="ltr hlc">DIV qword ptr [RSP + 0x10]</div></div>
+  <div class="maprow"><div class="ltr">KEY[...]</div><div class="arrow">→</div><div class="ltr hlc">LEA RCX,[0x140003000]</div></div>
+  <div class="maprow"><div class="ltr">buf[i] ^ KEY[..]</div><div class="arrow">→</div><div class="ltr hlc">XOR EAX,ECX</div></div>
+  <div class="maprow"><div class="ltr">... + 7</div><div class="arrow">→</div><div class="ltr hlc">ADD EAX,0x7</div></div>
   <div class="callout">The compiler turned <code>strlen(KEY)</code> into <span class="green">7</span> at build time.</div>
 </section>
 
@@ -118,46 +131,57 @@
 <section id="manual" class="divider" data-anim="divider">
   <div class="blob"></div>
   <div class="big-n">1</div>
-  <h2>Manual analysis with <span class="green">Radare2</span></h2>
+  <h2>Manual analysis with <span class="green">Ghidra</span></h2>
   <p class="muted">Six steps, six commands, one human</p>
 </section>
 
-<!-- 4b · Recording: radare2 -->
+<!-- 4a · Ghidra GUI -->
+<section class="frame" data-anim="stagger">
+  <h2>Ghidra on a projector: one command per target</h2>
+  <div class="term"><div class="bar"><i></i> open a target in the Ghidra window</div><div class="body"><span class="p">$</span> make ghidra-easy<br><span class="p">$</span> make ghidra-todo<br><span class="p">$</span> make ghidra-hard</div></div>
+  <div class="cards">
+    <div class="card"><h3>Opens by itself</h3><p>The program is imported once, then opened in the CodeBrowser.</p></div>
+    <div class="card"><h3>Readable</h3><p>Light theme, black bold text, bigger fonts and a UI scale.</p></div>
+    <div class="card soft"><h3>Your Ghidra is safe</h3><p>Own settings in ghidra-settings/. Make it bigger: GHIDRA_UI_SCALE=1.5</p></div>
+  </div>
+</section>
+
+<!-- 4b · Recording: Ghidra -->
 <section class="frame" data-anim="cast" data-cast="manual" data-phase="1">
-  <h2>Recording: a real radare2 session</h2>
-  <div class="term"><div class="bar"><i></i> <span class="cast-title">r2</span></div><div class="body cast-body"></div></div>
+  <h2>Recording: a real Ghidra session</h2>
+  <div class="term"><div class="bar"><i></i> <span class="cast-title">ghidra</span></div><div class="body cast-body"></div></div>
   <p class="muted cast-meta" style="font-size:28px"></p>
 </section>
 
 <!-- 5 · Recon + strings -->
 <section class="frame" data-anim="term-recon" data-phase="1">
   <h2>Steps 1 and 2: recon and strings</h2>
-  <div class="term"><div class="bar"><i></i> r2 weakcrypt.exe</div>
+  <div class="term"><div class="bar"><i></i> Ghidra headless</div>
 <div class="body"><span class="cmd1"></span>
-<span class="o out1">arch     x86
-bits     64
-os       windows
-canary   false      <span class="k">← no stack canary</span>
-stripped false</span>
+<span class="o out1">format       Portable Executable (PE)
+language     x86:LE:64:default
+bits         64
+functions    67 (28 with a real name)   <span class="k">← not stripped</span></span>
 <span class="cmd2"></span>
-<span class="o out2">0  0x140003000  ascii  <span class="k">S3cr3t!</span>
-1  0x140003160  ascii  open secret.txt
-2  0x140003170  ascii  open secret.enc
-3  0x140003186  ascii  encrypted %zu bytes\n</span></div></div>
+<span class="o out2">140003000     7  "<span class="k">S3cr3t!</span>"
+140003160    15  "open secret.txt"
+140003170    15  "open secret.enc"
+140003186    20  "encrypted %zu bytes\n"</span></div></div>
   <div class="callout out3">One suspicious string: <span class="green">S3cr3t!</span> looks like a key.</div>
 </section>
 
 <!-- 6 · Functions -->
 <section class="frame" data-anim="flow" data-phase="3">
   <h2>Step 3: functions and execution flow</h2>
-  <div class="term"><div class="bar"><i></i> aaa ; afl</div>
-<div class="body"><span class="p">[0x140001000]&gt;</span> afl~main,fcn.140001130
-0x140001000   6   295  <span class="k">main</span>
-0x140001130   4   132  <span class="k">fcn.140001130</span></div></div>
+  <div class="term"><div class="bar"><i></i> make functions</div>
+<div class="body"><span class="p">$</span> make functions T=weakcrypt.exe Q=140001000,140001130
+# 67 functions, 2 match
+140001000     295  FUN_140001000  <span class="k">← main</span>
+140001130     132  FUN_140001130  <span class="k">← suspicious</span></div></div>
   <div class="flow">
     <div class="node"><b>fopen</b>Open input</div><div class="arrow">→</div>
     <div class="node"><b>fread</b>Read bytes</div><div class="arrow">→</div>
-    <div class="node key"><b>fcn.140001130</b>Suspicious: encrypts</div><div class="arrow">→</div>
+    <div class="node key"><b>FUN_140001130</b>Suspicious: encrypts</div><div class="arrow">→</div>
     <div class="node"><b>fwrite</b>Write output</div>
   </div>
 </section>
@@ -166,7 +190,7 @@ stripped false</span>
 <section class="frame" data-anim="asm" data-phase="4">
   <h2>Step 4: disassemble weak_encrypt</h2>
   <div class="split wide-l">
-    <div class="code" data-lang="asm" style="font-size:25px"><span class="ln">0x14000113e  mov qword [var_10h], 7</span><span class="ln">0x140001147  mov qword [var_8h], 0</span><span class="ln">0x140001155  cmp rax, qword [var_20h]</span><span class="ln">0x140001166  movzx eax, byte [rax+rcx]</span><span class="ln" data-note="n1">0x140001177  div qword [var_10h]</span><span class="ln" data-note="n2">0x140001180  lea rcx, str.S3cr3t_</span><span class="ln" data-note="n3">0x14000118b  xor eax, ecx</span><span class="ln" data-note="n4">0x14000118d  add eax, 7</span><span class="ln">0x14000119c  mov byte [rax+rcx], dl</span></div>
+    <div class="code" data-lang="asm" style="font-size:25px"><span class="ln">0x14000113e  MOV qword ptr [RSP + 0x10],0x7</span><span class="ln">0x140001147  MOV qword ptr [RSP + 0x8],0x0</span><span class="ln">0x140001155  CMP RAX,qword ptr [RSP + 0x20]</span><span class="ln">0x140001166  MOVZX EAX,byte ptr [RAX + RCX*0x1]</span><span class="ln" data-note="n1">0x140001177  DIV qword ptr [RSP + 0x10]</span><span class="ln" data-note="n2">0x140001180  LEA RCX,[0x140003000]</span><span class="ln" data-note="n3">0x14000118b  XOR EAX,ECX</span><span class="ln" data-note="n4">0x14000118d  ADD EAX,0x7</span><span class="ln">0x14000119c  MOV byte ptr [RAX + RCX*0x1],DL</span></div>
     <ul class="bullets notes">
       <li class="n1">Select the key byte: i % 7</li>
       <li class="n2">Load the constant key <span class="green">S3cr3t!</span></li>
@@ -178,20 +202,35 @@ stripped false</span>
 
 <!-- 7b · Control-flow graph -->
 <section class="frame" data-anim="graph" data-phase="4">
-  <h2>Step 4: the control-flow graph (<code>VV</code> in radare2)</h2>
+  <h2>Step 4: the control-flow graph</h2>
   <div class="cfg">
     <div class="cfg-graph"></div>
     <div class="cfg-notes card soft">
       <h3>Reading the graph</h3>
       <ul class="bullets">
         <li><b>Entry</b>: locals are set up, key length <code>7</code>, <code>i = 0</code></li>
-        <li><b>Loop head</b>: <code>cmp</code> + <code>jae</code> test <code>i &lt; len</code></li>
-        <li><b>Loop body</b>: <code>i % 7</code>, load the key byte, <span class="green">xor</span>, <span class="green">add 7</span>, store, <code>i++</code></li>
+        <li><b>Loop head</b>: <code>CMP</code> + <code>JNC</code> test <code>i &lt; len</code></li>
+        <li><b>Loop body</b>: <code>i % 7</code>, load the key byte, <span class="green">XOR</span>, <span class="green">ADD 7</span>, store, <code>i++</code></li>
         <li><b>Exit</b>: return to <code>main</code></li>
       </ul>
-      <p class="muted">Text version: <code>agf</code></p>
+      <p class="muted">As JSON: <code>make cfg</code></p>
     </div>
   </div>
+</section>
+
+<!-- 7c · Decompiler -->
+<section class="frame" data-anim="walk" data-phase="5">
+  <h2>Step 5: Ghidra's decompiler</h2>
+  <div class="split decomp">
+    <div class="code" data-lang="c"><span class="ln" data-step="1">void FUN_140001130(longlong param_1, ulonglong param_2)</span><span class="ln">{</span><span class="ln" data-step="2">  ulonglong local_20;</span><span class="ln"> </span><span class="ln" data-step="3">  for (local_20 = 0; local_20 &lt; param_2; local_20 = local_20 + 1) {</span><span class="ln" data-step="4">    *(byte *)(param_1 + local_20) =</span><span class="ln" data-step="4">        (*(byte *)(param_1 + local_20) ^ <b>"S3cr3t!"</b>[local_20 % 7]) + 7;</span><span class="ln">  }</span><span class="ln">}</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">Two arguments: the buffer and its length</li>
+      <li data-step="2">One local: the loop counter</li>
+      <li data-step="3">A loop over every byte</li>
+      <li data-step="4">XOR with a 7-byte key, then +7: the source, recovered</li>
+    </ul>
+  </div>
+  <div class="callout">What took us a page of assembly is <span class="green">one line of C.</span> Check it against the disassembly.</div>
 </section>
 
 <!-- 8 · Decrypt -->
@@ -215,10 +254,22 @@ stripped false</span>
   <h2>REA: an MCP server for reverse engineering</h2>
   <div class="cards">
     <div class="card"><h3>Gives agents tools</h3><p>Any MCP-compatible agent: Claude Code · Codex · Cursor and more.</p></div>
-    <div class="card"><h3>Analysis engines</h3><p>Ghidra · IDA · Hopper<br>and objdump · Rizin (fork of radare2)</p></div>
+    <div class="card"><h3>Analysis engines</h3><p>Ghidra · IDA · Hopper<br>pick one per target</p></div>
     <div class="card soft"><h3>Every result is evidence</h3><p>Recorded with an evidence_id and a SHA-256.</p></div>
   </div>
   <div class="term"><div class="bar"><i></i> install</div><div class="body"><span class="p">$</span> npx rea-agents setup</div></div>
+</section>
+
+<!-- 10b · Wiring REA -->
+<section class="frame" data-anim="stagger">
+  <h2>Wiring REA to Ghidra: four commands</h2>
+  <div class="steps">
+    <div class="step-card"><span class="n">1</span><b class="mono">make ghidra</b><p>Installs Ghidra 12.1.4 into tools/</p></div>
+    <div class="step-card"><span class="n">2</span><b class="mono">make rea-doctor</b><p>Checks that REA can use that Ghidra</p></div>
+    <div class="step-card"><span class="n">3</span><b class="mono">make rea-setup</b><p>Adds the MCP server and the REA skill to your agent</p></div>
+    <div class="step-card"><span class="n">4</span><b class="mono">paste a prompt</b><p>Any file in prompts/ (the agent never sees the answers)</p></div>
+  </div>
+  <div class="callout">One MCP entry (<code>.mcp.json</code>) starts <span class="green">scripts/rea.mjs</span>, which points REA at our Ghidra.</div>
 </section>
 
 <!-- 11 · Agent loop -->
@@ -245,9 +296,9 @@ stripped false</span>
   <h2>The difference: who decides?</h2>
   <div>
     <div class="lane"><div class="who">Manual</div><div class="chips" data-lane="manual">
-      <span class="chip mono human">iI</span><span class="chip mono human">izz</span><span class="chip mono human">afl</span><span class="chip mono human">pdf</span><span class="chip human">Algorithm</span><span class="chip human">Decrypt</span></div></div>
+      <span class="chip mono human">info</span><span class="chip mono human">strings</span><span class="chip mono human">functions</span><span class="chip mono human">disasm</span><span class="chip human">Algorithm</span><span class="chip human">Decrypt</span></div></div>
     <div class="lane"><div class="who green">Agent</div><div class="chips" data-lane="agent">
-      <span class="chip human">Prompt</span><span class="chip mono auto">iI</span><span class="chip mono auto">izz</span><span class="chip mono auto">afl</span><span class="chip mono auto">pdf</span><span class="chip auto">Report</span><span class="chip human">Review</span></div></div>
+      <span class="chip human">Prompt</span><span class="chip mono auto">info</span><span class="chip mono auto">strings</span><span class="chip mono auto">functions</span><span class="chip mono auto">disasm</span><span class="chip auto">Report</span><span class="chip human">Review</span></div></div>
   </div>
   <div class="cards two">
     <div class="card"><h3>Manual: <span class="stat" style="font-size:56px">6</span> human decisions</h3><p>Full control, but slow and repetitive.</p></div>
@@ -255,11 +306,35 @@ stripped false</span>
   </div>
 </section>
 
+<!-- 12b · Todo app: the schema -->
+<section id="todo" class="frame" data-anim="walk">
+  <h2>Sample 2: a todo app with SQLite</h2>
+  <div class="split wide-l" style="grid-template-columns: 1.5fr 1fr">
+    <div class="code" style="font-size:25px"><span class="ln" data-step="1">CREATE TABLE tasks (</span><span class="ln" data-step="1">  id INTEGER PRIMARY KEY AUTOINCREMENT,</span><span class="ln" data-step="1">  title TEXT NOT NULL,</span><span class="ln" data-step="1">  done INTEGER NOT NULL DEFAULT 0,</span><span class="ln" data-step="1">  priority INTEGER NOT NULL DEFAULT 1,</span><span class="ln" data-step="1">  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);</span><span class="ln"> </span><span class="ln" data-step="2">CREATE TABLE tags (</span><span class="ln" data-step="2">  task_id INTEGER NOT NULL</span><span class="ln" data-step="2">    REFERENCES tasks(id) ON DELETE CASCADE,</span><span class="ln" data-step="2">  name TEXT NOT NULL,</span><span class="ln" data-step="2">  PRIMARY KEY (task_id, name));</span><span class="ln"> </span><span class="ln" data-step="3">CREATE INDEX idx_tasks_done ON tasks(done, priority);</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">tasks: the main table, with a timestamp</li>
+      <li data-step="2">tags: a <span class="green">foreign key</span> back to tasks</li>
+      <li data-step="3">An index for the list order</li>
+    </ul>
+  </div>
+  <div class="callout">The whole schema is <span class="green">one string in the binary</span>: <code>make strings</code> finds it at once.</div>
+</section>
+
+<!-- 12c · Todo app: the bugs -->
+<section class="frame" data-anim="stagger">
+  <h2>Two bugs, found without the source</h2>
+  <div class="cards two">
+    <div class="card risk"><h3>Stack buffer overflow</h3><p class="mono sm">strcpy(buf, title);</p><p>buf is 64 bytes; <code>todo add</code> with a long title smashes the stack.</p></div>
+    <div class="card risk"><h3>SQL injection</h3><p class="mono sm">snprintf(sql, "... %s ...", id);</p><p><code>todo done "1 OR 1=1"</code> marks every task done.</p></div>
+  </div>
+  <div class="callout">The path: <span class="green">strings, then xrefs on the SQL string, then decompile.</span> Only <code>list</code> uses bound parameters.</div>
+</section>
+
 <!-- 13b · Hard sample -->
 <section id="hard" class="frame" data-anim="stagger">
   <h2>Sample 2: a hard target (vault)</h2>
   <div class="cards">
-    <div class="card"><h3>Stripped + static</h3><p>583 functions; most are libc and have no symbols.</p></div>
+    <div class="card"><h3>Stripped + static</h3><p>1,086 functions; only 7 have a name, the rest is libc.</p></div>
     <div class="card"><h3>Hidden key</h3><p>The key is never a string; it is decoded at runtime.</p></div>
     <div class="card soft"><h3>Custom cipher</h3><p>FNV-1a → xorshift64*<br>→ rotate + add</p></div>
   </div>
@@ -268,16 +343,27 @@ stripped false</span>
 
 <!-- 13c · Detection toolchain -->
 <section class="frame" data-anim="stagger">
-  <h2>Detection toolchain</h2>
+  <h2>Triage with Ghidra</h2>
   <div class="card"><table class="cmp compact">
-    <tr><td>file</td><td>ELF static, stripped</td><td>✔ Triage</td></tr>
-    <tr><td>strings</td><td>4,080 strings; only a fake key</td><td>✘ Misleading</td></tr>
-    <tr><td>entropy</td><td>6.21 → 7.92 bits/byte</td><td>✔ Packed (UPX)</td></tr>
-    <tr><td>YARA</td><td>AES S-box · FNV · xorshift</td><td>⚠ AES = decoy</td></tr>
-    <tr><td>capa</td><td>RC4 PRGA · FNV · XOR · djb2</td><td>⚠ Not RC4</td></tr>
-    <tr><td>FLOSS</td><td>Timeout &gt; 7 min</td><td>✘ Too slow (static)</td></tr>
-    <tr><td>Rizin</td><td>main @ 0x401930 · blob @ 0x4881a0</td><td>✔ Real answer</td></tr>
+    <tr><td>make info</td><td>ELF static · 1,086 functions, 7 named</td><td>✔ Triage</td></tr>
+    <tr><td>make strings</td><td>1,131 strings; only a fake key</td><td>✘ Misleading</td></tr>
+    <tr><td>make entropy</td><td>6.21 → 7.92 bits/byte</td><td>✔ Packed (UPX)</td></tr>
+    <tr><td>make search</td><td>AES S-box @ 0x4881c0</td><td>⚠ Decoy</td></tr>
+    <tr><td>make xrefs</td><td>fake key and S-box: no references</td><td>✔ Never used</td></tr>
+    <tr><td>make decompile</td><td>main @ 0x401930 · blob @ 0x4881a0</td><td>✔ Real answer</td></tr>
   </table></div>
+</section>
+
+<!-- 13d · Questions -->
+<section id="qa" class="frame" data-anim="stagger">
+  <h2>Questions for the room</h2>
+  <div class="qas">
+    <div class="qa"><span class="n">1</span><div><b>What does the loop do to each byte?</b><p>XOR with the repeating key S3cr3t!, then add 7.</p></div></div>
+    <div class="qa"><span class="n">2</span><div><b>Where is the key stored?</b><p>In .rdata as a constant string; strings finds it at once.</p></div></div>
+    <div class="qa"><span class="n">3</span><div><b>Why is this cipher weak?</b><p>Short, fixed key; both steps are reversible.</p></div></div>
+    <div class="qa"><span class="n">4</span><div><b>Why do we never run an unknown binary?</b><p>Static analysis is enough, and the file may be malware.</p></div></div>
+    <div class="qa"><span class="n">5</span><div><b>What can the agent get wrong?</b><p>It may claim things without evidence; check every evidence_id.</p></div></div>
+  </div>
 </section>
 
 <!-- 14 · Cautions -->
@@ -285,7 +371,7 @@ stripped false</span>
   <h2>Agents make mistakes too; verify the evidence</h2>
   <div class="cards two">
     <div class="card risk"><h3>Risk</h3><ul class="bullets"><li>Claims without evidence</li><li>Never execute an unknown file</li></ul></div>
-    <div class="card soft"><h3>Mitigation</h3><ul class="bullets"><li>Every claim needs an evidence_id</li><li>Binaries only, inside a sandbox</li></ul></div>
+    <div class="card soft"><h3>Mitigation</h3><ul class="bullets"><li>Every claim needs an evidence_id</li><li>Binaries only; analyze statically, never run them</li></ul></div>
   </div>
 </section>
 
@@ -293,11 +379,11 @@ stripped false</span>
 <section id="summary" class="frame" data-anim="stagger" data-phase="6">
   <h2>Summary</h2>
   <div class="cards">
-    <div class="card"><h3>Manual</h3><p>Deep understanding of every step with Radare2</p></div>
+    <div class="card"><h3>Manual</h3><p>Deep understanding of every step with Ghidra</p></div>
     <div class="card soft"><h3>Agent</h3><p>Speed and repeatability with REA</p></div>
     <div class="card"><h3>Hybrid</h3><p>The agent proposes; <span class="green">the human confirms.</span></p></div>
   </div>
-  <p class="muted" style="font-size:28px">github.com/morluto/rea</p>
+  <p class="muted" style="font-size:28px">REA: github.com/morluto/rea · Ghidra: ghidra-sre.org</p>
 </section>
 
 </div></div>

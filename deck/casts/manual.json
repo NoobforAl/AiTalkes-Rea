@@ -1,64 +1,78 @@
 {
- "tool": "radare2 6.2.4 +1 abi:152 @ windows-x86_64",
- "recordedAt": "2026-10-28T04:55:49.516Z",
- "target": "sample/weakcrypt.exe",
- "steps": [
-  {
-   "label": "Recon",
-   "phase": 1,
-   "cmd": "r2 weakcrypt.exe  ›  iI~arch,bits,os,canary,stripped",
-   "ms": 161,
-   "lines": [
-    "arch     x86",
-    "bits     64",
-    "canary   false",
-    "os       windows",
-    "stripped false"
-   ],
-   "trimmed": false
-  },
-  {
-   "label": "Strings",
-   "phase": 2,
-   "cmd": "r2 weakcrypt.exe  ›  iz~S3cr3t,secret,encrypted",
-   "ms": 159,
-   "lines": [
-    "0   0x00001600 0x140003000 7   8    .rdata  ascii S3cr3t!",
-    "1   0x00001760 0x140003160 15  16   .rdata  ascii open secret.txt",
-    "2   0x00001770 0x140003170 15  16   .rdata  ascii open secret.enc",
-    "3   0x00001786 0x140003186 20  21   .rdata  ascii encrypted %zu bytes\\n"
-   ],
-   "trimmed": false
-  },
-  {
-   "label": "Functions",
-   "phase": 3,
-   "cmd": "r2 weakcrypt.exe  ›  aaa; afl~main,fcn.140001130",
-   "ms": 231,
-   "lines": [
-    "0x140001000    6    295 main",
-    "0x140001130    4    132 fcn.140001130"
-   ],
-   "trimmed": false
-  },
-  {
-   "label": "Disassemble",
-   "phase": 4,
-   "cmd": "r2 weakcrypt.exe  ›  aaa; pdf @ 0x140001130",
-   "ms": 209,
-   "lines": [
-    "0x140001177      div qword [var_10h]",
-    "0x14000117c      mov eax, dword [var_4h]",
-    "; section..rdata",
-    "; 0x140003000",
-    "; \"S3cr3t!\"",
-    "0x140001180      lea rcx, str.S3cr3t_",
-    "0x140001187      movsx ecx, byte [rcx + rdx]",
-    "0x14000118b      xor eax, ecx",
-    "0x14000118d      add eax, 7"
-   ],
-   "trimmed": true,
-   "total": 38
-  }
- ]
+	"tool": "Ghidra 12.1.4 headless",
+	"recordedAt": "2026-12-07T22:33:26.401Z",
+	"target": "sample/weakcrypt.exe",
+	"steps": [
+		{
+			"label": "Recon",
+			"phase": 1,
+			"cmd": "make info T=targets/easy/weakcrypt.exe",
+			"ms": 34974,
+			"lines": [
+				"format       Portable Executable (PE)",
+				"language     x86:LE:64:default",
+				"bits         64",
+				"endian       little",
+				"entry point  140001580  entry"
+			],
+			"trimmed": true
+		},
+		{
+			"label": "Strings",
+			"phase": 2,
+			"cmd": "make strings T=targets/easy/weakcrypt.exe Q=s3cr3t,secret,encrypted",
+			"ms": 37145,
+			"lines": [
+				"140003000     7  \"S3cr3t!\"",
+				"140003160    15  \"open secret.txt\"",
+				"140003170    15  \"open secret.enc\"",
+				"140003186    20  \"encrypted %zu bytes\\n\""
+			],
+			"trimmed": false
+		},
+		{
+			"label": "Functions",
+			"phase": 3,
+			"cmd": "make functions T=targets/easy/weakcrypt.exe Q=140001000,140001130",
+			"ms": 38336,
+			"lines": [
+				"# 67 functions, 2 match",
+				"140001000     295  FUN_140001000",
+				"140001130     132  FUN_140001130"
+			],
+			"trimmed": false
+		},
+		{
+			"label": "Disassemble",
+			"phase": 4,
+			"cmd": "make disasm T=targets/easy/weakcrypt.exe F=0x140001130",
+			"ms": 43206,
+			"lines": [
+				"0x140001177  DIV qword ptr [RSP + 0x10]",
+				"0x14000117c  MOV EAX,dword ptr [RSP + 0x4]",
+				"0x140001180  LEA RCX,[0x140003000]",
+				"0x140001187  MOVSX ECX,byte ptr [RCX + RDX*0x1]",
+				"0x14000118b  XOR EAX,ECX",
+				"0x14000118d  ADD EAX,0x7"
+			],
+			"trimmed": true
+		},
+		{
+			"label": "Decompile",
+			"phase": 5,
+			"cmd": "make decompile T=targets/easy/weakcrypt.exe F=0x140001130",
+			"ms": 52104,
+			"lines": [
+				"void FUN_140001130(longlong param_1,ulonglong param_2)",
+				"{",
+				"  ulonglong local_20;",
+				"  for (local_20 = 0; local_20 < param_2; local_20 = local_20 + 1) {",
+				"    *(byte *)(param_1 + local_20) = (*(byte *)(param_1 + local_20) ^ \"S3cr3t!\"[local_20 % 7]) + 7;",
+				"  }",
+				"  return;",
+				"}"
+			],
+			"trimmed": false
+		}
+	]
 }

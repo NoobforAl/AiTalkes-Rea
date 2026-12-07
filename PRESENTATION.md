@@ -17,11 +17,11 @@
 
 ## 2. Tools Used in This Presentation
 
-- **Ghidra** (graph view of functions and cross-references)
-- **radare2** (command-line analysis, scriptable)
-- Many other tools exist (IDA, Binary Ninja, Cutter), but we focus on these two.
+- **Ghidra** (disassembler, decompiler, graph view of functions and cross-references; also runs headless, so it can be scripted and driven by an agent)
+- **REA** (an MCP server that lets an AI agent run the analysis tools)
+- Many other tools exist (IDA, Binary Ninja, radare2, Cutter), but we focus on these.
 
-> **[AGENT: confirm the tool names in the original notes ("Rea", "Gidra", "Radar2") match Ghidra and radare2, and keep naming consistent in all slides.]**
+> **[AGENT: confirm the tool names in the original notes ("Rea", "Gidra") match REA and Ghidra, and keep naming consistent in all slides. radare2 is no longer used.]**
 
 ## 3. Methodology
 
@@ -41,11 +41,11 @@ Recon -> Analysis -> Validation -> Report
 
 - Walk through each stage of the workflow on a simple crypto binary (XOR plus a fixed shift).
 - Explain the logic step by step.
-- Show the **control-flow graph (CFG)** as it appears in Ghidra or radare2: basic blocks (hex addresses / assembly)
+- Show the **control-flow graph (CFG)** as it appears in Ghidra: basic blocks (hex addresses / assembly)
   connected by jump and branch edges.
 
 > **[AGENT NOTE: The slides already contain a Ghidra-style graph showing relationships between code blocks (by
-> address). Generate a matching CFG for this example (e.g., Graphviz/DOT or the radare2 `agf` output) and make sure
+> address). Generate a matching CFG for this example (e.g., Graphviz/DOT or the Ghidra headless output of `make cfg`) and make sure
 > the block addresses in the graph match the actual binary.]**
 
 ## 5. Audience Interaction (Q&A)
@@ -64,8 +64,8 @@ Recon -> Analysis -> Validation -> Report
 >
 > - `make build`: compile all example binaries
 > - `make stage1`: Stage 1 (Recon): `file`, `strings`, `checksec`, etc.
-> - `make stage2`: Stage 2 (Static analysis): radare2 commands / Ghidra headless
-> - `make stage3`: Stage 3 (Dynamic analysis): gdb or radare2 debugging
+> - `make stage2`: Stage 2 (Static analysis): Ghidra headless commands (`make info`, `make strings`, `make functions`, `make disasm`, `make decompile`)
+> - `make stage3`: Stage 3 (Dynamic analysis): gdb debugging
 > - `make stage4`: Stage 4 (Validation): confirm the findings (e.g., recover the key or password)
 > - `make graph`: generate and show the CFG
 > - `make clean`
@@ -79,15 +79,16 @@ Recon -> Analysis -> Validation -> Report
 
 Where this outline meets the repository:
 
-| Outline item                  | Status in the repo                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Example 1 (simple crypto)     | `sample/weakcrypt.c` (repeating-key XOR + 7, hard-coded file names: no CLI arguments); slides "Source 1/2", disassembly, decrypt demo            |
-| Example 2 (advanced code)     | `sample/hard/vault.c` (C), `sample/hard-go/` (Go), `sample/hard-rust/` (Rust): stripped, static, hidden key, anti-debug, decoys |
-| Tools                         | The deck uses **radare2** and **REA** (an MCP server, with Rizin/objdump). Ghidra is not installed here |
-| Stage names on the stepper    | Recon, Strings, Functions, Disassemble, Algorithm, Key (`PHASES` in `deck/js/app.js`)                   |
-| Demo `Makefile` stage targets | Not done yet. The current `Makefile` has `dev`, `install`, `sample`, `record`, `lab*`, `hard`, `triage` |
-| CFG / `agf` graph slide       | Done: slide "Step 4: the control-flow graph", drawn from `deck/casts/graph.json` (`make record`)        |
-| Real-world examples, Q&A set  | Not done yet                                                                                            |
+| Outline item                  | Status in the repo                                                                                                                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Example 1 (simple crypto)     | `sample/weakcrypt.c` (repeating-key XOR + 7, hard-coded file names: no CLI arguments); slides "Source 1/2", disassembly, decrypt demo                                                                                 |
+| Example 1b (easy, SQLite)     | `sample/todo/todo.c` (todo app, schema in one string, a `strcpy` overflow and SQL injection); slides "Sample 2: a todo app with SQLite" and "Two bugs"; answer key `solution/todo/ANSWER.md` |
+| Example 2 (advanced code)     | `sample/hard/vault.c` (C), `sample/hard-go/` (Go), `sample/hard-rust/` (Rust): stripped, static, hidden key, anti-debug, decoys                                                                                       |
+| Tools                         | The deck uses **Ghidra** (headless, driven by `make`) and **REA** (an MCP server). No Docker, no radare2                                                                                                              |
+| Stage names on the stepper    | Recon, Strings, Functions, Disassemble, Algorithm, Key (`PHASES` in `deck/js/app.js`)                                                                                                                                 |
+| Demo `Makefile` stage targets | Partly: `ghidra`, `targets`, `info`, `strings`, `functions`, `disasm`, `decompile`, `cfg`, `xrefs`, `search`, `entropy`, `triage` (see `make help`). No `stage1`..`stage4` banners and no dynamic-analysis target yet |
+| CFG / `agf` graph slide       | Done: slide "Step 4: the control-flow graph", drawn from `deck/casts/graph.json` (`make record`)                                                                                                                      |
+| Real-world examples, Q&A set  | Done: slide "Who reverse engineers, and why" (4 examples) and "Questions for the room" (5 questions with short answers)   |
 
 Conventions to keep when changing the code:
 
@@ -97,7 +98,7 @@ Conventions to keep when changing the code:
 - **Addresses depend on the build.** Disassembly addresses on the slides (`0x140001177`, `0x140001130`, ...) and the
   recordings in `deck/casts/` come from one particular `weakcrypt.exe`. After rebuilding the sample, run
   `make record` and re-check the slides that quote addresses.
-- **Syntax highlighting is automatic.** Code is colored by `deck/js/highlight.js` (C, x86 asm, r2 output). Mark a
+- **Syntax highlighting is automatic.** Code is colored by `deck/js/highlight.js` (C, x86 asm, command output). Mark a
   block with `data-lang="c"` or `data-lang="asm"`; do not add color spans by hand.
 - **Animated content must keep its space.** Use `autoAlpha` / `visibility` for reveals, never `display: none`, so the
   layout does not jump (this is why the recording terminals stack their steps in one grid cell).
@@ -106,7 +107,8 @@ Conventions to keep when changing the code:
 - **Language and layout:** English only, left-to-right. Code comments in English.
 - **Formatting:** run `npx prettier --write .` (config in `.prettierrc.json`). `deck/index.html` is ignored because
   the code blocks are whitespace-sensitive.
-- **Prompts are tested.** `make test-prompts-dry` checks every file in `prompts/` against the mounted targets and the
+- **Prompts are tested.** `make test-prompts-dry` checks every file in `prompts/` against the staged targets and the
   answer keys (`SPECS` in `scripts/test-prompts.mjs`); `make test-prompts` runs them all through Claude Code. When you
-  add a prompt or a sample, add its answer key to `SPECS`, mount its files in `docker-compose.yml`, and add it to
-  `docker/selftest.sh`.
+  add a prompt or a sample, add its answer key to `SPECS` and list its files in `TARGETS` in `scripts/targets.mjs`.
+- **No Docker.** Every task is a `make` target. Ghidra is installed into `tools/` by `make ghidra` and driven by
+  `scripts/ghidra.mjs` (a JDK 21+ is the only other requirement).

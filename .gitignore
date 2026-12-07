@@ -6,3 +6,13 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Ghidra install, its analysis cache, staged targets, prompt-test output, agent scratch files
+tools/
+ghidra-cache/
+ghidra-projects/
+ghidra-settings/
+targets/
+test-results/
+analysis/
+sample/hard-rust/target/

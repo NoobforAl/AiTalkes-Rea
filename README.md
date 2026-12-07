@@ -3,26 +3,27 @@
 ```
 DESIGN.md        Design system
 PRESENTATION.md  Talk outline (sample/draft) and notes for the code
-scripts/         record.mjs  (records real radare2 and REA sessions)
+Makefile         every task: slides, Ghidra analysis, sample builds, prompt tests (run `make help`)
+scripts/         ghidra.mjs (Ghidra headless driver) + ghidra/ReaDump.java (its Ghidra script), record.mjs,
+                 targets.mjs, build-samples.mjs, rea.mjs (REA launcher), test-prompts.mjs
 sample/          weakcrypt.c  simple sample (XOR + 7, fixed key, fixed file names)
+sample/todo/     todo.c       easy sample #2, C + SQLite todo app: recover the schema, find two bugs
 sample/hard/     vault.c      hard sample, C (stripped, static, encrypted key, anti-debug, decoys, UPX build)
 sample/hard-go/  main.go      hard sample, Go (Go runtime, pclntab, goroutines, SHA-256 KDF + Feistel, decoys, anti-debug)
 sample/hard-rust/ src/main.rs hard sample, Rust (LTO, compile-time key, modified ChaCha, decoys, anti-debug)
-docker/          Dockerfile + zshrc + rules/crypto.yar  (lab: radare2 + plugins, Rizin, capa, YARA, REA, zsh)
-docker-compose.yml  re and builder services
-.mcp.json        REA setup for Claude Code (runs inside Docker)
-prompts/         easy.md, hard.md, hard-go.md, hard-rust.md  (prompts for Claude)
-solution/        answers to the hard samples (spoilers; not mounted in the lab)
-scripts/         test-prompts.mjs  (runs every prompt through Claude Code and grades the answer)
+.mcp.json        REA setup for Claude Code (runs on this machine through scripts/rea.mjs)
+prompts/         easy.md, easy-todo.md, hard.md, hard-go.md, hard-rust.md  (prompts for Claude)
+solution/        answers to the hard and todo samples (spoilers; the prompts tell the agent not to read them)
 deck/            the slides (reveal.js + GSAP, left-to-right)
 ```
 
-## Run
+Everything runs from `make`; there is no Docker. You need `make`, Node 22+ and, for the analysis, a JDK 21+ (Ghidra's requirement).
+
+## Run the slides
 
 ```bash
-cd deck
-npm install        # first time only
-npm start          # http://localhost:8080
+make install       # first time only
+make dev           # http://localhost:8080
 ```
 
 - `?print-pdf` → PDF export (use the browser's Print; no animations)
@@ -30,69 +31,117 @@ npm start          # http://localhost:8080
 - `?end` → every animation at its final frame (for debugging)
 - Arrow keys / `Esc` (overview) / `F` (fullscreen)
 
-## Add a new slide
-
-In `deck/index.html`, add a `<section class="frame" data-anim="stagger" data-phase="3">`.
-`data-phase` (1 to 6) highlights that step on the reverse-engineering progress bar; `data-anim` is one of the
-keys of `anims` in `deck/js/app.js`. Colors and fonts live in `deck/css/theme.css` (the DESIGN.md tokens).
-
-## Recorded sessions
+## Analyze a binary with Ghidra
 
 ```bash
-make record        # node scripts/record.mjs → deck/casts/manual.json and agent.json
+make ghidra                                  # once: downloads Ghidra 12.1.4 into tools/ (or set GHIDRA_INSTALL_DIR)
+make targets                                 # copies only the binaries and ciphertext to targets/ (no sources, no plaintext)
+
+make info      T=targets/easy/weakcrypt.exe  # format, architecture, sections, entry point, function counts
+make strings   T=targets/easy/weakcrypt.exe Q=s3cr3t,secret
+make functions T=targets/easy/weakcrypt.exe Q=main,140001130     # or Q=top:20 for the 20 largest
+make disasm    T=targets/easy/weakcrypt.exe F=FUN_140001130       # name or 0xADDRESS
+make decompile T=targets/easy/weakcrypt.exe F=FUN_140001130       # Ghidra's decompiler, C output
+make cfg       T=targets/easy/weakcrypt.exe F=FUN_140001130       # basic blocks as JSON
+make xrefs     T=targets/hard/vault A=0x00401930                  # what references an address or function
+make search    T=targets/hard/vault HEX=4883ec28                  # byte pattern
+make entropy   T=targets/hard/vault.upx                            # Shannon entropy of the file
+make triage    T=targets/hard/vault                                # entropy + info + the 10 largest functions
 ```
 
-The "Recording" slides play these files back: the output and run times are real, and the typing is replayed.
-REA used `llvm-objdump` as its provider (Rizin could not be installed on this machine).
+Under the hood `scripts/ghidra.mjs` runs `analyzeHeadless` with `scripts/ghidra/ReaDump.java`. The first run on a binary
+imports and analyzes it (seconds for the PE, minutes for the static Go binary); the analyzed program is cached in
+`ghidra-cache/`, so every later command on that binary is fast. `GHIDRA_VERBOSE=1` prints Ghidra's full log.
+`make clean` removes the cache (not `tools/`).
 
-## Rebuild the sample
+## Ghidra window, readable on a projector
 
 ```bash
-cd sample
-clang -O0 -D_CRT_SECURE_NO_WARNINGS -fms-runtime-lib=dll -o weakcrypt.exe weakcrypt.c
-./weakcrypt.exe                                   # no arguments: reads secret.txt, writes secret.enc
-r2 -e bin.relocs.apply=true -c 'aaa; pdf @ 0x140001130' weakcrypt.exe
-npx rea-agents inspect-with-objdump ./weakcrypt.exe disassemble   # REA_OBJDUMP_COMMAND=llvm-objdump
+make ghidra-easy        # weakcrypt.exe
+make ghidra-todo        # todo.exe, the SQLite todo app
+make ghidra-hard        # vault           make ghidra-hard-upx   # vault.upx
+make ghidra-go          # vault-go        make ghidra-rust       # vault-rs
+make ghidra-gui T=targets/easy/secret.enc    # any file in targets/
 ```
 
-The function address (`0x140001130`) depends on the compiler.
+Each command opens the real Ghidra GUI **with the program already open in the CodeBrowser** (listing and decompiler),
+no file dialogs. The first time per app it imports and analyzes the binary into its own project,
+`ghidra-projects/<name>`; after that it reopens the project, so your renames and comments are still there.
+(`make clean` deletes `ghidra-projects/`, and with it your notes.)
 
-## Docker lab and REA in Claude Code
+The window uses its own settings (`ghidra-settings/`), so your own Ghidra setup is not touched: a high-contrast
+light theme (black text, darker comment and label colors), big bold monospaced listing and decompiler fonts, and
+a 1.25x UI scale for menus and icons. `GHIDRA_UI_SCALE=1.5 make ghidra-easy` makes everything bigger. The theme is
+`THEME` in `scripts/ghidra.mjs`; change it there, or in Ghidra under Edit > Theme. If no window opens, read
+`ghidra-settings/launch.log`. The launcher needs a JDK with `javac` and `jar` (it builds `scripts/ghidra/OpenGui.java`
+into a tiny Ghidra module on first use) and a repository path without spaces.
+
+To use your own Ghidra window instead, start `tools/ghidra_*/ghidraRun` (or `.bat`) and import any file from `targets/`.
+
+## REA in Claude Code
+
+REA is [github.com/morluto/rea](https://github.com/morluto/rea), the project this talk is about; the `rea-agents` npm package is
+built from that repository (`npm view rea-agents repository`).
+
+`.mcp.json` starts the REA MCP server with `node scripts/rea.mjs`, which runs `npx rea-agents@6.8.0 mcp` and points
+`GHIDRA_INSTALL_DIR` at the Ghidra that `make ghidra` installed (REA 6.8.0 supports Ghidra 12.1.x, which is why the
+installer is pinned to 12.1.4). Claude Code finds the file in the project root and asks for approval.
+Manual registration: `claude mcp add rea -- node scripts/rea.mjs`.
+
+This follows the [REA get-started guide](https://rea.tools/get-started/) (Node 22.23.4+/24.22.1+/26.12.1+, Ghidra as the provider):
 
 ```bash
-make lab-build        # once: build the image (radare2, Rizin 0.9.1, capa, FLOSS, YARA, REA 6.8.0)
-make hard             # build the hard C sample: sample/hard/vault, vault.upx, secret.enc
-make hard-go          # build the Go sample:   sample/hard-go/vault-go, secret.enc   (golang:1-alpine)
-make hard-rust        # build the Rust sample: sample/hard-rust/vault-rs, secret.enc (rust:1-alpine)
-make hard-all         # all three
-make lab-test         # self-test of the image: tools, r2 plugins, zsh, sandbox, visible targets
-make lab              # zsh + oh-my-zsh inside the lab (no network, read-only root, no capabilities)
-make triage T=targets/hard/vault
+make rea-doctor    # = rea doctor --provider ghidra: is Ghidra found through GHIDRA_INSTALL_DIR?
+make rea-setup     # = rea setup: REA's own installer; adds its MCP connection AND the REA investigation skill
+                   #   to the agents you pick (shows a plan, backs up your config, asks first). Then restart the agent.
 ```
 
-- Only compiled binaries and ciphertext under `/work/targets/{easy,hard}` are visible; source, plaintext and the answer are not in the lab.
-- File names in `vault.c` are fixed (`secret.txt` → `secret.enc`); the program takes no arguments, so a wrong name is impossible.
-- `.mcp.json` runs the REA server inside the container (`docker compose run --rm -T re rea-agents mcp`); Claude Code finds it in the project root and asks for approval. REA reaches `rizin` and `objdump` inside the same image, so paths match.
-- Manual user-level registration: `claude mcp add rea -- docker compose --project-directory B:/Projects/AiTalksSlides --progress quiet run --rm -T re rea-agents mcp`
-- Prompts: `prompts/easy.md`, `prompts/hard.md`, `prompts/hard-go.md`, `prompts/hard-rust.md`.
-- radare2 in the lab is the latest official release (6.2.4) with `r2ghidra` (`pdg`), `r2dec` (`pdd`), `r2frida` and `r2yara`, installed system-wide with `r2pm -gi` (the lab's `$HOME` is an empty tmpfs). `iaito` is a Qt GUI and needs a display, so it is not in the headless lab; install it on the host and open the files from `sample/`. `r2pipe` is available for Python scripting.
-- The shell is zsh with oh-my-zsh (config in `docker/zshrc`; bash is still there). Both live under `/opt`, so they work with the read-only root.
-- Answers (spoilers): `python solution/hard/solve.py`, `python solution/hard-go/solve.py`, `python solution/hard-rust/solve.py`.
+`.mcp.json` alone gives Claude Code the MCP tools for this repo. `make rea-setup` additionally installs the REA skill
+(a workflow for investigating software) into your personal Claude Code skills, which the guide recommends.
 
-## Testing the prompts
+## Prompts and how they are tested
+
+`prompts/easy.md`, `easy-todo.md`, `hard.md`, `hard-go.md`, `hard-rust.md` are written for an agent that uses the REA MCP
+server (Ghidra as its engine), can cross-check with `make`, and reads only `targets/`. `easy-todo.md` is a different kind
+of task: a small C todo app that stores its data in SQLite, and the job is to recover the database schema and find the
+bugs. Spoilers: `solution/todo/ANSWER.md`, `python solution/hard/solve.py`, `python solution/hard-go/solve.py`,
+`python solution/hard-rust/solve.py`.
 
 ```bash
-make test-prompts-dry              # free: every prompt has existing, mounted targets and an answer key
-make test-prompts                  # runs EVERY prompt through Claude Code + REA and grades the answers
+make test-prompts-dry              # free: every prompt has existing targets and an answer key
+make test-prompts                  # runs EVERY prompt through Claude Code and grades the answers
 make test-prompt P=hard-go         # one prompt
 make test-prompts ONLY=easy,hard BUDGET=3 TIMEOUT=20
 ```
 
-Each prompt is sent to `claude -p` with only the REA MCP server (`.mcp.json`), write access for the agent's own scripts,
-and no read access to `sample/` or `solution/`. A prompt passes when the answer contains the exact plaintext (read from
-`sample/**/secret.txt` by the grader) and names the algorithm (see `SPECS` in `scripts/test-prompts.mjs`). Results go to
-`test-results/<prompt>.md` and `test-results/summary.md`. Every prompt is a full agent session, so a complete run costs
-tokens (default cap $5 per prompt). Needs the lab image (`make lab-build`) and the built samples (`make hard-all`).
+Each prompt is sent to `claude -p` with the REA server from `.mcp.json`, permission to run `make` and Python and to write its own
+scripts, and no read access to `sample/` or `solution/`. A prompt passes when the answer contains the exact plaintext
+(read from `sample/**/secret.txt` by the grader) and names the algorithm (for `easy-todo`: the schema and both bugs) (see `SPECS` in `scripts/test-prompts.mjs`).
+Results go to `test-results/<prompt>.md` and `test-results/summary.md`. Every prompt is a full agent session, so a
+complete run costs tokens (default cap $5 per prompt). Needs Ghidra and a JDK.
 
-For `analyze/decompile`, REA only knows Ghidra, Hopper, IDA and Kuna; Rizin and objdump are available through
-`execute_rizin_command` and `inspect_with_objdump`. Ghidra is not installed in this image.
+## Recorded sessions
+
+```bash
+make record        # node scripts/record.mjs → deck/casts/manual.json, graph.json and agent.json
+```
+
+The "Recording" slides play these files back: the output and run times are real, and the typing is replayed.
+`manual.json` and `graph.json` come from Ghidra (`make ghidra` first). `agent.json` comes from REA with its Ghidra
+provider (`rea decompile ... --provider ghidra`), so both recordings use the same Ghidra.
+
+## Rebuild the samples
+
+```bash
+make sample        # sample/weakcrypt.exe with clang (any OS; the address 0x140001130 depends on the compiler)
+make todo          # sample/todo/todo.exe (todo on Linux): clang + the SDK's winsqlite3.lib on Windows, cc + libsqlite3 on Linux
+make hard          # Linux only: gcc + upx → sample/hard/vault, vault.upx, secret.enc
+make hard-go       # Linux only: go        → sample/hard-go/vault-go, secret.enc
+make hard-rust     # Linux only: cargo     → sample/hard-rust/vault-rs, secret.enc
+make hard-all      # all three
+```
+
+The hard samples are Linux ELF files that must run once to write `secret.enc`, so they build on Linux only
+(on Windows use WSL: `wsl make hard-all`). The built files are committed, so you only need this after editing a source.
+A rebuild changes addresses: re-run `make record` and re-check the slides that quote them.
+The sample programs take no arguments; their file names are fixed (`secret.txt` → `secret.enc`).
