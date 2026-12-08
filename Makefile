@@ -18,8 +18,9 @@ endif
 
 GHIDRA = node scripts/ghidra.mjs
 BIOME = npx -y @biomejs/biome@2.6.9
+TSC = npx -y -p typescript@5 tsc
 
-.PHONY: help dev install lint fix sample record clean ghidra ghidra-gui ghidra-easy ghidra-todo ghidra-hard ghidra-hard-upx ghidra-go ghidra-rust rea-doctor rea-setup targets info strings functions disasm decompile cfg xrefs search entropy triage todo hard hard-go hard-rust hard-all test-prompts test-prompts-dry test-prompt
+.PHONY: help dev install lint typecheck fix sample record clean ghidra ghidra-gui ghidra-easy ghidra-todo ghidra-hard ghidra-hard-upx ghidra-go ghidra-rust rea-doctor rea-setup targets info strings functions disasm decompile cfg xrefs search entropy triage todo hard hard-go hard-rust hard-all test-prompts test-prompts-dry test-prompt
 
 help:
 	@echo Slides:
@@ -27,6 +28,7 @@ help:
 	@echo   make install    install deck dependencies
 	@echo   make record     re-record the Ghidra and REA sessions into deck/casts
 	@echo   make lint       check formatting and lint rules with Biome, changes nothing
+	@echo   make typecheck  check the JSDoc types in deck/js with tsc, changes nothing
 	@echo   make fix        apply Biome formatting and safe lint fixes in place
 	@echo   make clean      remove deck/node_modules, targets/, ghidra-cache/, ghidra-projects/, ghidra-settings/ and test-results/. tools/ keeps Ghidra
 	@echo Analysis with Ghidra - headless, needs a JDK 21 or newer on PATH:
@@ -140,6 +142,9 @@ record:
 
 lint:
 	$(BIOME) check .
+
+typecheck: deck/node_modules
+	$(TSC) -p deck/jsconfig.json
 
 fix:
 	$(BIOME) check --write .

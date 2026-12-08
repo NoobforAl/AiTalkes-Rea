@@ -3,14 +3,25 @@
    The layout is for one loop shape: entry -> loop head -> (body -> back to head | exit). */
 import { esc, hlAsm } from './highlight.js';
 
+/** @typedef {import('./types.js').GraphBlock} GraphBlock */
+/** @typedef {import('./types.js').GraphData} GraphData */
+/** @typedef {import('./types.js').GraphRole} GraphRole */
+/** @typedef {import('./types.js').RenderedGraph} RenderedGraph */
+
 const NS = 'http://www.w3.org/2000/svg';
+/** @type {Record<GraphRole, string>} */
 const ROLE_TAG = { entry: 'entry', head: 'loop head', body: 'loop body', exit: 'exit' };
 const GAP_X = 165;
 const GAP_Y = 56;
+/** Order the blocks are added to the page. @type {GraphRole[]} */
+const ROLES = ['entry', 'head', 'body', 'exit'];
 
 /* find which block plays which part of the loop */
+/** @param {GraphBlock[]} blocks
+ * @returns {Record<GraphRole, GraphBlock>} */
 function classify(blocks) {
 	const by = new Map(blocks.map((b) => [b.addr, b]));
+	/** @param {string} a  hex address */
 	const num = (a) => Number.parseInt(a, 16);
 	const head = blocks.find(
 		(b) => b.jump && b.fail && blocks.some((o) => o.jump === b.addr && num(o.addr) > num(b.addr))
@@ -18,17 +29,22 @@ function classify(blocks) {
 	if (!head) {
 		throw new Error('graph.json: no loop found');
 	}
-	return {
-		entry: blocks[0],
-		head,
-		body: by.get(head.fail),
-		exit: by.get(head.jump),
-	};
+	const body = by.get(head.fail ?? '');
+	const exit = by.get(head.jump ?? '');
+	if (!body || !exit) {
+		throw new Error('graph.json: the loop head has no body or exit block');
+	}
+	return { entry: blocks[0], head, body, exit };
 }
 
+/** One basic block as a box with a header and its instructions.
+ * @param {GraphRole} role
+ * @param {GraphBlock} b
+ * @returns {HTMLElement} */
 function blockEl(role, b) {
 	const el = document.createElement('div');
 	el.className = `cfg-node ${role}`;
+	/** @param {import('./types.js').GraphIns} i */
 	const line = (i) => {
 		let hot = '';
 		if (i.hot) {
@@ -42,21 +58,27 @@ function blockEl(role, b) {
 	return el;
 }
 
+/** @param {string} tag
+ * @param {Record<string, string | number>} [attrs]
+ * @returns {SVGElement} */
 function svg(tag, attrs = {}) {
 	const el = document.createElementNS(NS, tag);
 	for (const [k, v] of Object.entries(attrs)) {
-		el.setAttribute(k, v);
+		el.setAttribute(k, String(v));
 	}
 	return el;
 }
 
 /* Draws the graph into `host` (must be visible, so the blocks can be measured). Returns the parts to animate. */
+/** @param {HTMLElement} host
+ * @param {GraphData} g
+ * @returns {RenderedGraph} */
 export function renderGraph(host, g) {
 	host.replaceChildren();
 	const roles = classify(g.blocks);
-	const nodes = {};
-	for (const [role, b] of Object.entries(roles)) {
-		nodes[role] = blockEl(role, b);
+	const nodes = /** @type {Record<GraphRole, HTMLElement>} */ ({});
+	for (const role of ROLES) {
+		nodes[role] = blockEl(role, roles[role]);
 		host.append(nodes[role]);
 	}
 
@@ -65,17 +87,20 @@ export function renderGraph(host, g) {
 		Object.entries(nodes).map(([r, el]) => [r, { w: el.offsetWidth, h: el.offsetHeight }])
 	);
 	const colW = Math.max(size.entry.w, size.head.w, size.exit.w);
+	/** @type {Record<GraphRole, { x: number, y: number }>} */
 	const pos = {
 		entry: { x: (colW - size.entry.w) / 2, y: 0 },
 		head: { x: (colW - size.head.w) / 2, y: size.entry.h + GAP_Y },
 		body: { x: colW + GAP_X, y: 0 },
+		exit: { x: 0, y: 0 }, // placed below, once the head's height is known
 	};
 	pos.exit = { x: (colW - size.exit.w) / 2, y: pos.head.y + size.head.h + GAP_Y };
-	for (const [r, p] of Object.entries(pos)) {
-		Object.assign(nodes[r].style, { left: `${p.x}px`, top: `${p.y}px` });
+	for (const r of ROLES) {
+		Object.assign(nodes[r].style, { left: `${pos[r].x}px`, top: `${pos[r].y}px` });
 	}
+	/** @param {GraphRole} r */
 	const box = (r) => ({ ...pos[r], ...size[r], r: pos[r].x + size[r].w, b: pos[r].y + size[r].h });
-	const [entry, head, body, exit] = ['entry', 'head', 'body', 'exit'].map(box);
+	const [entry, head, body, exit] = ROLES.map(box);
 	const width = body.r;
 	const height = Math.max(body.b, exit.b);
 	host.style.width = `${width}px`;
@@ -104,18 +129,25 @@ export function renderGraph(host, g) {
 	}
 	canvas.append(defs);
 
+	/** @type {SVGPathElement[]} */
 	const edges = [];
+	/** @type {HTMLElement[]} */
 	const labels = [];
+	/** @param {'flow' | 'true' | 'false' | 'back'} kind
+	 * @param {[number, number][]} pts  polyline corners
+	 * @param {{ text: string, x: number, y: number }} [label] */
 	const edge = (kind, pts, label) => {
 		let marker = kind;
 		if (kind === 'back') {
 			marker = 'flow';
 		}
-		const p = svg('path', {
-			class: `cfg-edge ${kind}`,
-			d: `M${pts.map(([x, y]) => `${x} ${y}`).join(' L')}`,
-			'marker-end': `url(#cfg-arrow-${marker})`,
-		});
+		const p = /** @type {SVGPathElement} */ (
+			svg('path', {
+				class: `cfg-edge ${kind}`,
+				d: `M${pts.map(([x, y]) => `${x} ${y}`).join(' L')}`,
+				'marker-end': `url(#cfg-arrow-${marker})`,
+			})
+		);
 		canvas.append(p);
 		edges.push(p);
 		if (label) {
@@ -131,7 +163,7 @@ export function renderGraph(host, g) {
 	const cx = colW / 2;
 	const xFalse = colW + 50;
 	const xBack = colW + 110;
-	const lastLn = nodes.body.lastElementChild;
+	const lastLn = /** @type {HTMLElement} */ (nodes.body.lastElementChild);
 	const jmpY = body.y + lastLn.offsetTop + lastLn.offsetHeight / 2;
 
 	// entry falls through into the loop head
@@ -177,6 +209,6 @@ export function renderGraph(host, g) {
 		nodeMap: nodes,
 		edges,
 		labels,
-		hot: [...host.querySelectorAll('.cfg-ln.hot')],
+		hot: /** @type {HTMLElement[]} */ ([...host.querySelectorAll('.cfg-ln.hot')]),
 	};
 }

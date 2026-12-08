@@ -1,0 +1,308 @@
+/* ---------- UI polish ---------- */
+/* title marker + footer */
+.reveal .slides section.frame > h2::before {
+	background: linear-gradient(180deg, var(--slide-accent-light), var(--slide-accent-dark));
+	width: 10px;
+}
+#footer {
+	background: linear-gradient(0deg, #fff 55%, rgba(255, 255, 255, 0));
+}
+#footer .label {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	direction: ltr;
+	font-weight: 600;
+	letter-spacing: 0.3px;
+}
+#footer .label::before {
+	content: "";
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--slide-accent);
+}
+#footer .num {
+	font-family: var(--slide-mono);
+	font-weight: 600;
+}
+.reveal .progress {
+	height: 8px;
+	background: var(--slide-accent-soft);
+}
+.reveal .progress span {
+	background: linear-gradient(90deg, var(--slide-accent-dark), var(--slide-accent-light));
+}
+
+/* cards */
+.card {
+	position: relative;
+	overflow: hidden;
+	border-color: var(--slide-border);
+	box-shadow:
+		0 10px 30px rgba(56, 142, 60, 0.08),
+		0 2px 6px rgba(0, 0, 0, 0.04);
+}
+.card::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	height: 8px;
+	background: linear-gradient(90deg, var(--slide-accent), var(--slide-accent-light));
+}
+.card.soft {
+	background: linear-gradient(160deg, var(--slide-accent-soft), #fff 130%);
+}
+.card.risk::before {
+	background: var(--slide-danger);
+}
+.card h3 {
+	margin-top: 8px;
+}
+.callout {
+	position: relative;
+	padding-left: 112px;
+	box-shadow: 0 6px 20px rgba(56, 142, 60, 0.1);
+}
+.callout::before {
+	content: "✓";
+	position: absolute;
+	left: 32px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	background: var(--slide-accent);
+	color: #fff;
+	display: grid;
+	place-items: center;
+	font: 700 28px var(--slide-font);
+}
+.bullets li::before {
+	box-shadow: 0 0 0 6px var(--slide-accent-soft);
+}
+
+/* code & terminal */
+.code {
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+.code .hl {
+	box-shadow: inset 6px 0 0 var(--slide-accent);
+}
+.term {
+	box-shadow: 0 10px 30px rgba(56, 142, 60, 0.1);
+}
+.term .bar {
+	padding: 14px 24px;
+	border-bottom: 2px solid var(--slide-accent-pale);
+}
+.term .bar i {
+	margin-right: 44px;
+	background: #ef9a9a;
+	box-shadow:
+		22px 0 0 #ffe082,
+		44px 0 0 var(--slide-accent-light);
+}
+.term .k {
+	box-shadow: inset 0 -3px 0 var(--slide-accent-light);
+}
+
+/* flow + map */
+.flow .node {
+	box-shadow: 0 8px 24px rgba(56, 142, 60, 0.08);
+}
+.flow .node.key {
+	background: linear-gradient(160deg, var(--slide-accent-light), var(--slide-accent-dark));
+	box-shadow: 0 12px 30px rgba(56, 142, 60, 0.3);
+}
+.flow .node.key span {
+	color: #fff;
+}
+.flow .arrow,
+.maprow .arrow {
+	width: 60px;
+	height: 60px;
+	flex: none;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--slide-accent-soft);
+	font-size: 34px;
+	line-height: 1;
+	padding-bottom: 4px;
+	justify-self: center;
+}
+.maprow > .ltr {
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+.maprow > .ltr.hlc {
+	box-shadow:
+		inset 6px 0 0 var(--slide-accent),
+		0 4px 14px rgba(56, 142, 60, 0.1);
+}
+.maphead {
+	letter-spacing: 0.3px;
+}
+
+/* lanes + chips */
+.lane .who {
+	padding: 12px 0;
+	text-align: center;
+	border-radius: var(--slide-radius-card);
+	background: var(--slide-surface);
+}
+.lane .who.green {
+	background: var(--slide-accent-soft);
+}
+.chip {
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+	transition:
+		background 0.25s,
+		color 0.25s;
+}
+.chip.auto:not(.on) {
+	border-color: var(--slide-accent-pale);
+	background: var(--slide-accent-soft);
+}
+
+/* decrypt */
+.bytes .b.dec {
+	box-shadow: 0 4px 12px rgba(56, 142, 60, 0.18);
+}
+.plain {
+	border: 2px solid var(--slide-accent-pale);
+	box-shadow: 0 10px 30px rgba(56, 142, 60, 0.12);
+}
+
+/* cover + dividers */
+.cover .blob,
+.divider .blob {
+	background: radial-gradient(
+		circle at 30% 30%,
+		#fff 0%,
+		var(--slide-accent-soft) 55%,
+		var(--slide-accent-pale) 130%
+	);
+}
+.cover h1 {
+	line-height: 1.25;
+}
+.cover .badge {
+	box-shadow: 0 6px 18px rgba(56, 142, 60, 0.3);
+}
+.cover .deco {
+	position: absolute;
+	right: 70px;
+	top: 300px;
+	width: 560px;
+	direction: ltr;
+	text-align: left;
+	background: #fff;
+	border: 2px solid var(--slide-accent-pale);
+	border-radius: var(--slide-radius-panel);
+	font: 400 22px / 1.9 var(--slide-mono);
+	box-shadow: 0 24px 60px rgba(56, 142, 60, 0.22);
+	overflow: hidden;
+}
+.cover .deco .bar {
+	background: var(--slide-accent-soft);
+	padding: 10px 22px;
+	font: 600 20px var(--slide-mono);
+	color: var(--slide-accent-dark);
+	display: flex;
+	align-items: center;
+	border-bottom: 2px solid var(--slide-accent-pale);
+}
+.cover .deco .bar i {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	margin-right: 44px;
+	background: #ef9a9a;
+	box-shadow:
+		22px 0 0 #ffe082,
+		44px 0 0 var(--slide-accent-light);
+}
+.cover .deco .r {
+	display: block;
+	padding: 0 22px;
+	white-space: pre;
+	color: var(--slide-body);
+}
+.cover .deco .r b {
+	color: var(--slide-muted);
+	font-weight: 400;
+	margin-right: 14px;
+}
+.cover .deco .r.hot {
+	background: var(--slide-accent-pale);
+	color: #000;
+	box-shadow: inset 6px 0 0 var(--slide-accent);
+}
+.cover .deco .r.hot b {
+	color: var(--slide-accent-dark);
+}
+.divider .big-n {
+	background: linear-gradient(180deg, var(--slide-accent-light), var(--slide-accent-dark));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+.cover .deco .bar i {
+	margin-right: 72px;
+}
+.card {
+	padding: var(--s5) var(--s4);
+}
+.card p,
+.card li {
+	font-size: 34px;
+	line-height: 1.7;
+}
+.cards .card {
+	min-height: 300px;
+}
+.cards.two .card {
+	min-height: 260px;
+}
+
+/* compact comparison table (detection toolchain slide) */
+.card:has(table.cmp.compact) {
+	padding: var(--s2) var(--s3);
+	min-height: 0;
+}
+table.cmp.compact {
+	font-size: 27px;
+	border-spacing: 0 8px;
+}
+table.cmp.compact td {
+	padding: 8px 20px;
+	line-height: 1.4;
+}
+table.cmp.compact td:first-child {
+	width: 18%;
+	white-space: nowrap;
+}
+table.cmp.compact td:last-child {
+	width: 34%;
+	font-weight: 600;
+}
+.callout code {
+	font-family: var(--slide-mono);
+	font-size: 0.9em;
+}
+.callout {
+	line-height: 1.45;
+}
+
+/* inline code in titles and notes */
+.frame code {
+	font-family: var(--slide-mono);
+	font-size: 0.85em;
+	background: var(--slide-accent-soft);
+	padding: 0 8px;
+	border-radius: 6px;
+}

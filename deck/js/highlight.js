@@ -1,11 +1,27 @@
 /* Tiny syntax highlighter for the slides: C and x86 assembly (Intel syntax, as Ghidra prints it).
-   Emits <span class="tk-*"> tokens; colors live in css/theme.css. */
+   Emits <span class="tk-*"> tokens; colors live in css/02-components.css. */
 
+/** @type {Record<string, string>} */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
+
+/** HTML-escapes text.
+ * @param {string} t */
 export const esc = (t) => t.replace(/[&<>]/g, (c) => ESC[c]);
+
+/** @param {string} cls  token class, without the "tk-" prefix
+ * @param {string} t */
 const span = (cls, t) => `<span class="tk-${cls}">${esc(t)}</span>`;
 
-/* rules: [sticky regex, class | (match, text, end, state) => class | null] */
+/** Scanner state: `mn` is set once an asm line's mnemonic has been seen. @typedef {{ mn?: boolean }} ScanState */
+/** Picks a class from the match, the whole text, where the match ends, and the state.
+ * @typedef {(match: string, text: string, end: number, state: ScanState) => string | null} ClassFn */
+/** A sticky regex and the token class it produces (or a function that picks one). @typedef {[RegExp, string | ClassFn]} Rule */
+
+/** Turns text into escaped HTML with <span class="tk-*"> tokens; text no rule matches stays plain.
+ * @param {string} text
+ * @param {Rule[]} rules
+ * @param {ScanState} [state]
+ * @returns {string} */
 function scan(text, rules, state = {}) {
 	let out = '';
 	let i = 0;
@@ -17,8 +33,11 @@ function scan(text, rules, state = {}) {
 			if (!m?.[0]) {
 				continue;
 			}
-			let c = cls;
-			if (typeof cls === 'function') {
+			/** @type {string | null} */
+			let c = null;
+			if (typeof cls === 'string') {
+				c = cls;
+			} else {
 				c = cls(m[0], text, i + m[0].length, state);
 			}
 			if (c) {
@@ -70,6 +89,7 @@ const C_TYPES = new Set([
 	'uint32_t',
 	'uint64_t',
 ]);
+/** @type {Rule[]} */
 const C_RULES = [
 	[/\/\/.*/y, 'comment'],
 	[/#\s*(?:define|include|ifdef|ifndef|if|else|endif)\b/y, 'kw'],
@@ -96,6 +116,8 @@ const C_RULES = [
 	],
 	[/[-+*/%&|^~!=<>?:]+/y, 'op'],
 ];
+/** C source to highlighted HTML.
+ * @param {string} text */
 export const hlC = (text) => scan(text, C_RULES);
 
 /* ---------- assembly ---------- */
@@ -103,6 +125,7 @@ const REG =
 	/^(?:[re]?(?:[abcd]x|si|di|bp|sp|ip)|[abcd][lh]|[sd]il|[sb]pl|r(?:8|9|1[0-5])[dwb]?|xmm\d+)$/i;
 const SIZE = new Set(['byte', 'word', 'dword', 'qword', 'xmmword', 'ptr']);
 const FLOW = /^(?:j\w+|call|ret|retn|leave|loop\w*)$/i;
+/** @type {Rule[]} */
 const ASM_RULES = [
 	[/[;#].*/y, 'comment'],
 	[/\b0x[0-9a-fA-F]{6,}\b/y, 'addr'],
@@ -133,14 +156,18 @@ const ASM_RULES = [
 	],
 	[/[-+*]+/y, 'op'],
 ];
+/** Assembly to highlighted HTML. Pass the same `state` across calls to continue one line.
+ * @param {string} text
+ * @param {ScanState} [state] */
 export const hlAsm = (text, state = { mn: false }) => scan(text, ASM_RULES, state);
 
 /* One line of disassembly as `make disasm` prints it: `0x1400011eb  XOR EAX,ECX`.
    Anything else (headers, hashes) stays plain. */
 const ASM_LINE = /^(?<pad>\s*)(?<addr>0x[0-9a-f]{6,})(?<gap>\s+)(?<ins>.*)$/i;
+/** @param {string} line */
 export function hlAsmLine(line) {
 	const m = line.match(ASM_LINE);
-	if (m) {
+	if (m?.groups) {
 		const { pad, addr, gap, ins } = m.groups;
 		return esc(pad) + span('addr', addr) + esc(gap) + hlAsm(ins);
 	}
@@ -151,36 +178,44 @@ export function hlAsmLine(line) {
 }
 
 /* ---------- command output (make info / strings / functions): addresses and numbers only ---------- */
+/** @type {Rule[]} */
 const LOG_RULES = [
 	[/\b0x[0-9a-fA-F]{6,}\b/y, 'addr'],
 	[/\b[0-9a-f]{8,16}\b/y, 'addr'], // Ghidra prints addresses without the 0x prefix
 	[/\b(?:0x[0-9a-fA-F]+|\d+)\b/y, 'num'],
 ];
+/** Command output to highlighted HTML.
+ * @param {string} text */
 export const hlLog = (text) => scan(text, LOG_RULES);
 
 /* Highlight an element's text in place; existing child markup (<b>, <span class="hl">) is kept. */
+/** @param {HTMLElement} el
+ * @param {string} lang  "asm", "log", or anything else for C */
 export function highlightDOM(el, lang) {
+	/** @type {ScanState} */
 	const state = { mn: false };
+	/** @type {Text[]} */
 	const nodes = [];
 	const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
 	for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-		if (!n.nodeValue.trim()) {
+		const text = /** @type {Text} */ (n);
+		if (!text.data.trim()) {
 			continue;
 		}
-		if (lang === 'log' && n.parentElement.closest('.k, .p')) {
+		if (lang === 'log' && text.parentElement?.closest('.k, .p')) {
 			continue; // prompts and call-outs keep their own style
 		}
-		nodes.push(n);
+		nodes.push(text);
 	}
 	for (const n of nodes) {
 		state.mn = false; // every asm text node (one .ln line, one maprow cell) starts with a mnemonic
 		const tpl = document.createElement('template');
 		if (lang === 'asm') {
-			tpl.innerHTML = hlAsm(n.nodeValue, state);
+			tpl.innerHTML = hlAsm(n.data, state);
 		} else if (lang === 'log') {
-			tpl.innerHTML = hlLog(n.nodeValue);
+			tpl.innerHTML = hlLog(n.data);
 		} else {
-			tpl.innerHTML = hlC(n.nodeValue);
+			tpl.innerHTML = hlC(n.data);
 		}
 		n.replaceWith(tpl.content);
 	}

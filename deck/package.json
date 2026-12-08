@@ -11,9 +11,9 @@
 	"license": "GPL-3.0-or-later",
 	"type": "module",
 	"dependencies": {
-		"@fontsource/inter": "^5.3.0",
-		"@fontsource/jetbrains-mono": "^5.3.0",
-		"gsap": "^3.15.0",
+		"@fontsource/inter": "^5.3.1",
+		"@fontsource/jetbrains-mono": "^5.3.1",
+		"gsap": "^3.15.1",
 		"reveal.js": "^6.0.2"
 	}
 }

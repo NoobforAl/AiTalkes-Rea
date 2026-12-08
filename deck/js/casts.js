@@ -1,0 +1,103 @@
+/* Recorded sessions (deck/casts/*.json, written by scripts/record.mjs) and the control-flow graph. */
+
+import { addClass, must } from './dom.js';
+import { renderGraph } from './graph.js';
+import { hlAsmLine, hlC, hlLog } from './highlight.js';
+
+/** @typedef {import('./types.js').Cast} Cast */
+/** @typedef {import('./types.js').CastStep} CastStep */
+/** @typedef {import('./types.js').GraphData} GraphData */
+/** @typedef {import('./types.js').RenderedGraph} RenderedGraph */
+
+/** @type {Record<string, Promise<unknown>>} */
+const cache = {};
+
+/** @param {string} name  file name in casts/, without ".json"
+ * @returns {Promise<unknown>} */
+function loadJson(name) {
+	if (!cache[name]) {
+		cache[name] = fetch(`casts/${name}.json`).then((r) => r.json());
+	}
+	return cache[name];
+}
+
+/** @param {string} name  "manual" or "agent"
+ * @returns {Promise<Cast>} */
+export const loadCast = (name) => /** @type {Promise<Cast>} */ (loadJson(name));
+
+/* The control-flow graph (casts/graph.json) is drawn when its slide is shown, because blocks are measured. */
+/** @param {HTMLElement} s  the graph slide
+ * @returns {Promise<RenderedGraph>} */
+export const drawGraph = (s) =>
+	/** @type {Promise<GraphData>} */ (loadJson('graph')).then((g) =>
+		renderGraph(must(s, '.cfg-graph'), g)
+	);
+
+/** Draws the graph and highlights the key instructions at once (no animation).
+ * @param {HTMLElement} s */
+export const showGraph = (s) =>
+	drawGraph(s).then((g) => {
+		addClass(g.hot, 'hl');
+	});
+
+/** The grey line under a step's output: timing and caveats.
+ * @param {CastStep} st */
+function castNote(st) {
+	let note = `# ${st.ms} ms`;
+	if (st.trimmed) {
+		note += ' · output trimmed';
+	}
+	if (st.cmd.startsWith('rea')) {
+		note += ' · includes npx startup';
+	}
+	if (st.cmd.startsWith('make')) {
+		note += ' · includes Ghidra startup';
+	}
+	return note;
+}
+
+/** Highlighted HTML for one output line, by what the step printed.
+ * @param {CastStep} st
+ * @param {string} l */
+function castHighlight(st, l) {
+	if (st.label === 'Disassemble') {
+		return hlAsmLine(l);
+	}
+	if (st.label === 'Decompile') {
+		return hlC(l);
+	}
+	return hlLog(l);
+}
+
+/** Fills the window title and the caption under a recording slide's terminal.
+ * @param {HTMLElement} s
+ * @param {Cast} c */
+export function castMeta(s, c) {
+	let title = c.tool;
+	if (c.provider) {
+		title = `${c.tool} · ${c.provider}`;
+	}
+	must(s, '.cast-title').textContent = title;
+	must(s, '.cast-meta').innerHTML =
+		`Output and timings are real (recorded ${c.recordedAt.slice(0, 10)}); typing is replayed.<span class="cast-hint"></span>`;
+}
+
+/** Builds one box per step in the slide's terminal; returns the parts to animate.
+ * @param {HTMLElement} s
+ * @param {Cast} c
+ * @returns {{ b: HTMLElement, cmd: HTMLElement, out: HTMLElement }[]} */
+export function castBoxes(s, c) {
+	const body = must(s, '.cast-body');
+	body.replaceChildren();
+	return c.steps.map((st) => {
+		const b = document.createElement('div');
+		const cmd = document.createElement('div');
+		const out = document.createElement('div');
+		out.innerHTML =
+			st.lines.map((l) => `<span class="o">${castHighlight(st, l) || ' '}</span>`).join('') +
+			`<span class="o cm">${castNote(st)}</span>`;
+		b.append(cmd, out);
+		body.append(b);
+		return { b, cmd, out };
+	});
+}

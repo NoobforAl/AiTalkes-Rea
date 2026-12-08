@@ -1,0 +1,108 @@
+/* control-flow graph (js/graph.js), modelled on a disassembler's graph view */
+.cfg {
+	position: relative;
+}
+.cfg-graph {
+	position: relative;
+}
+.cfg-node {
+	position: absolute;
+	background: #fff;
+	border: 2px solid var(--slide-accent-pale);
+	border-radius: var(--slide-radius-card);
+	font: 400 16px / 23px var(--slide-mono);
+	white-space: pre;
+	overflow: hidden;
+	box-shadow: 0 8px 24px rgba(56, 142, 60, 0.1);
+}
+.cfg-head {
+	display: flex;
+	justify-content: space-between;
+	gap: 24px;
+	padding: 3px 12px;
+	background: var(--slide-accent-soft);
+	border-bottom: 2px solid var(--slide-accent-pale);
+	font: 600 16px / 24px var(--slide-mono);
+	color: var(--slide-accent-dark);
+}
+.cfg-head i {
+	font-style: normal;
+	font-weight: 500;
+	color: var(--slide-muted);
+}
+.cfg-ln {
+	padding: 0 12px;
+}
+.cfg-ln.hl {
+	background: var(--slide-accent-pale);
+	box-shadow: inset 6px 0 0 var(--slide-accent);
+}
+.cfg-edges {
+	position: absolute;
+	left: 0;
+	top: 0;
+	overflow: visible;
+	pointer-events: none;
+}
+.cfg-edge {
+	fill: none;
+	stroke-width: 3;
+	stroke-linejoin: round;
+}
+.cfg-edge.flow,
+.cfg-edge.back {
+	stroke: var(--slide-muted);
+}
+.cfg-edge.back {
+	stroke-dasharray: 9 7;
+}
+.cfg-edge.true {
+	stroke: var(--slide-accent-dark);
+}
+.cfg-edge.false {
+	stroke: #c2410c;
+}
+.cfg-tip.flow {
+	fill: var(--slide-muted);
+}
+.cfg-tip.true {
+	fill: var(--slide-accent-dark);
+}
+.cfg-tip.false {
+	fill: #c2410c;
+}
+.cfg-label {
+	position: absolute;
+	padding: 1px 10px;
+	border-radius: 999px;
+	background: #fff;
+	border: 2px solid currentColor;
+	font: 600 17px / 24px var(--slide-mono);
+	white-space: nowrap;
+}
+.cfg-label.true {
+	color: var(--slide-accent-dark);
+}
+.cfg-label.false {
+	color: #c2410c;
+}
+.cfg-label.back {
+	color: var(--slide-muted);
+}
+.cfg-notes {
+	position: absolute;
+	right: 0;
+	top: 0;
+	box-sizing: border-box; /* padding included: the card must leave a gap to the graph */
+	width: 604px;
+	min-height: 0;
+	padding: var(--s4);
+}
+.cfg-notes li,
+.cfg-notes p {
+	font-size: 27px;
+	line-height: 1.5;
+}
+.cfg-notes h3 {
+	font-size: 36px;
+}

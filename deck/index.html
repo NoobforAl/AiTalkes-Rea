@@ -4,9 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Reverse Engineering with AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%234caf50'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="node_modules/reveal.js/dist/reset.css">
 <link rel="stylesheet" href="node_modules/reveal.js/dist/reveal.css">
-<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/01-base.css">
+<link rel="stylesheet" href="css/02-components.css">
+<link rel="stylesheet" href="css/03-slides.css">
+<link rel="stylesheet" href="css/04-polish.css">
+<link rel="stylesheet" href="css/05-graph.css">
+<link rel="stylesheet" href="css/06-extras.css">
 </head>
 <body>
 <div id="chrome">
@@ -69,6 +75,40 @@
   </div>
 </section>
 
+<!-- 2c · Games -->
+
+<section class="frame" data-anim="stagger">
+
+  <h2>Games made for PS5, now playable on PC</h2>
+
+  <div class="games">
+
+    <figure class="game"><img src="images/BloodBorn.jpg" alt="Bloodborne cover art"><figcaption>Bloodborne</figcaption></figure>
+
+    <figure class="game"><img src="images/GTA_VI.jpg" alt="Claude Theft Auto VI cover art"><figcaption>Claude Theft Auto VI</figcaption></figure>
+
+    <div class="card soft">
+
+      <h3>Reverse engineering with AI</h3>
+
+      <ul class="bullets">
+
+        <li>Games made for the PS5</li>
+
+        <li><b>Reverse engineered with AI</b></li>
+
+        <li>Playable on a <span class="green">PC</span></li>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+
 <!-- 3 · Target overview -->
 <section id="target" class="frame" data-anim="stagger">
   <h2>Target: a C program with weak cryptography</h2>
@@ -103,8 +143,8 @@
 <!-- 3c · Source: weak_encrypt -->
 <section class="frame" data-anim="walk">
   <h2>Source 2: the weak encryption</h2>
-  <div class="split wide-l" style="grid-template-columns: 1.5fr 1fr">
-    <div class="code" data-lang="c" style="font-size:25px"><span class="ln" data-step="1">static const char KEY[] = <b>"S3cr3t!"</b>;</span><span class="ln"> </span><span class="ln">static void weak_encrypt(unsigned char *buf, size_t len) {</span><span class="ln" data-step="2">    size_t klen = strlen(KEY);</span><span class="ln" data-step="3">    for (size_t i = 0; i &lt; len; i++) {</span><span class="ln" data-step="4">        buf[i] = (unsigned char)((buf[i] ^ KEY[i % klen]) + 7);</span><span class="ln">    }</span><span class="ln">}</span></div>
+  <div class="split wide-code">
+    <div class="code" data-lang="c"><span class="ln" data-step="1">static const char KEY[] = <b>"S3cr3t!"</b>;</span><span class="ln"> </span><span class="ln">static void weak_encrypt(unsigned char *buf, size_t len) {</span><span class="ln" data-step="2">    size_t klen = strlen(KEY);</span><span class="ln" data-step="3">    for (size_t i = 0; i &lt; len; i++) {</span><span class="ln" data-step="4">        buf[i] = (unsigned char)((buf[i] ^ KEY[i % klen]) + 7);</span><span class="ln">    }</span><span class="ln">}</span></div>
     <ul class="bullets caps">
       <li data-step="1">The key is constant and stays inside the binary</li>
       <li data-step="2">Key length: 7 bytes</li>
@@ -388,6 +428,7 @@ functions    67 (28 with a real name)   <span class="k">← not stripped</span><
 
 </div></div>
 <script src="node_modules/reveal.js/dist/reveal.js"></script>
+<script type="importmap">{ "imports": { "gsap": "./node_modules/gsap/index.js" } }</script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

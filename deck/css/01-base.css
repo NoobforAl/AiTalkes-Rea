@@ -1,0 +1,273 @@
+/* AI Talks slide theme — tokens from DESIGN.md §11 (English / LTR) */
+@font-face {
+	font-family: "Inter";
+	font-weight: 400;
+	src: url("../node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Inter";
+	font-weight: 500;
+	src: url("../node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Inter";
+	font-weight: 600;
+	src: url("../node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Inter";
+	font-weight: 700;
+	src: url("../node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Inter";
+	font-weight: 800;
+	src: url("../node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "JetBrains Mono";
+	font-weight: 400;
+	src: url("../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2")
+		format("woff2");
+}
+@font-face {
+	font-family: "JetBrains Mono";
+	font-weight: 600;
+	src: url("../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2")
+		format("woff2");
+}
+
+:root {
+	--slide-canvas: #ffffff;
+	--slide-ink: #000000;
+	--slide-body: #292d32;
+	--slide-muted: #475569;
+	--slide-accent: #4caf50;
+	--slide-accent-dark: #388e3c;
+	--slide-accent-light: #66bb6a;
+	--slide-accent-soft: #e8f5e9;
+	--slide-accent-pale: #c8e6c9;
+	--slide-teal: #009688;
+	--slide-surface: #f7f7f7;
+	--slide-border: #f0f0f0;
+	--slide-danger: #f44336;
+	--slide-font: "Inter", "Segoe UI", system-ui, sans-serif;
+	--slide-mono: "JetBrains Mono", Consolas, monospace;
+	--slide-radius-card: 12px;
+	--slide-radius-panel: 16px;
+	--s1: 8px;
+	--s2: 16px;
+	--s3: 24px;
+	--s4: 32px;
+	--s5: 48px;
+	--s6: 64px;
+}
+
+html,
+body {
+	background: var(--slide-canvas);
+}
+.reveal {
+	font-family: var(--slide-font);
+	font-size: 36px;
+	font-weight: 400;
+	color: var(--slide-body);
+	direction: ltr;
+}
+.reveal .slides {
+	text-align: left;
+}
+.reveal .slides section {
+	text-align: left;
+	padding: 0 var(--s6);
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+}
+.reveal h1,
+.reveal h2,
+.reveal h3 {
+	font-family: var(--slide-font);
+	color: var(--slide-ink);
+	font-weight: 700;
+	text-transform: none;
+	line-height: 1.35;
+	margin: 0;
+	letter-spacing: 0;
+}
+.reveal h1 {
+	font-size: 96px;
+	font-weight: 800;
+}
+.reveal h2 {
+	font-size: 64px;
+}
+.reveal h3 {
+	font-size: 40px;
+	font-weight: 700;
+}
+.reveal p {
+	margin: 0;
+	line-height: 1.6;
+}
+.reveal ul {
+	display: block;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.reveal li {
+	line-height: 1.6;
+}
+.ltr {
+	direction: ltr;
+	unicode-bidi: isolate;
+	text-align: left;
+	font-family: var(--slide-mono);
+}
+.green {
+	color: var(--slide-accent-dark);
+}
+.muted {
+	color: var(--slide-muted);
+}
+.red {
+	color: var(--slide-danger);
+}
+
+/* slide frame: title zone + footer */
+.reveal .slides section.frame {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	padding-top: 190px;
+	padding-bottom: 110px;
+	gap: var(--s4);
+}
+.reveal .slides section.frame > h2 {
+	position: relative;
+	padding-left: 28px;
+}
+.reveal .slides section.frame > h2::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 12px;
+	bottom: 12px;
+	width: 8px;
+	border-radius: 4px;
+	background: var(--slide-accent);
+}
+
+/* #chrome is a 1920x1080 layer scaled and centred like the slides (fitChrome in app.js), so the stepper and footer track the slide layout */
+#chrome {
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 1920px;
+	height: 1080px;
+	transform-origin: 0 0;
+	pointer-events: none;
+	z-index: 20;
+}
+#footer {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 80px;
+	pointer-events: none;
+}
+#footer .num {
+	position: absolute;
+	right: 64px;
+	bottom: 28px;
+	font: 500 22px var(--slide-font);
+	color: var(--slide-muted);
+	direction: ltr;
+}
+#footer .label {
+	position: absolute;
+	left: 64px;
+	bottom: 28px;
+	font: 500 22px var(--slide-font);
+	color: var(--slide-muted);
+}
+
+/* RE progress stepper */
+#re-progress {
+	position: absolute;
+	top: 28px;
+	right: 64px;
+	left: 64px;
+	display: flex;
+	justify-content: space-between;
+	direction: ltr;
+	transition: opacity 0.3s;
+	padding: 16px 32px 14px;
+	background: #fff;
+	border: 2px solid var(--slide-border);
+	border-radius: 24px;
+	box-shadow: 0 8px 28px rgba(56, 142, 60, 0.1);
+}
+#re-progress.off {
+	opacity: 0;
+}
+/* track runs from the first dot centre to the last (step width 180 -> inset 90 + pill padding 32) */
+#re-progress .track {
+	position: absolute;
+	top: 36px;
+	left: 122px;
+	right: 122px;
+	height: 4px;
+	background: var(--slide-accent-pale);
+	border-radius: 2px;
+}
+#re-progress .fill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+	width: 0;
+	background: linear-gradient(90deg, var(--slide-accent-dark), var(--slide-accent-light));
+	border-radius: 2px;
+}
+#re-progress .step {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	width: 180px;
+	color: var(--slide-muted);
+}
+#re-progress .dot {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: #fff;
+	border: 4px solid var(--slide-accent-pale);
+	display: grid;
+	place-items: center;
+	font: 700 20px var(--slide-mono);
+	color: var(--slide-muted);
+	transition: all 0.35s;
+}
+#re-progress .step.done .dot {
+	background: var(--slide-accent);
+	border-color: var(--slide-accent);
+	color: #fff;
+}
+#re-progress .step.now .dot {
+	background: #fff;
+	border-color: var(--slide-accent);
+	color: var(--slide-accent-dark);
+	box-shadow: 0 0 0 8px var(--slide-accent-soft);
+}
+#re-progress .step.now,
+#re-progress .step.done {
+	color: var(--slide-ink);
+}
+#re-progress .step.now span {
+	color: var(--slide-accent-dark);
+}

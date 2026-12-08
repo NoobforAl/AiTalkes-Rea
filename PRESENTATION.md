@@ -85,7 +85,7 @@ Where this outline meets the repository:
 | Example 1b (easy, SQLite)     | `sample/todo/todo.c` (todo app, schema in one string, a `strcpy` overflow and SQL injection); slides "Sample 2: a todo app with SQLite" and "Two bugs"; answer key `solution/todo/ANSWER.md` |
 | Example 2 (advanced code)     | `sample/hard/vault.c` (C), `sample/hard-go/` (Go), `sample/hard-rust/` (Rust): stripped, static, hidden key, anti-debug, decoys                                                                                       |
 | Tools                         | The deck uses **Ghidra** (headless, driven by `make`) and **REA** (an MCP server). No Docker, no radare2                                                                                                              |
-| Stage names on the stepper    | Recon, Strings, Functions, Disassemble, Algorithm, Key (`PHASES` in `deck/js/app.js`)                                                                                                                                 |
+| Stage names on the stepper    | Recon, Strings, Functions, Disassemble, Algorithm, Key (`PHASES` in `deck/js/config.js`)                                                                                                                                 |
 | Demo `Makefile` stage targets | Partly: `ghidra`, `targets`, `info`, `strings`, `functions`, `disasm`, `decompile`, `cfg`, `xrefs`, `search`, `entropy`, `triage` (see `make help`). No `stage1`..`stage4` banners and no dynamic-analysis target yet |
 | CFG / `agf` graph slide       | Done: slide "Step 4: the control-flow graph", drawn from `deck/casts/graph.json` (`make record`)                                                                                                                      |
 | Real-world examples, Q&A set  | Done: slide "Who reverse engineers, and why" (4 examples) and "Questions for the room" (5 questions with short answers)   |
@@ -104,6 +104,13 @@ Conventions to keep when changing the code:
   layout does not jump (this is why the recording terminals stack their steps in one grid cell).
 - **Stepper and footer live in `#chrome`**, a 1920x1080 layer scaled with the slides by `fitChrome()`. Do not make
   them `position: fixed` against the window.
+- **Code layout.** `deck/js/app.js` only configures Reveal and wires the events. The rest is split by job: `config.js`
+  (switches, replayed commands, phases), `state.js` (the active timeline), `stepper.js`, `casts.js` (recordings and
+  the graph data), `decrypt-data.js`, `static-state.js` (the no-animation state), `keys.js` (Space stepping), and
+  `anims/` (the per-slide animations, grouped by what they show). Types are JSDoc, shared ones in `types.js`; run
+  `make typecheck`. CSS is split into `deck/css/01-base.css` ... `06-extras.css`; the files are loaded in that order
+  and later rules override earlier ones, so keep new rules in the file that matches their purpose and do not reorder
+  the links.
 - **Language and layout:** English only, left-to-right. Code comments in English.
 - **Formatting:** run `npx prettier --write .` (config in `.prettierrc.json`). `deck/index.html` is ignored because
   the code blocks are whitespace-sensitive.

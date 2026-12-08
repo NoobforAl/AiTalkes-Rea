@@ -1,0 +1,280 @@
+/* cards & panels */
+.cards {
+	display: grid;
+	gap: var(--s4);
+	grid-template-columns: repeat(3, 1fr);
+}
+.cards.two {
+	grid-template-columns: repeat(2, 1fr);
+}
+.card {
+	background: #fff;
+	border: 2px solid var(--slide-border);
+	border-radius: var(--slide-radius-card);
+	padding: var(--s4);
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+.card h3 {
+	margin-bottom: var(--s2);
+}
+.card p,
+.card li {
+	font-size: 32px;
+	color: var(--slide-body);
+}
+.card.soft {
+	background: var(--slide-accent-soft);
+	border-color: var(--slide-accent-pale);
+}
+.card.risk {
+	border-color: var(--slide-danger);
+	background: #fff;
+}
+.card.risk h3 {
+	color: var(--slide-danger);
+}
+.badge {
+	display: inline-block;
+	padding: 4px 20px;
+	border-radius: 999px;
+	background: var(--slide-accent);
+	color: #fff;
+	font: 600 24px var(--slide-font);
+}
+.badge.teal {
+	background: var(--slide-teal);
+}
+.badge.pale {
+	background: var(--slide-accent-soft);
+	color: var(--slide-accent-dark);
+}
+.callout {
+	background: var(--slide-accent-soft);
+	border-radius: var(--slide-radius-panel);
+	padding: var(--s3) var(--s4);
+	font-size: 36px;
+	font-weight: 500;
+	color: var(--slide-ink);
+	border-left: 8px solid var(--slide-accent);
+}
+.bullets li {
+	position: relative;
+	padding-left: 36px;
+	margin-bottom: var(--s2);
+}
+.bullets li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 24px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--slide-accent);
+}
+
+/* code / terminal */
+.code {
+	direction: ltr;
+	text-align: left;
+	background: var(--slide-surface);
+	border: 2px solid var(--slide-border);
+	border-radius: var(--slide-radius-card);
+	padding: var(--s3) var(--s4);
+	font: 400 28px / 1.6 var(--slide-mono);
+	color: var(--slide-body);
+	white-space: pre;
+	overflow: hidden;
+}
+.code .ln {
+	display: block;
+	padding: 0 12px;
+	margin: 0 -12px;
+	border-radius: 6px;
+}
+.code .hl {
+	background: var(--slide-accent-pale);
+	color: #000;
+}
+.code .cm {
+	color: var(--slide-muted);
+}
+
+/* syntax tokens (js/highlight.js): readable on #F7F7F7, white and the pale-green line highlight */
+.tk-kw,
+.tk-mn {
+	color: #8e24aa;
+	font-weight: 600;
+}
+.tk-flow {
+	color: #c2410c;
+	font-weight: 600;
+}
+.tk-type,
+.tk-reg {
+	color: #00796b;
+}
+.tk-fn,
+.tk-sym {
+	color: #1e5fd0;
+}
+.tk-str {
+	color: #1b6e2a;
+}
+.tk-num,
+.tk-const {
+	color: #a15c00;
+}
+.tk-op {
+	color: #475569;
+}
+.tk-comment {
+	color: #6b7280;
+	font-style: italic;
+}
+.tk-addr,
+.tk-bytes {
+	color: #6b7280;
+}
+.tk-bytes {
+	opacity: 0.75;
+}
+.term {
+	direction: ltr;
+	text-align: left;
+	background: #fff;
+	border: 2px solid var(--slide-accent-pale);
+	border-radius: var(--slide-radius-card);
+	font: 400 27px / 1.55 var(--slide-mono);
+	overflow: hidden;
+}
+.term .bar {
+	background: var(--slide-accent-soft);
+	padding: 10px 24px;
+	font: 600 22px var(--slide-mono);
+	color: var(--slide-accent-dark);
+	display: flex;
+	gap: 10px;
+	align-items: center;
+}
+.term .bar i {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--slide-accent-light);
+	display: inline-block;
+}
+.term .body {
+	padding: var(--s2) var(--s3);
+	white-space: pre;
+	min-height: 120px;
+}
+.term .p {
+	color: var(--slide-accent-dark);
+	font-weight: 600;
+}
+.term .o {
+	color: var(--slide-body);
+	display: block;
+}
+.term .k {
+	color: #000;
+	background: var(--slide-accent-pale);
+	border-radius: 4px;
+	padding: 0 6px;
+}
+.term .cur {
+	display: inline-block;
+	width: 14px;
+	height: 1.1em;
+	background: var(--slide-accent);
+	vertical-align: text-bottom;
+	animation: blink 1s steps(2) infinite;
+}
+@keyframes blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+.split {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--s5);
+	align-items: start;
+}
+.split.wide-l {
+	grid-template-columns: 1.25fr 1fr;
+}
+/* the decompiler slide: long lines of C need a wide code box (inline styles are cleared when a slide is entered) */
+.split.decomp {
+	grid-template-columns: 1.9fr 1fr;
+}
+.split.decomp .code {
+	font-size: 22px;
+}
+/* the weak_encrypt source: its longest line (63 characters) must fit without clipping */
+.split.wide-code {
+	grid-template-columns: 1.65fr 1fr;
+}
+.split.wide-code .code {
+	font-size: 24px;
+}
+
+/* cover & divider */
+.reveal .slides section.cover {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--s3);
+}
+.cover .tag {
+	align-self: flex-start;
+}
+.cover .sub {
+	font-size: 44px;
+	color: var(--slide-muted);
+}
+.cover .blob,
+.divider .blob {
+	position: absolute;
+	right: -140px;
+	top: 120px;
+	width: 760px;
+	height: 760px;
+	border-radius: 50%;
+	background: var(--slide-accent-soft);
+	z-index: -1;
+}
+.cover .blob2 {
+	position: absolute;
+	right: 180px;
+	top: 620px;
+	width: 220px;
+	height: 220px;
+	border-radius: 50%;
+	background: var(--slide-accent);
+	z-index: -1;
+}
+.reveal .slides section.divider {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--s3);
+}
+/* Reveal sets display:block inline on the current slide, which cancels the flex centering above;
+   only !important beats an inline style */
+.reveal .slides section.cover.present,
+.reveal .slides section.divider.present {
+	/* biome-ignore lint/complexity/noImportantStyles: overrides Reveal's inline display:block */
+	display: flex !important;
+}
+.divider .big-n {
+	font-size: 220px;
+	font-weight: 800;
+	color: var(--slide-accent);
+	line-height: 1;
+}
+.divider h2 {
+	font-size: 80px;
+}
