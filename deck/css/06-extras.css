@@ -240,4 +240,21 @@
 	margin: 0 auto var(--s3);
 	border-radius: 28px;
 	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+	object-fit: cover;
+}
+/* IDA's logo is the face from this portrait (already cropped to it) */
+.card.tool img.ida {
+	border-radius: 50%;
+}
+/* logos that must be shown whole */
+.card.tool img.contain {
+	object-fit: contain;
+	box-shadow: none;
+	border-radius: 0;
+}
+.card.tool img.boxed {
+	box-sizing: border-box;
+	background: #fff;
+	border: 2px solid var(--slide-border);
+	border-radius: 28px;
 }

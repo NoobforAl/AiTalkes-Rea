@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="IDA Pro">
-  <rect width="120" height="120" rx="26" fill="#1f2a44"/>
-  <circle cx="60" cy="44" r="18" fill="none" stroke="#f5c542" stroke-width="7"/>
-  <path d="M30 92c4-16 16-26 30-26s26 10 30 26" fill="none" stroke="#f5c542" stroke-width="7" stroke-linecap="round"/>
-  <text x="60" y="112" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="17" fill="#fff" letter-spacing="2">IDA</text>
-</svg>

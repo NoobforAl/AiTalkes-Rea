@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Ghidra">
-  <rect width="120" height="120" rx="26" fill="#c62828"/>
-  <path d="M22 84c10-30 30-48 58-50l-8 12 18-4-10 14 14 2c-14 6-22 14-26 26-10-8-26-8-46 0z" fill="#fff"/>
-  <circle cx="74" cy="48" r="4" fill="#c62828"/>
-  <text x="60" y="110" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="15" fill="#fff" letter-spacing="1">GHIDRA</text>
-</svg>
