@@ -225,3 +225,19 @@
 	font-weight: 600;
 	color: var(--slide-ink);
 }
+
+/* tool cards with an icon on top (tools slide) */
+.cards.tools {
+	margin-bottom: var(--s4);
+}
+.card.tool {
+	text-align: center;
+}
+.card.tool img {
+	display: block;
+	width: 140px;
+	height: 140px;
+	margin: 0 auto var(--s3);
+	border-radius: 28px;
+	box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+}

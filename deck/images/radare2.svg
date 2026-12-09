@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="radare2">
+  <rect width="120" height="120" rx="26" fill="#111"/>
+  <text x="14" y="34" font-family="Consolas,monospace" font-size="16" fill="#4caf50">[0x00]&gt;</text>
+  <text x="60" y="84" text-anchor="middle" font-family="Consolas,monospace" font-weight="700" font-size="48" fill="#fff">r2</text>
+  <rect x="78" y="94" width="18" height="6" fill="#4caf50"/>
+</svg>
