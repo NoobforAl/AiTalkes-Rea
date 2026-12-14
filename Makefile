@@ -12,15 +12,24 @@ ifeq ($(OS),Windows_NT)
 SHELL := cmd.exe
 .SHELLFLAGS := /C
 RM_MODULES = if exist deck\node_modules rmdir /s /q deck\node_modules
+TODO_BIN = sample/todo/todo.exe
+# make targets (and so make ghidra-easy, ghidra-todo) first rebuilds a Windows sample whose source is newer than its
+# .exe: built and run once, never again until the source changes, so the Ghidra window always shows the latest build.
+# Elsewhere the committed .exe files are used as they are (a Linux build would be an ELF, not the PE the deck shows).
+SAMPLE_BINS = sample/easy/weakcrypt.exe sample/todo/todo.exe
 else
 RM_MODULES = rm -rf deck/node_modules
+TODO_BIN = sample/todo/todo
+SAMPLE_BINS =
 endif
+
+EASY_BIN = sample/easy/weakcrypt.exe
 
 GHIDRA = node scripts/ghidra.mjs
 BIOME = npx -y @biomejs/biome@2.6.9
 TSC = npx -y -p typescript@5 tsc
 
-.PHONY: help dev install lint typecheck fix sample record clean ghidra ghidra-gui ghidra-easy ghidra-todo ghidra-hard ghidra-hard-upx ghidra-go ghidra-rust rea-doctor rea-setup targets info strings functions disasm decompile cfg xrefs search entropy triage todo hard hard-go hard-rust hard-all test-prompts test-prompts-dry test-prompt
+.PHONY: help dev install lint typecheck fix sample record clean ghidra ghidra-gui ghidra-easy ghidra-todo ghidra-hard ghidra-hard-upx ghidra-go ghidra-rust rea-doctor rea-decompile rea-setup targets info strings functions disasm decompile cfg xrefs search entropy triage todo hard hard-go hard-rust hard-all test-prompts test-prompts-dry test-prompt
 
 help:
 	@echo Slides:
@@ -39,8 +48,9 @@ help:
 	@echo   make ghidra-go     vault-go               make ghidra-rust   vault-rs
 	@echo   make ghidra-gui T=targets/...             any binary (needs make targets first)
 	@echo   make rea-doctor check that REA can use that Ghidra
+	@echo   make rea-decompile T=...  F=0x140001130  what the agent calls: REA decompiles one function through Ghidra
 	@echo   make rea-setup  REA's own setup for your coding agents, adds the MCP connection and the REA skill
-	@echo   make targets    copy the binaries and ciphertext to targets/, no sources and no plaintext
+	@echo   make targets    on Windows rebuild a sample whose source changed, then copy the binaries and ciphertext to targets/
 	@echo   make info       T=targets/easy/weakcrypt.exe     format, architecture, sections, entry point
 	@echo   make strings    T=...  Q=a,b,c                   defined strings, optionally filtered
 	@echo   make functions  T=...  Q=a,b,c or Q=top:20      function list, filtered or the 20 largest
@@ -52,8 +62,8 @@ help:
 	@echo   make entropy    T=...                            Shannon entropy of the file
 	@echo   make triage     T=...                            entropy, info and the 10 largest functions
 	@echo Samples:
-	@echo   make sample     rebuild sample/weakcrypt.exe, needs clang
-	@echo   make todo       rebuild sample/todo/todo.exe, the SQLite todo app, needs clang on Windows or cc + libsqlite3 on Linux
+	@echo   make sample     build sample/easy/weakcrypt.exe and run it once to write secret.enc, needs clang
+	@echo   make todo       build sample/todo/todo.exe, the SQLite todo app, needs clang on Windows or cc + libsqlite3 on Linux
 	@echo   make hard       rebuild the hard C sample, Linux only, needs gcc and upx
 	@echo   make hard-go    rebuild the Go sample, Linux only, needs go
 	@echo   make hard-rust  rebuild the Rust sample, Linux only, needs cargo
@@ -96,10 +106,13 @@ ghidra-rust: targets
 rea-doctor:
 	node scripts/rea.mjs doctor --provider ghidra
 
+rea-decompile:
+	node scripts/rea.mjs decompile $(T) $(F) --provider ghidra
+
 rea-setup:
 	node scripts/rea.mjs setup
 
-targets:
+targets: $(SAMPLE_BINS)
 	node scripts/targets.mjs
 
 info:
@@ -134,8 +147,10 @@ triage:
 	$(GHIDRA) info $(T)
 	$(GHIDRA) functions $(T) top:10
 
-sample:
-	cd sample && clang -O0 -D_CRT_SECURE_NO_WARNINGS -fms-runtime-lib=dll -o weakcrypt.exe weakcrypt.c
+sample: $(EASY_BIN)
+
+$(EASY_BIN): sample/easy/weakcrypt.c sample/easy/secret.txt
+	node scripts/build-samples.mjs easy
 
 record:
 	node scripts/record.mjs
@@ -149,7 +164,9 @@ typecheck: deck/node_modules
 fix:
 	$(BIOME) check --write .
 
-todo:
+todo: $(TODO_BIN)
+
+$(TODO_BIN): sample/todo/todo.c
 	node scripts/build-samples.mjs todo
 
 hard:

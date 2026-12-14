@@ -1,4 +1,4 @@
-/* Decrypt demo data (real ciphertext from sample/secret.enc) and the byte grid it fills. */
+/* Decrypt demo data (real ciphertext from sample/easy/secret.enc) and the byte grid it fills. */
 import { byId } from './dom.js';
 
 const CIPHER_HEX =

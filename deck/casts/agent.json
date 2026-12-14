@@ -1,18 +1,18 @@
 {
 	"tool": "rea-agents 6.8.0 (npx)",
 	"provider": "ghidra 12.1.4",
-	"recordedAt": "2026-12-07T22:38:28.245Z",
-	"target": "sample/weakcrypt.exe",
+	"recordedAt": "2026-12-14T16:32:50.356Z",
+	"target": "sample/easy/weakcrypt.exe",
 	"steps": [
 		{
 			"label": "Decompile",
 			"phase": 5,
-			"cmd": "rea decompile ./targets/easy/weakcrypt.exe 0x140001130 --provider ghidra",
-			"ms": 96077,
+			"cmd": "make rea-decompile T=targets/easy/weakcrypt.exe F=0x140001130",
+			"ms": 27973,
 			"lines": [
-				"evidence_id: ev_c5707f3833575ae7…",
+				"evidence_id: ev_bdab81c22680929d…",
 				"provider:    ghidra 12.1.4",
-				"sha256:      bb128630…78b6b0",
+				"sha256:      4746c85d…bbf97f",
 				"operation:   procedure_pseudo_code",
 				"void FUN_140001130(longlong param_1,ulonglong param_2)",
 				"{",
@@ -23,7 +23,7 @@
 				"  return;",
 				"}"
 			],
-			"trimmed": false
+			"trimmed": true
 		}
 	]
 }

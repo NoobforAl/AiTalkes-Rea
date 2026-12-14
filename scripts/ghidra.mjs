@@ -12,6 +12,7 @@
 //
 // Ghidra is found through GHIDRA_INSTALL_DIR, otherwise tools/ghidra*/ (where `install` puts it).
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
 	createWriteStream,
 	existsSync,
@@ -171,6 +172,9 @@ function entropy(file) {
 	);
 }
 
+/** content hash of a binary: a rebuilt file is re-analyzed, a copied or touched one is not */
+const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+
 /* ---------- headless run ---------- */
 // analyzeHeadless is a .bat on Windows, which Node can only start through cmd.exe: build the command line ourselves
 function startScript(file, args, options) {
@@ -215,7 +219,7 @@ async function run(mode, binary, arg) {
 	const name = basename(file);
 	mkdirSync(projectDir, { recursive: true });
 	const stamp = join(projectDir, `${name}.stamp`);
-	const fresh = `${resolve(file)} ${statSync(file).size} ${statSync(file).mtimeMs}`;
+	const fresh = `${resolve(file)} ${sha256(file)}`;
 	const cached = existsSync(stamp) && readFileSync(stamp, 'utf8') === fresh;
 	const outFile = join(projectDir, `${name}.${mode}.out`);
 	rmSync(outFile, { force: true });
@@ -362,6 +366,8 @@ ${r.error?.message ?? r.stdout + r.stderr}`);
 // The headless cache (ghidra-cache/) is locked while a command runs and is meant to be thrown away, so the GUI gets
 // its own project in ghidra-projects/<name>/. The binary is imported and analyzed once (the same auto-analysis as
 // `make info`); later runs just reopen the project, so your renames and comments are still there.
+// ghidra-projects/<name>.stamp holds the SHA-256 of the binary that was imported: when the binary is rebuilt, the
+// project is imported again so the window always shows the latest build (notes made on the old build are replaced).
 // The program opens in the CodeBrowser by itself (scripts/ghidra/OpenGui.java).
 async function gui(binary) {
 	const dir =
@@ -373,11 +379,19 @@ async function gui(binary) {
 	const file = resolve(binary);
 	const name = basename(file).replace(/\.[^.]*$/, '') || basename(file);
 	const gpr = join(guiDir, `${name}.gpr`);
+	const stamp = join(guiDir, `${name}.stamp`);
+	const hash = sha256(file);
 	mkdirSync(guiDir, { recursive: true });
 
-	if (!existsSync(gpr)) {
+	const had = existsSync(gpr);
+	const current = had && existsSync(stamp) && readFileSync(stamp, 'utf8') === hash;
+	if (!current) {
+		let why = 'first time only; a static Go or Rust binary takes minutes';
+		if (had) {
+			why = 'the binary changed since the last import';
+		}
 		console.error(
-			`importing and analyzing ${basename(file)} into ghidra-projects/${name} (first time only; a static Go or Rust binary takes minutes) ...`
+			`importing and analyzing ${basename(file)} into ghidra-projects/${name} (${why}) ...`
 		);
 		const { code, log } = await headless(dir, [guiDir, name, '-import', file, '-overwrite']);
 		if (process.env.GHIDRA_VERBOSE) {
@@ -389,11 +403,18 @@ async function gui(binary) {
 				.filter((l) => /ERROR|Exception|Unsupported|JAVA|java/i.test(l))
 				.slice(-12)
 				.join('\n');
-			rmSync(join(guiDir, `${name}.rep`), { recursive: true, force: true });
+			let hint = '';
+			if (/LockException|locked/i.test(log)) {
+				hint =
+					'\nThe project is open in a Ghidra window: close that window, then run this again to load the new build.';
+			} else if (!had) {
+				rmSync(join(guiDir, `${name}.rep`), { recursive: true, force: true });
+			}
 			die(
-				`Ghidra failed (exit ${code}).\n${tail || log.slice(-1500)}\n(set GHIDRA_VERBOSE=1 for the full log)`
+				`Ghidra failed (exit ${code}).\n${tail || log.slice(-1500)}${hint}\n(set GHIDRA_VERBOSE=1 for the full log)`
 			);
 		}
+		writeFileSync(stamp, hash);
 	}
 
 	console.error(`opening Ghidra on ${gpr}`);

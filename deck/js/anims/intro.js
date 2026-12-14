@@ -42,7 +42,7 @@ export const introAnims = {
 		timeline()
 			.from(q(s, 'h2'), { y: -20, autoAlpha: 0, duration: 0.4 })
 			.from(
-				q(s, '.card,.callout,.term,.flow,.lane,.qa,.step-card,.game'),
+				q(s, '.card,.callout,.term,.flow,.lane,.step-card,.game'),
 				{ x: -80, autoAlpha: 0, duration: 0.55, stagger: 0.25, ease: 'power2.out' },
 				'-=0.1'
 			);

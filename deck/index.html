@@ -47,9 +47,8 @@
     <li><a href="#/agent"><span class="no">4</span><span class="tx"><b>AI agent with REA</b><small>The same target, driven by one prompt</small></span></a></li>
     <li><a href="#/todo"><span class="no">5</span><span class="tx"><b>A todo app with SQLite</b><small>Find the schema and two bugs</small></span></a></li>
     <li><a href="#/hard"><span class="no">6</span><span class="tx"><b>A harder target</b><small>Stripped, static, hidden key, decoys</small></span></a></li>
-    <li><a href="#/qa"><span class="no">7</span><span class="tx"><b>Questions</b><small>Five to ask the room</small></span></a></li>
-    <li><a href="#/verify"><span class="no">8</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
-    <li><a href="#/summary"><span class="no">9</span><span class="tx"><b>Summary</b><small>Manual, agent, hybrid</small></span></a></li>
+    <li><a href="#/verify"><span class="no">7</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
+    <li><a href="#/summary"><span class="no">8</span><span class="tx"><b>Summary</b><small>Manual, agent, hybrid</small></span></a></li>
   </ol>
 </section>
 
@@ -132,7 +131,7 @@
     <li>First we read the source code, then we look at the disassembly</li>
     <li>It takes no arguments: the file names are hard-coded</li>
   </ul>
-  <p class="muted" style="font-size:28px">Sample: sample/weakcrypt.c</p>
+  <p class="muted" style="font-size:28px">Sample: sample/easy/weakcrypt.c</p>
 </section>
 
 <!-- 3b · Source: main -->
@@ -211,12 +210,14 @@
 <span class="o out1">format       Portable Executable (PE)
 language     x86:LE:64:default
 bits         64
-functions    67 (28 with a real name)   <span class="k">← not stripped</span></span>
+functions    68 (28 with a real name)   <span class="k">← not stripped</span></span>
 <span class="cmd2"></span>
 <span class="o out2">140003000     7  "<span class="k">S3cr3t!</span>"
-140003160    15  "open secret.txt"
-140003170    15  "open secret.enc"
-140003186    20  "encrypted %zu bytes\n"</span></div></div>
+140003158    15  "open secret.txt"
+140003168    10  "secret.txt"
+140003178    15  "open secret.enc"
+140003188    10  "secret.enc"
+140003198    20  "encrypted %zu bytes\n"</span></div></div>
   <div class="callout out3">One suspicious string: <span class="green">S3cr3t!</span> looks like a key.</div>
 </section>
 
@@ -224,8 +225,8 @@ functions    67 (28 with a real name)   <span class="k">← not stripped</span><
 <section class="frame" data-anim="flow" data-phase="3">
   <h2>Step 3: functions and execution flow</h2>
   <div class="term"><div class="bar"><i></i> make functions</div>
-<div class="body"><span class="p">$</span> make functions T=weakcrypt.exe Q=140001000,140001130
-# 67 functions, 2 match
+<div class="body"><span class="p">$</span> make functions T=targets/easy/weakcrypt.exe Q=140001000,140001130
+# 68 functions, 2 match
 140001000     295  FUN_140001000  <span class="k">← main</span>
 140001130     132  FUN_140001130  <span class="k">← suspicious</span></div></div>
   <div class="flow">
@@ -402,18 +403,6 @@ functions    67 (28 with a real name)   <span class="k">← not stripped</span><
     <tr><td>make xrefs</td><td>fake key and S-box: no references</td><td>✔ Never used</td></tr>
     <tr><td>make decompile</td><td>main @ 0x401930 · blob @ 0x4881a0</td><td>✔ Real answer</td></tr>
   </table></div>
-</section>
-
-<!-- 13d · Questions -->
-<section id="qa" class="frame" data-anim="stagger">
-  <h2>Questions for the room</h2>
-  <div class="qas">
-    <div class="qa"><span class="n">1</span><div><b>What does the loop do to each byte?</b><p>XOR with the repeating key S3cr3t!, then add 7.</p></div></div>
-    <div class="qa"><span class="n">2</span><div><b>Where is the key stored?</b><p>In .rdata as a constant string; strings finds it at once.</p></div></div>
-    <div class="qa"><span class="n">3</span><div><b>Why is this cipher weak?</b><p>Short, fixed key; both steps are reversible.</p></div></div>
-    <div class="qa"><span class="n">4</span><div><b>Why do we never run an unknown binary?</b><p>Static analysis is enough, and the file may be malware.</p></div></div>
-    <div class="qa"><span class="n">5</span><div><b>What can the agent get wrong?</b><p>It may claim things without evidence; check every evidence_id.</p></div></div>
-  </div>
 </section>
 
 <!-- 14 · Cautions -->

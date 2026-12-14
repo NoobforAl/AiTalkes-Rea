@@ -81,18 +81,18 @@ Where this outline meets the repository:
 
 | Outline item                  | Status in the repo                                                                                                                                                                                                    |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Example 1 (simple crypto)     | `sample/weakcrypt.c` (repeating-key XOR + 7, hard-coded file names: no CLI arguments); slides "Source 1/2", disassembly, decrypt demo                                                                                 |
+| Example 1 (simple crypto)     | `sample/easy/weakcrypt.c` (repeating-key XOR + 7, hard-coded file names: no CLI arguments); slides "Source 1/2", disassembly, decrypt demo                                                                                 |
 | Example 1b (easy, SQLite)     | `sample/todo/todo.c` (todo app, schema in one string, a `strcpy` overflow and SQL injection); slides "Sample 2: a todo app with SQLite" and "Two bugs"; answer key `solution/todo/ANSWER.md` |
 | Example 2 (advanced code)     | `sample/hard/vault.c` (C), `sample/hard-go/` (Go), `sample/hard-rust/` (Rust): stripped, static, hidden key, anti-debug, decoys                                                                                       |
 | Tools                         | The deck uses **Ghidra** (headless, driven by `make`) and **REA** (an MCP server). No Docker, no radare2                                                                                                              |
 | Stage names on the stepper    | Recon, Strings, Functions, Disassemble, Algorithm, Key (`PHASES` in `deck/js/config.js`)                                                                                                                                 |
 | Demo `Makefile` stage targets | Partly: `ghidra`, `targets`, `info`, `strings`, `functions`, `disasm`, `decompile`, `cfg`, `xrefs`, `search`, `entropy`, `triage` (see `make help`). No `stage1`..`stage4` banners and no dynamic-analysis target yet |
 | CFG / `agf` graph slide       | Done: slide "Step 4: the control-flow graph", drawn from `deck/casts/graph.json` (`make record`)                                                                                                                      |
-| Real-world examples, Q&A set  | Done: slide "Who reverse engineers, and why" (4 examples) and "Questions for the room" (5 questions with short answers)   |
+| Real-world examples          | Done: slide "Who reverse engineers, and why" (4 examples); the "Questions for the room" slide was removed |
 
 Conventions to keep when changing the code:
 
-- **Slides must match the sources.** The C on the "Source 1/2" slides is an excerpt of `sample/weakcrypt.c`. When
+- **Slides must match the sources.** The C on the "Source 1/2" slides is an excerpt of `sample/easy/weakcrypt.c`. When
   that file changes, update the two `data-lang="c"` blocks in `deck/index.html` by hand and keep the `data-step`
   numbers in step with the bullets beside them.
 - **Addresses depend on the build.** Disassembly addresses on the slides (`0x140001177`, `0x140001130`, ...) and the

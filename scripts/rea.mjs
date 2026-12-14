@@ -11,9 +11,11 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { useJdk21 } from './jdk.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const env = { ...process.env };
+useJdk21(env);
 if (!env.GHIDRA_INSTALL_DIR) {
 	const w = spawnSync(process.execPath, [join(root, 'scripts', 'ghidra.mjs'), 'where'], {
 		encoding: 'utf8',

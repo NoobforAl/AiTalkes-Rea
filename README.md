@@ -133,7 +133,7 @@ provider (`rea decompile ... --provider ghidra`), so both recordings use the sam
 ## Rebuild the samples
 
 ```bash
-make sample        # sample/weakcrypt.exe with clang (any OS; the address 0x140001130 depends on the compiler)
+make sample        # sample/easy/weakcrypt.exe with clang (any OS; the address 0x140001130 depends on the compiler)
 make todo          # sample/todo/todo.exe (todo on Linux): clang + the SDK's winsqlite3.lib on Windows, cc + libsqlite3 on Linux
 make hard          # Linux only: gcc + upx → sample/hard/vault, vault.upx, secret.enc
 make hard-go       # Linux only: go        → sample/hard-go/vault-go, secret.enc

@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { useJdk21 } from './jdk.mjs';
 import { stage } from './targets.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -80,7 +81,7 @@ const step = (label, phase, make, mode, arg, shape = (l) => l) => {
 const manual = {
 	tool: `Ghidra ${version} headless`,
 	recordedAt: new Date().toISOString(),
-	target: 'sample/weakcrypt.exe',
+	target: 'sample/easy/weakcrypt.exe',
 	steps: [
 		step('Recon', 1, `info T=${BIN}`, 'info', '', (l) =>
 			l.filter((x) => /^(?:format|language|bits|endian|entry point)\s/.test(x))
@@ -114,13 +115,15 @@ const manual = {
 
 /* ---------- REA (what the agent calls): the same function, through REA's Ghidra provider ---------- */
 const reaSteps = [];
+const reaEnv = { ...process.env, GHIDRA_INSTALL_DIR: where.out.trim() };
+useJdk21(reaEnv);
 {
 	const r = run(
 		'npx',
 		['-y', 'rea-agents@6.8.0', 'decompile', BIN, FN, '--provider', 'ghidra', '--json'],
 		{
 			cwd: root,
-			env: { GHIDRA_INSTALL_DIR: where.out.trim() },
+			env: reaEnv,
 		}
 	);
 	if (r.code !== 0) {
@@ -132,7 +135,7 @@ const reaSteps = [];
 	reaSteps.push({
 		label: 'Decompile',
 		phase: 5,
-		cmd: `rea decompile ./${BIN} ${FN} --provider ghidra`,
+		cmd: `make rea-decompile T=${BIN} F=${FN}`,
 		ms: r.ms,
 		lines: [
 			`evidence_id: ${ev.evidence_id.slice(0, 19)}…`,
@@ -141,14 +144,15 @@ const reaSteps = [];
 			`operation:   ${ev.operation}`,
 			...code,
 		],
-		trimmed: false,
+		// REA prints a long evidence report; the slide keeps its header fields and the pseudo-code
+		trimmed: true,
 	});
 }
 const reaDoc = {
 	tool: 'rea-agents 6.8.0 (npx)',
 	provider: `ghidra ${version}`,
 	recordedAt: new Date().toISOString(),
-	target: 'sample/weakcrypt.exe',
+	target: 'sample/easy/weakcrypt.exe',
 	steps: reaSteps,
 };
 

@@ -1,13 +1,14 @@
-// Rebuilds the hard samples with the local toolchain (make hard | hard-go | hard-rust | hard-all).
+// Rebuilds the samples with the local toolchain (make sample | todo | hard | hard-go | hard-rust | hard-all).
 //
+//   easy       sample/easy/weakcrypt.exe, secret.enc          needs clang
 //   hard       sample/hard/vault, vault.upx, secret.enc       needs gcc and upx
 //   hard-go    sample/hard-go/vault-go, secret.enc            needs go
 //   hard-rust  sample/hard-rust/vault-rs, secret.enc          needs cargo
 //   todo       sample/todo/todo.exe (todo on Linux)           Windows: clang + the SDK's winsqlite3.lib; Linux: cc + libsqlite3-dev
 //
-// The hard builds run the fresh binary once, because that is what produces secret.enc from secret.txt.
+// The easy and hard builds run the fresh binary once, because that is what produces secret.enc from secret.txt.
 // The hard targets are Linux ELF files, so those only work on Linux (on Windows use WSL: `wsl make hard-all`).
-// `todo` builds on Windows and Linux; `all` means the three hard samples.
+// `easy` and `todo` build on Windows and Linux; `all` means the three hard samples.
 // The built files are committed, so you only need this after editing a sample's source.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync } from 'node:fs';
@@ -36,22 +37,39 @@ function sh(dir, cmd, args, env = {}) {
 }
 const ls = (dir, ...files) => sh(dir, 'ls', ['-l', ...files]);
 
+// No debug information in the samples: -g0 emits none, and on Windows /DEBUG:NONE keeps the linker from writing a
+// .pdb or a debug directory (with the build machine's paths) into the exe; elsewhere -s strips the symbol table.
+// The hard builds strip too: gcc -s, go -ldflags=-s -w, and Cargo's release profile (strip = true).
+const CLANG_FLAGS = ['-O0', '-g0', '-D_CRT_SECURE_NO_WARNINGS'];
+if (process.platform === 'win32') {
+	CLANG_FLAGS.push('-fms-runtime-lib=dll', '-Wl,/DEBUG:NONE');
+} else {
+	CLANG_FLAGS.push('-s');
+}
+
 const LINUX_ONLY = ['hard', 'hard-go', 'hard-rust'];
 const BUILDS = {
+	easy() {
+		const d = 'sample/easy';
+		sh(d, 'clang', [...CLANG_FLAGS, '-o', 'weakcrypt.exe', 'weakcrypt.c']);
+		sh(d, join(root, d, 'weakcrypt.exe'), []); // reads secret.txt, writes secret.enc
+		ls(d, 'weakcrypt.exe', 'secret.enc');
+	},
 	todo() {
 		const d = 'sample/todo';
 		if (process.platform === 'win32') {
-			sh(d, 'clang', [
-				'-O0',
-				'-D_CRT_SECURE_NO_WARNINGS',
-				'-fms-runtime-lib=dll',
-				'-o',
-				'todo.exe',
-				'todo.c',
-				'-lwinsqlite3',
-			]);
+			sh(d, 'clang', [...CLANG_FLAGS, '-o', 'todo.exe', 'todo.c', '-lwinsqlite3']);
 		} else {
-			sh(d, 'cc', ['-O0', '-fno-stack-protector', '-o', 'todo', 'todo.c', '-lsqlite3']);
+			sh(d, 'cc', [
+				'-O0',
+				'-g0',
+				'-s',
+				'-fno-stack-protector',
+				'-o',
+				'todo',
+				'todo.c',
+				'-lsqlite3',
+			]);
 		}
 		let exe = 'todo';
 		if (process.platform === 'win32') {

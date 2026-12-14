@@ -20,7 +20,7 @@ const outDir = join(root, 'test-results');
 /* ---------- answer keys: what a correct run must contain ---------- */
 const SPECS = {
 	easy: {
-		plain: 'sample/secret.txt',
+		plain: 'sample/easy/secret.txt',
 		must: { 'repeating-key XOR': /xor/i, 'key S3cr3t!': /S3cr3t!/, '+7': /\+\s?7|add\s+7|0x7\b/i },
 	},
 	hard: { plain: 'sample/hard/secret.txt', must: { 'FNV-1a': /fnv/i, 'xorshift64*': /xorshift/i } },

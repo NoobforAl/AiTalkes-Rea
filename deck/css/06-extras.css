@@ -131,43 +131,10 @@
 	line-height: 1.45;
 }
 
-/* question list */
-.qas {
-	display: grid;
-	gap: var(--s2);
-}
-.qa {
-	display: flex;
-	align-items: center;
-	gap: var(--s3);
-	padding: var(--s2) var(--s3);
-	border: 2px solid var(--slide-border);
-	border-left: 8px solid var(--slide-accent);
-	border-radius: var(--slide-radius-card);
-	background: #fff;
-	box-shadow: 0 6px 18px rgba(56, 142, 60, 0.08);
-}
-.qa .n {
-	flex: none;
-	display: grid;
-	place-items: center;
-	width: 56px;
-	height: 56px;
-	border-radius: 50%;
-	background: var(--slide-accent-soft);
-	color: var(--slide-accent-dark);
-	font: 700 30px var(--slide-mono);
-}
-.qa b {
-	display: block;
-	font-size: 34px;
-	line-height: 1.3;
-	color: var(--slide-ink);
-}
-.qa p {
-	font-size: 28px;
+/* recon slide: two real outputs (info + 6 strings) fit above the callout */
+[data-anim="term-recon"] .term {
+	font-size: 24px;
 	line-height: 1.4;
-	color: var(--slide-muted);
 }
 
 /* no stepper on this slide: start higher, so the content has room */
@@ -248,6 +215,16 @@
 	border-color: var(--slide-accent);
 	box-shadow: 0 14px 32px rgba(0, 0, 0, 0.12);
 	outline: none;
+}
+.card.tool,
+.card.tool:hover,
+.card.tool * {
+	text-decoration: none;
+}
+/* notes on tool cards: no dashed rule above them */
+.card.tool .eg {
+	border-top: 0;
+	padding-top: 0;
 }
 .card.tool .ext {
 	font-size: 0.7em;

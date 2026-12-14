@@ -1,0 +1,36 @@
+# CLAUDE.md
+
+A reveal.js talk, "Reverse Engineering with AI": manual analysis with Ghidra vs an agent driving Ghidra through REA.
+Layout and `make` tasks: see README.md (`make help` lists every target). Design rules: DESIGN.md.
+
+## The slides must match a real terminal
+
+Every command and output shown on a slide must be what `make ...` prints when run from the repo root. When the
+samples or the tooling change:
+
+1. `make targets` copies binaries into `targets/`; the slides always use `T=targets/<dir>/<file>` paths, never a
+   bare file name (`make info T=weakcrypt.exe` fails).
+2. `make record` re-runs Ghidra and REA and rewrites `deck/casts/{manual,agent,graph}.json`. Run
+   `make fix` afterwards (the recorder writes 1-space JSON; Biome wants tabs).
+3. Static copies of output are not regenerated: update them by hand. They live in `deck/index.html` (recon,
+   functions, disassembly, decompile, triage table, hard sample) and `deck/js/config.js` (the typed commands).
+4. Rebuilding `sample/easy/weakcrypt.exe` (clang) can move string addresses and the function count. Check
+   `make strings` / `make functions` against the slides after a rebuild; `0x140001130` (weak_encrypt) is stable
+   so far but depends on the compiler.
+5. A cast step that shows only part of the output must have `"trimmed": true` (the slide then says so).
+
+## Environment gotchas
+
+- Ghidra 12.1.4 and REA 6.8.0 are pinned together; Ghidra needs a full JDK 21+.
+- REA reads `JAVA_HOME`. `scripts/jdk.mjs` points it at the JDK 21+ on PATH when `JAVA_HOME` is a JRE or older;
+  any new script that starts REA should call `useJdk21(env)`.
+- On Windows the Makefile runs under cmd.exe; npx and analyzeHeadless are started through cmd.exe by the scripts.
+- First Ghidra run on a binary analyzes it (minutes for the static Go/Rust/hard samples); later runs use
+  `ghidra-cache/`.
+
+## Checks
+
+- `make lint` (Biome: no ternaries, single quotes in JS, double quotes in CSS) and `make typecheck` (JSDoc + tsc).
+- `make test-prompts-dry` checks prompts/ against the targets and answer keys for free; `make test-prompts` costs
+  tokens.
+- `solution/` holds spoilers; prompts tell the agent not to read it.

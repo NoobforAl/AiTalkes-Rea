@@ -11,8 +11,8 @@ export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** targets/<dir>/<file>  ->  where it comes from in the repository */
 export const TARGETS = {
-	'targets/easy/weakcrypt.exe': 'sample/weakcrypt.exe',
-	'targets/easy/secret.enc': 'sample/secret.enc',
+	'targets/easy/weakcrypt.exe': 'sample/easy/weakcrypt.exe',
+	'targets/easy/secret.enc': 'sample/easy/secret.enc',
 	'targets/todo/todo.exe': 'sample/todo/todo.exe',
 	'targets/hard/vault': 'sample/hard/vault',
 	'targets/hard/vault.upx': 'sample/hard/vault.upx',

@@ -47,10 +47,9 @@ function castNote(st) {
 	if (st.trimmed) {
 		note += ' · output trimmed';
 	}
-	if (st.cmd.startsWith('rea')) {
-		note += ' · includes npx startup';
-	}
-	if (st.cmd.startsWith('make')) {
+	if (st.cmd.startsWith('make rea-')) {
+		note += ' · includes npx and Ghidra startup';
+	} else if (st.cmd.startsWith('make')) {
 		note += ' · includes Ghidra startup';
 	}
 	return note;

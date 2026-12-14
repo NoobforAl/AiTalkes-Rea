@@ -12,9 +12,9 @@ export const STATIC =
 	matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // the commands the "recon" slide types (the same ones deck/casts/manual.json records)
-export const CMD_INFO = 'make info T=weakcrypt.exe';
-export const CMD_STRINGS = 'make strings T=weakcrypt.exe Q=s3cr3t,secret,encrypted';
-export const CMD_REA = 'rea decompile ./weakcrypt.exe 0x140001130 --provider ghidra';
+export const CMD_INFO = 'make info T=targets/easy/weakcrypt.exe';
+export const CMD_STRINGS = 'make strings T=targets/easy/weakcrypt.exe Q=s3cr3t,secret,encrypted';
+export const CMD_REA = 'make rea-decompile T=targets/easy/weakcrypt.exe F=0x140001130';
 
 /** The 6 phases of the analysis, shown in the progress stepper. */
 export const PHASES = ['Recon', 'Strings', 'Functions', 'Disassemble', 'Algorithm', 'Key'];
