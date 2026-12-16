@@ -36,7 +36,7 @@ PE32*)
 	title 'entry point'
 	objdump -f -- "$f" | grep 'start address'
 	title 'imports'
-	python3 - "$f" <<'PY'
+	python3 -I - "$f" <<'PY'
 import sys
 import pefile
 
