@@ -45,7 +45,7 @@ export const showGraph = (s) =>
 function castNote(st) {
 	let note = `# ${st.ms} ms`;
 	if (st.trimmed) {
-		note += ' · output trimmed';
+		note += ' · ⋮ marks lines left out';
 	}
 	if (st.cmd.startsWith('make rea-')) {
 		note += ' · includes npx and Ghidra startup';
@@ -59,6 +59,9 @@ function castNote(st) {
  * @param {CastStep} st
  * @param {string} l */
 function castHighlight(st, l) {
+	if (l.startsWith('⋮')) {
+		return `<span class="cut">${l}</span>`;
+	}
 	if (st.label === 'Disassemble') {
 		return hlAsmLine(l);
 	}
@@ -81,6 +84,23 @@ export function castMeta(s, c) {
 		`Output and timings are real (recorded ${c.recordedAt.slice(0, 10)}); typing is replayed.<span class="cast-hint"></span>`;
 }
 
+/** Long outputs are shown whole: short lines flow into two columns, long
+ * lists get a smaller font, and very long lines wrap.
+ * @param {CastStep} st */
+function castLayout(st) {
+	const longest = Math.max(...st.lines.map((l) => l.length));
+	if (longest > 110) {
+		return 'wrap'; // as a terminal does
+	}
+	if (st.lines.length <= 14) {
+		return '';
+	}
+	if (longest <= 60) {
+		return 'cols';
+	}
+	return 'dense';
+}
+
 /** Builds one box per step in the slide's terminal; returns the parts to animate.
  * @param {HTMLElement} s
  * @param {Cast} c
@@ -92,6 +112,10 @@ export function castBoxes(s, c) {
 		const b = document.createElement('div');
 		const cmd = document.createElement('div');
 		const out = document.createElement('div');
+		const layout = castLayout(st);
+		if (layout) {
+			out.classList.add(layout);
+		}
 		out.innerHTML =
 			st.lines.map((l) => `<span class="o">${castHighlight(st, l) || ' '}</span>`).join('') +
 			`<span class="o cm">${castNote(st)}</span>`;

@@ -7,7 +7,7 @@
  * @property {number} phase  stepper phase (1-6) this step belongs to
  * @property {string} cmd    the command that was run
  * @property {number} ms     how long it took
- * @property {string[]} lines  the (possibly trimmed) output
+ * @property {string[]} lines  the output; a "⋮ N lines" entry stands for lines left out
  * @property {boolean} trimmed  true when the output was cut
  */
 

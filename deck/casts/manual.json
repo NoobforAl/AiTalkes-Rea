@@ -1,27 +1,41 @@
 {
 	"tool": "Ghidra 12.1.4 headless",
-	"recordedAt": "2026-12-14T16:31:38.172Z",
+	"recordedAt": "2026-12-15T11:27:06.493Z",
 	"target": "sample/easy/weakcrypt.exe",
 	"steps": [
 		{
 			"label": "Recon",
 			"phase": 1,
 			"cmd": "make info T=targets/easy/weakcrypt.exe",
-			"ms": 8409,
+			"ms": 6967,
 			"lines": [
+				"name         weakcrypt.exe",
 				"format       Portable Executable (PE)",
 				"language     x86:LE:64:default",
+				"compiler     clangwindows",
 				"bits         64",
 				"endian       little",
-				"entry point  140001580  entry"
+				"image base   140000000",
+				"entry point  140001580  entry",
+				"functions    68 (28 with a real name)",
+				"strings      58",
+				"sha256       61c17c9efac3b528c80708aa5338bec4f95569ffc0a44e596128949b9c64c210",
+				"sections:",
+				"  Headers        140000000      1024  r--",
+				"  .text          140001000      4608  r-x",
+				"  .rdata         140003000      3072  r--",
+				"  .data          140004000       512  rw-",
+				"  .pdata         140005000       512  r--",
+				"  .reloc         140006000       512  r--",
+				"  tdb            ff00000000      6224  rw-"
 			],
-			"trimmed": true
+			"trimmed": false
 		},
 		{
 			"label": "Strings",
 			"phase": 2,
 			"cmd": "make strings T=targets/easy/weakcrypt.exe Q=s3cr3t,secret,encrypted",
-			"ms": 8402,
+			"ms": 6806,
 			"lines": [
 				"140003000     7  \"S3cr3t!\"",
 				"140003158    15  \"open secret.txt\"",
@@ -36,7 +50,7 @@
 			"label": "Functions",
 			"phase": 3,
 			"cmd": "make functions T=targets/easy/weakcrypt.exe Q=140001000,140001130",
-			"ms": 8326,
+			"ms": 6789,
 			"lines": [
 				"# 68 functions, 2 match",
 				"140001000     295  FUN_140001000",
@@ -48,31 +62,61 @@
 			"label": "Disassemble",
 			"phase": 4,
 			"cmd": "make disasm T=targets/easy/weakcrypt.exe F=0x140001130",
-			"ms": 9178,
+			"ms": 7102,
 			"lines": [
+				"; FUN_140001130 @ 140001130, 132 bytes",
+				"0x140001130  SUB RSP,0x28",
+				"0x140001134  MOV qword ptr [RSP + 0x20],RDX",
+				"0x140001139  MOV qword ptr [RSP + 0x18],RCX",
+				"0x14000113e  MOV qword ptr [RSP + 0x10],0x7",
+				"0x140001147  MOV qword ptr [RSP + 0x8],0x0",
+				"0x140001150  MOV RAX,qword ptr [RSP + 0x8]",
+				"0x140001155  CMP RAX,qword ptr [RSP + 0x20]",
+				"0x14000115a  JNC 0x1400011af",
+				"0x14000115c  MOV RAX,qword ptr [RSP + 0x18]",
+				"0x140001161  MOV RCX,qword ptr [RSP + 0x8]",
+				"0x140001166  MOVZX EAX,byte ptr [RAX + RCX*0x1]",
+				"0x14000116a  MOV dword ptr [RSP + 0x4],EAX",
+				"0x14000116e  MOV RAX,qword ptr [RSP + 0x8]",
+				"0x140001173  XOR ECX,ECX",
+				"0x140001175  MOV EDX,ECX",
 				"0x140001177  DIV qword ptr [RSP + 0x10]",
 				"0x14000117c  MOV EAX,dword ptr [RSP + 0x4]",
 				"0x140001180  LEA RCX,[0x140003000]",
 				"0x140001187  MOVSX ECX,byte ptr [RCX + RDX*0x1]",
 				"0x14000118b  XOR EAX,ECX",
-				"0x14000118d  ADD EAX,0x7"
+				"0x14000118d  ADD EAX,0x7",
+				"0x140001190  MOV DL,AL",
+				"0x140001192  MOV RAX,qword ptr [RSP + 0x18]",
+				"0x140001197  MOV RCX,qword ptr [RSP + 0x8]",
+				"0x14000119c  MOV byte ptr [RAX + RCX*0x1],DL",
+				"0x14000119f  MOV RAX,qword ptr [RSP + 0x8]",
+				"0x1400011a4  ADD RAX,0x1",
+				"0x1400011a8  MOV qword ptr [RSP + 0x8],RAX",
+				"0x1400011ad  JMP 0x140001150",
+				"0x1400011af  ADD RSP,0x28",
+				"0x1400011b3  RET"
 			],
-			"trimmed": true
+			"trimmed": false
 		},
 		{
 			"label": "Decompile",
 			"phase": 5,
 			"cmd": "make decompile T=targets/easy/weakcrypt.exe F=0x140001130",
-			"ms": 9643,
+			"ms": 7410,
 			"lines": [
+				"",
 				"void FUN_140001130(longlong param_1,ulonglong param_2)",
+				"",
 				"{",
 				"  ulonglong local_20;",
+				"  ",
 				"  for (local_20 = 0; local_20 < param_2; local_20 = local_20 + 1) {",
 				"    *(byte *)(param_1 + local_20) = (*(byte *)(param_1 + local_20) ^ \"S3cr3t!\"[local_20 % 7]) + 7;",
 				"  }",
 				"  return;",
-				"}"
+				"}",
+				""
 			],
 			"trimmed": false
 		}

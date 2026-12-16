@@ -17,7 +17,9 @@ samples or the tooling change:
 4. Rebuilding `sample/easy/weakcrypt.exe` (clang) can move string addresses and the function count. Check
    `make strings` / `make functions` against the slides after a rebuild; `0x140001130` (weak_encrypt) is stable
    so far but depends on the compiler.
-5. A cast step that shows only part of the output must have `"trimmed": true` (the slide then says so).
+5. Show the whole output. `make record` runs the real `make` commands and keeps every line (the Makefile hides the
+   `node scripts/...` echo with `@`). If something cannot fit (REA's ~70-line report), put a `⋮ N lines` marker exactly
+   where lines are missing, also in static copies; a cast step with markers has `"trimmed": true`.
 
 ## Environment gotchas
 

@@ -4,7 +4,6 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { useJdk21 } from './jdk.mjs';
 import { stage } from './targets.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -66,88 +65,90 @@ if (where.code !== 0) {
 const version = basename(where.out.trim()).match(/ghidra_(?<v>[\d.]+)/)?.groups.v ?? '';
 ghidra('info'); // the first run imports and analyzes the file; do it now so the recorded timings are the cached ones
 
-const step = (label, phase, make, mode, arg, shape = (l) => l) => {
-	const r = ghidra(mode, arg);
-	if (r.code !== 0) {
-		console.error(r.err || r.out);
+/** Runs `make <args>` exactly as typed on the slide and keeps what it prints. */
+function make(args) {
+	const env = { ...process.env };
+	// when this script itself runs under `make record`, a nested make would print "Entering directory" lines
+	for (const k of ['MAKELEVEL', 'MAKEFLAGS', 'MFLAGS', 'MAKEOVERRIDES']) {
+		delete env[k];
+	}
+	const t0 = performance.now();
+	const r = spawnSync('make', args, { cwd: root, encoding: 'utf8', env, maxBuffer: 64 << 20 });
+	const ms = Math.round(performance.now() - t0);
+	if (r.status !== 0) {
+		console.error(r.stderr || r.stdout || r.error);
 		process.exit(1);
 	}
-	const all = lines(r.out);
-	const kept = shape(all);
-	// dropping blank lines is not "trimming" the output
-	const trimmed = kept.length !== all.filter((l) => l.trim() !== '').length;
-	return { label, phase, cmd: `make ${make}`, ms: r.ms, lines: kept, trimmed };
+	return { ms, lines: lines(r.stdout) };
+}
+
+const step = (label, phase, ...args) => {
+	const r = make(args);
+	return {
+		label,
+		phase,
+		cmd: `make ${args.join(' ')}`,
+		ms: r.ms,
+		lines: r.lines,
+		trimmed: false,
+	};
 };
 const manual = {
 	tool: `Ghidra ${version} headless`,
 	recordedAt: new Date().toISOString(),
 	target: 'sample/easy/weakcrypt.exe',
 	steps: [
-		step('Recon', 1, `info T=${BIN}`, 'info', '', (l) =>
-			l.filter((x) => /^(?:format|language|bits|endian|entry point)\s/.test(x))
-		),
-		step(
-			'Strings',
-			2,
-			`strings T=${BIN} Q=s3cr3t,secret,encrypted`,
-			'strings',
-			's3cr3t,secret,encrypted'
-		),
-		step(
-			'Functions',
-			3,
-			`functions T=${BIN} Q=140001000,140001130`,
-			'functions',
-			'140001000,140001130'
-		),
-		// the full listing is ~30 lines; keep the cipher core for the slide and say so
-		step('Disassemble', 4, `disasm T=${BIN} F=${FN}`, 'disasm', FN, (l) => {
-			const a = l.findIndex((x) => /\bDIV\b/.test(x));
-			const b = l.findIndex((x) => /\bADD EAX,0x7\b/.test(x));
-			return l.slice(a, b + 1);
-		}),
-		// Ghidra's decompiler turns the whole loop into one line of C
-		step('Decompile', 5, `decompile T=${BIN} F=${FN}`, 'decompile', FN, (l) =>
-			l.filter((x) => x.trim() !== '')
-		),
+		step('Recon', 1, 'info', `T=${BIN}`),
+		step('Strings', 2, 'strings', `T=${BIN}`, 'Q=s3cr3t,secret,encrypted'),
+		step('Functions', 3, 'functions', `T=${BIN}`, 'Q=140001000,140001130'),
+		step('Disassemble', 4, 'disasm', `T=${BIN}`, `F=${FN}`),
+		step('Decompile', 5, 'decompile', `T=${BIN}`, `F=${FN}`),
 	],
 };
 
 /* ---------- REA (what the agent calls): the same function, through REA's Ghidra provider ---------- */
-const reaSteps = [];
-const reaEnv = { ...process.env, GHIDRA_INSTALL_DIR: where.out.trim() };
-useJdk21(reaEnv);
-{
-	const r = run(
-		'npx',
-		['-y', 'rea-agents@6.8.0', 'decompile', BIN, FN, '--provider', 'ghidra', '--json'],
-		{
-			cwd: root,
-			env: reaEnv,
+// REA prints a ~70-line evidence report. The slide keeps these lines unchanged and puts a "⋮ N lines" marker
+// wherever something was left out.
+const REA_KEEP = [
+	'evidence_id:',
+	'subject:',
+	'  name:',
+	'  digest:',
+	'    sha256:',
+	'operation:',
+	'normalized_result:',
+	'confidence:',
+];
+/** Keeps the first line that starts with each prefix and replaces every gap with a marker. */
+function cut(all, keep) {
+	const out = [];
+	let skipped = 0;
+	const mark = () => {
+		if (skipped === 1) {
+			out.push('⋮ 1 line');
+		} else if (skipped > 1) {
+			out.push(`⋮ ${skipped} lines`);
 		}
-	);
-	if (r.code !== 0) {
-		console.error(r.err || r.out);
-		process.exit(1);
+		skipped = 0;
+	};
+	const left = [...keep];
+	for (const l of all) {
+		const k = left.findIndex((prefix) => l.startsWith(prefix));
+		if (k === -1) {
+			skipped++;
+		} else {
+			left.splice(k, 1);
+			mark();
+			out.push(l);
+		}
 	}
-	const ev = JSON.parse(r.out);
-	const code = lines(ev.normalized_result).filter((l) => l.trim() !== '');
-	reaSteps.push({
-		label: 'Decompile',
-		phase: 5,
-		cmd: `make rea-decompile T=${BIN} F=${FN}`,
-		ms: r.ms,
-		lines: [
-			`evidence_id: ${ev.evidence_id.slice(0, 19)}…`,
-			`provider:    ${ev.provider.id} ${ev.provider.version}`,
-			`sha256:      ${ev.subject.digest.sha256.slice(0, 8)}…${ev.subject.digest.sha256.slice(-6)}`,
-			`operation:   ${ev.operation}`,
-			...code,
-		],
-		// REA prints a long evidence report; the slide keeps its header fields and the pseudo-code
-		trimmed: true,
-	});
+	mark();
+	return out;
 }
+const reaStep = step('Decompile', 5, 'rea-decompile', `T=${BIN}`, `F=${FN}`);
+reaStep.lines = cut(reaStep.lines, REA_KEEP);
+reaStep.trimmed = true;
+const reaSteps = [reaStep];
 const reaDoc = {
 	tool: 'rea-agents 6.8.0 (npx)',
 	provider: `ghidra ${version}`,

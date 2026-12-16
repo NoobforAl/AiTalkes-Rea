@@ -107,7 +107,7 @@ rea-doctor:
 	node scripts/rea.mjs doctor --provider ghidra
 
 rea-decompile:
-	node scripts/rea.mjs decompile $(T) $(F) --provider ghidra
+	@node scripts/rea.mjs decompile $(T) $(F) --provider ghidra
 
 rea-setup:
 	node scripts/rea.mjs setup
@@ -116,36 +116,36 @@ targets: $(SAMPLE_BINS)
 	node scripts/targets.mjs
 
 info:
-	$(GHIDRA) info $(T)
+	@$(GHIDRA) info $(T)
 
 strings:
-	$(GHIDRA) strings $(T) $(Q)
+	@$(GHIDRA) strings $(T) $(Q)
 
 functions:
-	$(GHIDRA) functions $(T) $(Q)
+	@$(GHIDRA) functions $(T) $(Q)
 
 disasm:
-	$(GHIDRA) disasm $(T) $(F)
+	@$(GHIDRA) disasm $(T) $(F)
 
 decompile:
-	$(GHIDRA) decompile $(T) $(F)
+	@$(GHIDRA) decompile $(T) $(F)
 
 cfg:
-	$(GHIDRA) cfg $(T) $(F)
+	@$(GHIDRA) cfg $(T) $(F)
 
 xrefs:
-	$(GHIDRA) xrefs $(T) $(A)
+	@$(GHIDRA) xrefs $(T) $(A)
 
 search:
-	$(GHIDRA) search $(T) $(HEX)
+	@$(GHIDRA) search $(T) $(HEX)
 
 entropy:
-	$(GHIDRA) entropy $(T)
+	@$(GHIDRA) entropy $(T)
 
 triage:
-	$(GHIDRA) entropy $(T)
-	$(GHIDRA) info $(T)
-	$(GHIDRA) functions $(T) top:10
+	@$(GHIDRA) entropy $(T)
+	@$(GHIDRA) info $(T)
+	@$(GHIDRA) functions $(T) top:10
 
 sample: $(EASY_BIN)
 

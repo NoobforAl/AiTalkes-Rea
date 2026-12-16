@@ -1,27 +1,26 @@
 {
 	"tool": "rea-agents 6.8.0 (npx)",
 	"provider": "ghidra 12.1.4",
-	"recordedAt": "2026-12-14T16:32:50.356Z",
+	"recordedAt": "2026-12-15T11:28:04.655Z",
 	"target": "sample/easy/weakcrypt.exe",
 	"steps": [
 		{
 			"label": "Decompile",
 			"phase": 5,
 			"cmd": "make rea-decompile T=targets/easy/weakcrypt.exe F=0x140001130",
-			"ms": 27973,
+			"ms": 23086,
 			"lines": [
-				"evidence_id: ev_bdab81c22680929d…",
-				"provider:    ghidra 12.1.4",
-				"sha256:      4746c85d…bbf97f",
-				"operation:   procedure_pseudo_code",
-				"void FUN_140001130(longlong param_1,ulonglong param_2)",
-				"{",
-				"  ulonglong local_20;",
-				"  for (local_20 = 0; local_20 < param_2; local_20 = local_20 + 1) {",
-				"    *(byte *)(param_1 + local_20) = (*(byte *)(param_1 + local_20) ^ \"S3cr3t!\"[local_20 % 7]) + 7;",
-				"  }",
-				"  return;",
-				"}"
+				"evidence_id: ev_e222d55ec167477d09fb7c2dc85f43baa72fa70c09e6bd960466cf317ae1470f",
+				"subject:",
+				"  name: weakcrypt.exe",
+				"  digest:",
+				"    sha256: 61c17c9efac3b528c80708aa5338bec4f95569ffc0a44e596128949b9c64c210",
+				"⋮ 53 lines",
+				"operation: procedure_pseudo_code",
+				"⋮ 3 lines",
+				"normalized_result: \"\\r\\nvoid FUN_140001130(longlong param_1,ulonglong param_2)\\r\\n\\r\\n{\\r\\n  ulonglong local_20;\\r\\n  \\r\\n  for (local_20 = 0; local_20 < param_2; local_20 = local_20 + 1) {\\r\\n    *(byte *)(param_1 + local_20) = (*(byte *)(param_1 + local_20) ^ \\\"S3cr3t!\\\"[local_20 % 7]) + 7;\\r\\n  }\\r\\n  return;\\r\\n}\\r\\n\\r\\n\"",
+				"confidence: observed",
+				"⋮ 7 lines"
 			],
 			"trimmed": true
 		}

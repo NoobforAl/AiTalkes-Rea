@@ -58,7 +58,7 @@ export const codeAnims = {
 		setPhase(4);
 		const lines = q(s, '.ln');
 		const notes = q(s, '.notes li');
-		tl.from(lines, { x: -30, autoAlpha: 0, duration: 0.3, stagger: 0.1 });
+		tl.from(lines, { x: -30, autoAlpha: 0, duration: 0.3, stagger: 0.04 });
 		tl.set(notes, { autoAlpha: 0 });
 		q(s, '[data-note]').forEach((ln, i) => {
 			tl.add(() => ln.classList.add('hl'), '+=0.4')

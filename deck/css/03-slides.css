@@ -227,6 +227,43 @@ table.cmp td:last-child {
 	font-size: 25px;
 	line-height: 1.5;
 }
+/* long outputs are shown whole (js/casts.js castLayout) */
+.cast-body .cols {
+	columns: 2;
+	column-gap: var(--s4);
+	font-size: 21px;
+	line-height: 1.35;
+}
+.cast-body .cols .cm {
+	column-span: all;
+}
+.cast-body .dense {
+	font-size: 20px;
+	line-height: 1.25;
+}
+.cast-body .wrap {
+	font-size: 22px;
+}
+.cast-body .wrap .o {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.term .bar .cast-meta {
+	margin-left: auto;
+	font: 400 20px / 1.5 var(--slide-font);
+	color: var(--slide-muted);
+}
+/* two commands side by side */
+.term .body.duo {
+	display: grid;
+	grid-template-columns: 0.68fr 1fr;
+	gap: var(--s4);
+	font-size: 22px;
+}
+.cut {
+	color: var(--slide-muted);
+	font-style: italic;
+}
 /* recorded steps are stacked in one grid cell, so the terminal is as tall as the longest step and never resizes */
 .cast-body {
 	display: grid;

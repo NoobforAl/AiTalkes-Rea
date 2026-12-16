@@ -206,12 +206,31 @@
 .split.wide-l {
 	grid-template-columns: 1.25fr 1fr;
 }
-/* the decompiler slide: long lines of C need a wide code box (inline styles are cleared when a slide is entered) */
-.split.decomp {
-	grid-template-columns: 1.9fr 1fr;
-}
-.split.decomp .code {
+/* full-width listings: the whole function, with the notes in a row below */
+.code.cols2 {
+	columns: 2;
+	column-gap: var(--s5);
 	font-size: 22px;
+	line-height: 1.35;
+}
+.code.full {
+	font-size: 24px;
+	line-height: 1.4;
+}
+.code.sql {
+	font-size: 24px;
+	line-height: 1.45;
+}
+.bullets.row2,
+.bullets.row4 {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px var(--s4);
+	font-size: 30px;
+}
+.bullets.row2 li,
+.bullets.row4 li {
+	margin-bottom: 0;
 }
 /* the weak_encrypt source: its longest line (63 characters) must fit without clipping */
 .split.wide-code {

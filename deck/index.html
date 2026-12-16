@@ -138,7 +138,7 @@
 <section class="frame" data-anim="walk">
   <h2>Source 1: what does the program do with files?</h2>
   <div class="split wide-l">
-    <div class="code" data-lang="c" style="font-size:26px"><span class="ln" data-step="1">#define IN_FILE  <b>"secret.txt"</b></span><span class="ln" data-step="1">#define OUT_FILE <b>"secret.enc"</b></span><span class="ln"> </span><span class="ln">int main(void) {</span><span class="ln" data-step="2">    FILE *in = fopen(IN_FILE, <b>"rb"</b>);</span><span class="ln" data-step="3">    unsigned char buf[4096];</span><span class="ln" data-step="3">    size_t n = fread(buf, 1, sizeof buf, in);</span><span class="ln" data-step="4">    <b>weak_encrypt(buf, n);</b></span><span class="ln" data-step="5">    FILE *out = fopen(OUT_FILE, <b>"wb"</b>);</span><span class="ln" data-step="5">    fwrite(buf, 1, n, out);</span><span class="ln">    ...</span><span class="ln">}</span></div>
+    <div class="code" data-lang="c" style="font-size:26px"><span class="ln" data-step="1">#define IN_FILE  <b>"secret.txt"</b></span><span class="ln" data-step="1">#define OUT_FILE <b>"secret.enc"</b></span><span class="ln"> </span><span class="ln">int main(void) {</span><span class="ln" data-step="2">    FILE *in = fopen(IN_FILE, <b>"rb"</b>);</span><span class="ln">    ...</span><span class="ln" data-step="3">    unsigned char buf[4096];</span><span class="ln" data-step="3">    size_t n = fread(buf, 1, sizeof buf, in);</span><span class="ln">    ...</span><span class="ln" data-step="4">    <b>weak_encrypt(buf, n);</b></span><span class="ln" data-step="5">    FILE *out = fopen(OUT_FILE, <b>"wb"</b>);</span><span class="ln">    ...</span><span class="ln" data-step="5">    fwrite(buf, 1, n, out);</span><span class="ln">    ...</span><span class="ln">}</span></div>
     <ul class="bullets caps">
       <li data-step="1">No arguments: fixed file names</li>
       <li data-step="2">Opens <span class="green">secret.txt</span> in binary mode</li>
@@ -195,29 +195,27 @@
   </div>
 </section>
 
-<!-- 4b · Recording: Ghidra -->
-<section class="frame" data-anim="cast" data-cast="manual" data-phase="1">
-  <h2>Recording: a real Ghidra session</h2>
-  <div class="term"><div class="bar"><i></i> <span class="cast-title">ghidra</span></div><div class="body cast-body"></div></div>
-  <p class="muted cast-meta" style="font-size:28px"></p>
-</section>
-
 <!-- 5 · Recon + strings -->
 <section class="frame" data-anim="term-recon" data-phase="1">
   <h2>Steps 1 and 2: recon and strings</h2>
   <div class="term"><div class="bar"><i></i> Ghidra headless</div>
-<div class="body"><span class="cmd1"></span>
-<span class="o out1">format       Portable Executable (PE)
+<div class="body duo"><div><span class="cmd1"></span>
+<span class="o out1">name         weakcrypt.exe
+format       Portable Executable (PE)
 language     x86:LE:64:default
+compiler     clangwindows
 bits         64
-functions    68 (28 with a real name)   <span class="k">← not stripped</span></span>
-<span class="cmd2"></span>
+endian       little
+image base   140000000
+entry point  140001580  entry
+functions    68 (28 with a real name)
+<span class="cut">⋮ 10 lines (strings, sha256, sections)</span></span></div><div><span class="cmd2"></span>
 <span class="o out2">140003000     7  "<span class="k">S3cr3t!</span>"
 140003158    15  "open secret.txt"
 140003168    10  "secret.txt"
 140003178    15  "open secret.enc"
 140003188    10  "secret.enc"
-140003198    20  "encrypted %zu bytes\n"</span></div></div>
+140003198    20  "encrypted %zu bytes\n"</span></div></div></div>
   <div class="callout out3">One suspicious string: <span class="green">S3cr3t!</span> looks like a key.</div>
 </section>
 
@@ -240,15 +238,13 @@ functions    68 (28 with a real name)   <span class="k">← not stripped</span><
 <!-- 7 · Disasm -->
 <section class="frame" data-anim="asm" data-phase="4">
   <h2>Step 4: disassemble weak_encrypt</h2>
-  <div class="split wide-l">
-    <div class="code" data-lang="asm" style="font-size:25px"><span class="ln">0x14000113e  MOV qword ptr [RSP + 0x10],0x7</span><span class="ln">0x140001147  MOV qword ptr [RSP + 0x8],0x0</span><span class="ln">0x140001155  CMP RAX,qword ptr [RSP + 0x20]</span><span class="ln">0x140001166  MOVZX EAX,byte ptr [RAX + RCX*0x1]</span><span class="ln" data-note="n1">0x140001177  DIV qword ptr [RSP + 0x10]</span><span class="ln" data-note="n2">0x140001180  LEA RCX,[0x140003000]</span><span class="ln" data-note="n3">0x14000118b  XOR EAX,ECX</span><span class="ln" data-note="n4">0x14000118d  ADD EAX,0x7</span><span class="ln">0x14000119c  MOV byte ptr [RAX + RCX*0x1],DL</span></div>
-    <ul class="bullets notes">
-      <li class="n1">Select the key byte: i % 7</li>
-      <li class="n2">Load the constant key <span class="green">S3cr3t!</span></li>
-      <li class="n3">Combine byte and key: XOR</li>
-      <li class="n4">Then add 7. That's all!</li>
-    </ul>
-  </div>
+  <div class="code cols2" data-lang="asm"><span class="ln">; FUN_140001130 @ 140001130, 132 bytes</span><span class="ln">0x140001130  SUB RSP,0x28</span><span class="ln">0x140001134  MOV qword ptr [RSP + 0x20],RDX</span><span class="ln">0x140001139  MOV qword ptr [RSP + 0x18],RCX</span><span class="ln">0x14000113e  MOV qword ptr [RSP + 0x10],0x7</span><span class="ln">0x140001147  MOV qword ptr [RSP + 0x8],0x0</span><span class="ln">0x140001150  MOV RAX,qword ptr [RSP + 0x8]</span><span class="ln">0x140001155  CMP RAX,qword ptr [RSP + 0x20]</span><span class="ln">0x14000115a  JNC 0x1400011af</span><span class="ln">0x14000115c  MOV RAX,qword ptr [RSP + 0x18]</span><span class="ln">0x140001161  MOV RCX,qword ptr [RSP + 0x8]</span><span class="ln">0x140001166  MOVZX EAX,byte ptr [RAX + RCX*0x1]</span><span class="ln">0x14000116a  MOV dword ptr [RSP + 0x4],EAX</span><span class="ln">0x14000116e  MOV RAX,qword ptr [RSP + 0x8]</span><span class="ln">0x140001173  XOR ECX,ECX</span><span class="ln">0x140001175  MOV EDX,ECX</span><span class="ln" data-note="n1">0x140001177  DIV qword ptr [RSP + 0x10]</span><span class="ln">0x14000117c  MOV EAX,dword ptr [RSP + 0x4]</span><span class="ln" data-note="n2">0x140001180  LEA RCX,[0x140003000]</span><span class="ln">0x140001187  MOVSX ECX,byte ptr [RCX + RDX*0x1]</span><span class="ln" data-note="n3">0x14000118b  XOR EAX,ECX</span><span class="ln" data-note="n4">0x14000118d  ADD EAX,0x7</span><span class="ln">0x140001190  MOV DL,AL</span><span class="ln">0x140001192  MOV RAX,qword ptr [RSP + 0x18]</span><span class="ln">0x140001197  MOV RCX,qword ptr [RSP + 0x8]</span><span class="ln">0x14000119c  MOV byte ptr [RAX + RCX*0x1],DL</span><span class="ln">0x14000119f  MOV RAX,qword ptr [RSP + 0x8]</span><span class="ln">0x1400011a4  ADD RAX,0x1</span><span class="ln">0x1400011a8  MOV qword ptr [RSP + 0x8],RAX</span><span class="ln">0x1400011ad  JMP 0x140001150</span><span class="ln">0x1400011af  ADD RSP,0x28</span><span class="ln">0x1400011b3  RET</span></div>
+  <ul class="bullets notes row4">
+    <li class="n1">Select the key byte: i % 7</li>
+    <li class="n2">Load the constant key <span class="green">S3cr3t!</span></li>
+    <li class="n3">Combine byte and key: XOR</li>
+    <li class="n4">Then add 7. That's all!</li>
+  </ul>
 </section>
 
 <!-- 7b · Control-flow graph -->
@@ -272,15 +268,13 @@ functions    68 (28 with a real name)   <span class="k">← not stripped</span><
 <!-- 7c · Decompiler -->
 <section class="frame" data-anim="walk" data-phase="5">
   <h2>Step 5: Ghidra's decompiler</h2>
-  <div class="split decomp">
-    <div class="code" data-lang="c"><span class="ln" data-step="1">void FUN_140001130(longlong param_1, ulonglong param_2)</span><span class="ln">{</span><span class="ln" data-step="2">  ulonglong local_20;</span><span class="ln"> </span><span class="ln" data-step="3">  for (local_20 = 0; local_20 &lt; param_2; local_20 = local_20 + 1) {</span><span class="ln" data-step="4">    *(byte *)(param_1 + local_20) =</span><span class="ln" data-step="4">        (*(byte *)(param_1 + local_20) ^ <b>"S3cr3t!"</b>[local_20 % 7]) + 7;</span><span class="ln">  }</span><span class="ln">}</span></div>
-    <ul class="bullets caps">
-      <li data-step="1">Two arguments: the buffer and its length</li>
-      <li data-step="2">One local: the loop counter</li>
-      <li data-step="3">A loop over every byte</li>
-      <li data-step="4">XOR with a 7-byte key, then +7: the source, recovered</li>
-    </ul>
-  </div>
+  <div class="code full" data-lang="c"><span class="ln" data-step="1">void FUN_140001130(longlong param_1,ulonglong param_2)</span><span class="ln"> </span><span class="ln">{</span><span class="ln" data-step="2">  ulonglong local_20;</span><span class="ln">  </span><span class="ln" data-step="3">  for (local_20 = 0; local_20 &lt; param_2; local_20 = local_20 + 1) {</span><span class="ln" data-step="4">    *(byte *)(param_1 + local_20) = (*(byte *)(param_1 + local_20) ^ <b>"S3cr3t!"</b>[local_20 % 7]) + 7;</span><span class="ln">  }</span><span class="ln">  return;</span><span class="ln">}</span></div>
+  <ul class="bullets caps row2">
+    <li data-step="1">Two arguments: the buffer and its length</li>
+    <li data-step="2">One local: the loop counter</li>
+    <li data-step="3">A loop over every byte</li>
+    <li data-step="4">XOR with a 7-byte key, then +7: the source, recovered</li>
+  </ul>
   <div class="callout">What took us a page of assembly is <span class="green">one line of C.</span> Check it against the disassembly.</div>
 </section>
 
@@ -338,8 +332,7 @@ functions    68 (28 with a real name)   <span class="k">← not stripped</span><
 <!-- 12 · Recording: REA -->
 <section class="frame" data-anim="cast" data-cast="agent" data-phase="4">
   <h2>Recording: a real REA run on this sample</h2>
-  <div class="term"><div class="bar"><i></i> <span class="cast-title">rea</span></div><div class="body cast-body"></div></div>
-  <p class="muted cast-meta" style="font-size:28px"></p>
+  <div class="term"><div class="bar"><i></i> <span class="cast-title">rea</span><span class="cast-meta"></span></div><div class="body cast-body"></div></div>
 </section>
 
 <!-- 13 · Difference -->
@@ -361,14 +354,15 @@ functions    68 (28 with a real name)   <span class="k">← not stripped</span><
 <section id="todo" class="frame" data-anim="walk">
   <h2>Sample 2: a todo app with SQLite</h2>
   <div class="split wide-l" style="grid-template-columns: 1.5fr 1fr">
-    <div class="code" style="font-size:25px"><span class="ln" data-step="1">CREATE TABLE tasks (</span><span class="ln" data-step="1">  id INTEGER PRIMARY KEY AUTOINCREMENT,</span><span class="ln" data-step="1">  title TEXT NOT NULL,</span><span class="ln" data-step="1">  done INTEGER NOT NULL DEFAULT 0,</span><span class="ln" data-step="1">  priority INTEGER NOT NULL DEFAULT 1,</span><span class="ln" data-step="1">  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);</span><span class="ln"> </span><span class="ln" data-step="2">CREATE TABLE tags (</span><span class="ln" data-step="2">  task_id INTEGER NOT NULL</span><span class="ln" data-step="2">    REFERENCES tasks(id) ON DELETE CASCADE,</span><span class="ln" data-step="2">  name TEXT NOT NULL,</span><span class="ln" data-step="2">  PRIMARY KEY (task_id, name));</span><span class="ln"> </span><span class="ln" data-step="3">CREATE INDEX idx_tasks_done ON tasks(done, priority);</span></div>
+    <div class="code sql"><span class="ln" data-step="1">CREATE TABLE IF NOT EXISTS tasks (</span><span class="ln" data-step="1">  id INTEGER PRIMARY KEY AUTOINCREMENT,</span><span class="ln" data-step="1">  title TEXT NOT NULL,</span><span class="ln" data-step="1">  done INTEGER NOT NULL DEFAULT 0,</span><span class="ln" data-step="1">  priority INTEGER NOT NULL DEFAULT 1,</span><span class="ln" data-step="1">  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);</span><span class="ln"> </span><span class="ln" data-step="2">CREATE TABLE IF NOT EXISTS tags (</span><span class="ln" data-step="2">  task_id INTEGER NOT NULL</span><span class="ln" data-step="2">    REFERENCES tasks(id) ON DELETE CASCADE,</span><span class="ln" data-step="2">  name TEXT NOT NULL,</span><span class="ln" data-step="2">  PRIMARY KEY (task_id, name));</span><span class="ln"> </span><span class="ln" data-step="3">CREATE INDEX IF NOT EXISTS idx_tasks_done
+  ON tasks(done, priority);</span></div>
     <ul class="bullets caps">
       <li data-step="1">tasks: the main table, with a timestamp</li>
       <li data-step="2">tags: a <span class="green">foreign key</span> back to tasks</li>
       <li data-step="3">An index for the list order</li>
     </ul>
   </div>
-  <div class="callout">The whole schema is <span class="green">one string in the binary</span>: <code>make strings</code> finds it at once.</div>
+  <div class="callout">The whole schema is <span class="green">one string in the binary</span> (line breaks added). <code>make strings</code> finds it.</div>
 </section>
 
 <!-- 12c · Todo app: the bugs -->
@@ -378,12 +372,12 @@ functions    68 (28 with a real name)   <span class="k">← not stripped</span><
     <div class="card risk"><h3>Stack buffer overflow</h3><p class="mono sm">strcpy(buf, title);</p><p>buf is 64 bytes; <code>todo add</code> with a long title smashes the stack.</p></div>
     <div class="card risk"><h3>SQL injection</h3><p class="mono sm">snprintf(sql, "... %s ...", id);</p><p><code>todo done "1 OR 1=1"</code> marks every task done.</p></div>
   </div>
-  <div class="callout">The path: <span class="green">strings, then xrefs on the SQL string, then decompile.</span> Only <code>list</code> uses bound parameters.</div>
+  <div class="callout">The path: <span class="green">strings, then xrefs on the SQL string, then decompile.</span> Only <code>list</code> is safe: its query takes no input.</div>
 </section>
 
 <!-- 13b · Hard sample -->
 <section id="hard" class="frame" data-anim="stagger">
-  <h2>Sample 2: a hard target (vault)</h2>
+  <h2>Sample 3: a hard target (vault)</h2>
   <div class="cards">
     <div class="card"><h3>Stripped + static</h3><p>1,086 functions; only 7 have a name, the rest is libc.</p></div>
     <div class="card"><h3>Hidden key</h3><p>The key is never a string; it is decoded at runtime.</p></div>
