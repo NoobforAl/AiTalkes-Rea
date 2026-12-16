@@ -1,4 +1,4 @@
-/* Tiny syntax highlighter for the slides: C and x86 assembly (Intel syntax, as Ghidra prints it).
+/* Tiny syntax highlighter for the slides: C, JavaScript/TypeScript, Java and x86 assembly (Intel syntax, as Ghidra prints it).
    Emits <span class="tk-*"> tokens; colors live in css/02-components.css. */
 
 /** @type {Record<string, string>} */
@@ -89,20 +89,41 @@ const C_TYPES = new Set([
 	'uint32_t',
 	'uint64_t',
 ]);
-/** @type {Rule[]} */
-const C_RULES = [
+const JS_KW = new Set([
+	'as',
+	'async',
+	'await',
+	'case',
+	'const',
+	'default',
+	'export',
+	'for',
+	'function',
+	'if',
+	'import',
+	'new',
+	'return',
+	'switch',
+	'throw',
+]);
+/** The rules C, JavaScript and Java share; only the keyword and type lists differ.
+ * @param {Set<string>} keywords
+ * @param {Set<string>} types
+ * @returns {Rule[]} */
+const cLikeRules = (keywords, types) => [
 	[/\/\/.*/y, 'comment'],
 	[/#\s*(?:define|include|ifdef|ifndef|if|else|endif)\b/y, 'kw'],
 	[/"(?:\\.|[^"\\])*"/y, 'str'],
 	[/'(?:\\.|[^'\\])*'/y, 'str'],
+	[/`(?:\\.|[^`\\])*`/y, 'str'],
 	[/\b(?:0x[0-9a-fA-F]+|\d+)\b/y, 'num'],
 	[
 		/[A-Za-z_]\w*/y,
 		(w, text, end) => {
-			if (C_KW.has(w)) {
+			if (keywords.has(w)) {
 				return 'kw';
 			}
-			if (C_TYPES.has(w)) {
+			if (types.has(w)) {
 				return 'type';
 			}
 			if (/^\s*\(/.test(text.slice(end))) {
@@ -116,6 +137,11 @@ const C_RULES = [
 	],
 	[/[-+*/%&|^~!=<>?:]+/y, 'op'],
 ];
+const C_RULES = cLikeRules(C_KW, C_TYPES);
+const JS_RULES = cLikeRules(JS_KW, new Set());
+/** JavaScript, TypeScript or Java source to highlighted HTML.
+ * @param {string} text */
+export const hlJs = (text) => scan(text, JS_RULES);
 /** C source to highlighted HTML.
  * @param {string} text */
 export const hlC = (text) => scan(text, C_RULES);
@@ -190,7 +216,7 @@ export const hlLog = (text) => scan(text, LOG_RULES);
 
 /* Highlight an element's text in place; existing child markup (<b>, <span class="hl">) is kept. */
 /** @param {HTMLElement} el
- * @param {string} lang  "asm", "log", or anything else for C */
+ * @param {string} lang  "asm", "log", "js", or anything else for C */
 export function highlightDOM(el, lang) {
 	/** @type {ScanState} */
 	const state = { mn: false };
@@ -214,6 +240,8 @@ export function highlightDOM(el, lang) {
 			tpl.innerHTML = hlAsm(n.data, state);
 		} else if (lang === 'log') {
 			tpl.innerHTML = hlLog(n.data);
+		} else if (lang === 'js') {
+			tpl.innerHTML = hlJs(n.data);
 		} else {
 			tpl.innerHTML = hlC(n.data);
 		}

@@ -297,6 +297,12 @@ public class ReaDump extends GhidraScript {
     private Function function(String s) {
         Address a = address(s);
         Function f = currentProgram.getFunctionManager().getFunctionContaining(a);
+        MemoryBlock block = currentProgram.getMemory().getBlock(a);
+        if (f == null && block != null && block.isExecute()) {
+            // the analysis can miss a function (Ghidra 12.2 misses main in the hard sample): create it, like F in the GUI
+            disassemble(a);
+            f = createFunction(a, null);
+        }
         if (f == null) throw new IllegalArgumentException("there is no function at " + a);
         return f;
     }

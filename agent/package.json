@@ -1,0 +1,11 @@
+{
+	"name": "mini-rea",
+	"private": true,
+	"type": "module",
+	"description": "A minimal reverse-engineering MCP server for the talk: four tools on top of scripts/ghidra.mjs",
+	"dependencies": {
+		"@modelcontextprotocol/client": "2.5.0",
+		"@modelcontextprotocol/server": "2.5.0",
+		"zod": "4.6.7"
+	}
+}

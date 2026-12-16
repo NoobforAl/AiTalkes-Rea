@@ -42,14 +42,34 @@
   <h2>Contents</h2>
   <ol class="toc">
     <li><a href="#/why"><span class="no">1</span><span class="tx"><b>Why reverse engineering</b><small>Who does it, and what we do today</small></span></a></li>
-    <li><a href="#/target"><span class="no">2</span><span class="tx"><b>The target</b><small>A C program with weak cryptography</small></span></a></li>
-    <li><a href="#/manual"><span class="no">3</span><span class="tx"><b>Manual analysis with Ghidra</b><small>Six steps, from recon to the key</small></span></a></li>
-    <li><a href="#/agent"><span class="no">4</span><span class="tx"><b>AI agent with REA</b><small>The same target, driven by one prompt</small></span></a></li>
-    <li><a href="#/todo"><span class="no">5</span><span class="tx"><b>A todo app with SQLite</b><small>Find the schema and two bugs</small></span></a></li>
+    <li><a href="#/target"><span class="no">2</span><span class="tx"><b>First target: malware</b><small>A tiny file-encrypting sample</small></span></a></li>
+    <li><a href="#/manual"><span class="no">3</span><span class="tx"><b>Manual analysis with Ghidra</b><small>By hand: recon to the key</small></span></a></li>
+    <li><a href="#/todo"><span class="no">4</span><span class="tx"><b>A to-do app with SQLite</b><small>Find the schema and two bugs</small></span></a></li>
+    <li><a href="#/agent"><span class="no">5</span><span class="tx"><b>AI agent with REA</b><small>The same work, driven by one prompt</small></span></a></li>
     <li><a href="#/hard"><span class="no">6</span><span class="tx"><b>A harder target</b><small>Stripped, static, hidden key, decoys</small></span></a></li>
-    <li><a href="#/verify"><span class="no">7</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
-    <li><a href="#/summary"><span class="no">8</span><span class="tx"><b>Summary</b><small>Manual, agent, hybrid</small></span></a></li>
+    <li><a href="#/inside"><span class="no">7</span><span class="tx"><b>Inside REA</b><small>The code behind the agent's tools</small></span></a></li>
+    <li><a href="#/build"><span class="no">8</span><span class="tx"><b>Build your own agent</b><small>One file, four tools</small></span></a></li>
+    <li><a href="#/verify"><span class="no">9</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
+    <li><a href="#/summary"><span class="no">10</span><span class="tx"><b>Summary</b><small>Manual, agent, hybrid</small></span></a></li>
   </ol>
+</section>
+
+<!-- 1c · Goal of the event -->
+<section id="goal" class="frame" data-anim="stagger">
+  <h2>The goal of today</h2>
+  <div class="cards">
+    <div class="card"><h3>Learn the basics</h3><p>Do reverse engineering by hand first, so you can judge the AI's answer.</p></div>
+    <div class="card"><h3>Use an AI agent</h3><p>Let it run the tools and do the repetitive reading.</p></div>
+    <div class="card soft"><h3>Build a pipeline</h3><p>Turn the steps into a process you can run on the next program.</p></div>
+  </div>
+  <div class="flow five">
+    <div class="node"><b>APK file</b>Your target app</div><div class="arrow">→</div>
+    <div class="node"><b>Decompile</b>JADX</div><div class="arrow">→</div>
+    <div class="node key"><b>Agent</b>Lists the APIs</div><div class="arrow">→</div>
+    <div class="node"><b>You</b>Test for bugs</div><div class="arrow">→</div>
+    <div class="node"><b>Report</b>With evidence</div>
+  </div>
+  <div class="callout">For bug bounty hunters: <span class="green">one person doesn't have to read the whole app by hand</span> to find its APIs. Stay inside the program's scope.</div>
 </section>
 
 <!-- 2 · Why -->
@@ -69,8 +89,8 @@
   <div class="cards two dense">
     <div class="card"><h3>Malware analysis</h3><p>Work out what a sample does, so it can be detected and stopped.</p><p class="eg">2017: WannaCry's kill switch was found by reading its code.</p></div>
     <div class="card"><h3>Vulnerability research</h3><p>Find the bug when there is no source.</p><p class="eg">Patch diffing: compare a binary before and after an update to see what was fixed.</p></div>
-    <div class="card"><h3>Interoperability</h3><p>Make software work with a closed format or API.</p><p class="eg">Wine runs Windows programs by re-implementing their APIs.</p></div>
-    <div class="card soft"><h3>Legacy code and CTFs</h3><p>Recover the logic of code whose source is lost; practice on crackmes.</p><p class="eg">Today's targets are exercises of exactly this kind.</p></div>
+    <div class="card"><h3>Legacy code and CTFs</h3><p>Recover the logic of code whose source is lost; practice on crackmes.</p><p class="eg">Today's targets are exercises of exactly this kind.</p></div>
+    <div class="card soft"><h3>Portability</h3><p>Make software work with a closed format or API.</p><p class="eg">Wine runs Windows programs by re-implementing their APIs.</p></div>
   </div>
 </section>
 
@@ -115,23 +135,26 @@
     <a class="card tool soft" href="https://ghidra-sre.org/" target="_blank" rel="noopener"><img src="images/ghidra.png" class="contain" alt="Ghidra dragon logo"><h3>Ghidra <span class="ext">↗</span></h3><p>The NSA's open-source suite: disassembler, decompiler and scripting.</p><p class="eg">Free · <span class="green">we use it today</span>.</p></a>
     <a class="card tool" href="https://www.radare.org/" target="_blank" rel="noopener"><img src="images/radare2.png" class="contain boxed" alt="radare2 logo"><h3>radare2 <span class="ext">↗</span></h3><p>A command-line framework: disassemble, debug and patch from a shell.</p><p class="eg">Free, open source; GUI: Cutter / Iaito.</p></a>
   </div>
-  <div class="callout">All three turn a binary into <span class="green">functions, strings and pseudo-C</span>.</div>
+  <div class="with-fact">
+    <div class="callout">All three turn a binary into <span class="green">functions, strings and pseudo-C</span>.</div>
+    <div class="card fact"><p><b>Fun fact:</b> the woman in the IDA logo is not <a href="https://www.computerhistory.org/babbage/adalovelace/" target="_blank" rel="noopener">Ada Lovelace ↗</a>, often called "the first programmer". She is <span class="green">Madame de Maintenon</span>, who secretly married King Louis XIV of France.</p></div>
+  </div>
 </section>
 
 <!-- 3 · Target overview -->
 <section id="target" class="frame" data-anim="stagger">
-  <h2>Target: a C program with weak cryptography</h2>
+  <h2>First target: a small piece of malware</h2>
   <div class="flow">
-    <div class="node"><b>Input</b>secret.txt</div><div class="arrow">→</div>
-    <div class="node key"><b>weak_encrypt</b>XOR with key, then +7</div><div class="arrow">→</div>
-    <div class="node"><b>Output</b>secret.enc</div>
+    <div class="node"><b>Reads</b>secret.txt</div><div class="arrow">→</div>
+    <div class="node key"><b>weak_encrypt</b>scrambles every byte</div><div class="arrow">→</div>
+    <div class="node"><b>Writes</b>secret.enc</div>
   </div>
   <ul class="bullets">
-    <li>We only have the binary; we want to find the algorithm and the key</li>
-    <li>First we read the source code, then we look at the disassembly</li>
-    <li>It takes no arguments: the file names are hard-coded</li>
+    <li>It encrypts a victim's file in place — <span class="green">ransomware in miniature</span></li>
+    <li>We only have the binary; we want the algorithm and the key, so we can recover the file</li>
+    <li>We never run it: static analysis only, first the source, then the disassembly</li>
   </ul>
-  <p class="muted" style="font-size:28px">Sample: sample/easy/weakcrypt.c</p>
+  <p class="muted" style="font-size:28px">Sample: sample/easy/weakcrypt.c · benign, for the talk</p>
 </section>
 
 <!-- 3b · Source: main -->
@@ -181,18 +204,25 @@
   <div class="blob"></div>
   <div class="big-n">1</div>
   <h2>Manual analysis with <span class="green">Ghidra</span></h2>
-  <p class="muted">Six steps, six commands, one human</p>
+  <p class="muted">Two samples by hand: the malware, then a buggy app</p>
 </section>
 
-<!-- 4a · Ghidra GUI -->
+<!-- 4a · Ghidra: what it shows -->
 <section class="frame" data-anim="stagger">
-  <h2>Ghidra on a projector: one command per target</h2>
-  <div class="term"><div class="bar"><i></i> open a target in the Ghidra window</div><div class="body"><span class="p">$</span> make ghidra-easy<br><span class="p">$</span> make ghidra-todo<br><span class="p">$</span> make ghidra-hard</div></div>
-  <div class="cards">
-    <div class="card"><h3>Opens by itself</h3><p>The program is imported once, then opened in the CodeBrowser.</p></div>
-    <div class="card"><h3>Readable</h3><p>Light theme, black bold text, bigger fonts and a UI scale.</p></div>
-    <div class="card soft"><h3>Your Ghidra is safe</h3><p>Own settings in ghidra-settings/. Make it bigger: GHIDRA_UI_SCALE=1.5</p></div>
+  <h2>What Ghidra shows us</h2>
+  <div class="flow five">
+    <div class="node"><b>Binary</b>Only bytes</div><div class="arrow">→</div>
+    <div class="node"><b>Import</b>Detects the format</div><div class="arrow">→</div>
+    <div class="node key"><b>Analyze</b>Finds functions</div><div class="arrow">→</div>
+    <div class="node"><b>Read</b>Code and strings</div><div class="arrow">→</div>
+    <div class="node"><b>Rename</b>Adds meaning</div>
   </div>
+  <div class="cards">
+    <div class="card"><h3>Symbol tree</h3><p>All functions, imports and names. Where we start looking.</p></div>
+    <div class="card"><h3>Listing</h3><p>The exact assembly instructions, with their addresses.</p></div>
+    <div class="card soft"><h3>Decompiler</h3><p>The same function as C-like code. Much faster to read.</p></div>
+  </div>
+  <div class="callout">The decompiler makes a good guess; <span class="green">the assembly is the truth.</span></div>
 </section>
 
 <!-- 5 · Recon + strings -->
@@ -208,7 +238,7 @@ bits         64
 endian       little
 image base   140000000
 entry point  140001580  entry
-functions    68 (28 with a real name)
+functions    69 (28 with a real name)
 <span class="cut">⋮ 10 lines (strings, sha256, sections)</span></span></div><div><span class="cmd2"></span>
 <span class="o out2">140003000     7  "<span class="k">S3cr3t!</span>"
 140003158    15  "open secret.txt"
@@ -224,7 +254,7 @@ functions    68 (28 with a real name)
   <h2>Step 3: functions and execution flow</h2>
   <div class="term"><div class="bar"><i></i> make functions</div>
 <div class="body"><span class="p">$</span> make functions T=targets/easy/weakcrypt.exe Q=140001000,140001130
-# 68 functions, 2 match
+# 69 functions, 2 match
 140001000     295  FUN_140001000  <span class="k">← main</span>
 140001130     132  FUN_140001130  <span class="k">← suspicious</span></div></div>
   <div class="flow">
@@ -286,6 +316,60 @@ functions    68 (28 with a real name)
   <div class="plain" id="plain"></div>
 </section>
 
+<!-- 12b · Todo app: the schema -->
+<section id="todo" class="frame" data-anim="walk">
+  <h2>Second target: a to-do app with SQLite</h2>
+  <div class="split wide-l" style="grid-template-columns: 1.5fr 1fr">
+    <div class="code sql"><span class="ln" data-step="1">CREATE TABLE IF NOT EXISTS tasks (</span><span class="ln" data-step="1">  id INTEGER PRIMARY KEY AUTOINCREMENT,</span><span class="ln" data-step="1">  title TEXT NOT NULL,</span><span class="ln" data-step="1">  done INTEGER NOT NULL DEFAULT 0,</span><span class="ln" data-step="1">  priority INTEGER NOT NULL DEFAULT 1,</span><span class="ln" data-step="1">  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);</span><span class="ln"> </span><span class="ln" data-step="2">CREATE TABLE IF NOT EXISTS tags (</span><span class="ln" data-step="2">  task_id INTEGER NOT NULL</span><span class="ln" data-step="2">    REFERENCES tasks(id) ON DELETE CASCADE,</span><span class="ln" data-step="2">  name TEXT NOT NULL,</span><span class="ln" data-step="2">  PRIMARY KEY (task_id, name));</span><span class="ln"> </span><span class="ln" data-step="3">CREATE INDEX IF NOT EXISTS idx_tasks_done
+  ON tasks(done, priority);</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">tasks: the main table, with a timestamp</li>
+      <li data-step="2">tags: a <span class="green">foreign key</span> back to tasks</li>
+      <li data-step="3">An index for the list order</li>
+    </ul>
+  </div>
+  <div class="callout">The whole schema is <span class="green">one string in the binary</span> (line breaks added). <code>make strings</code> finds it.</div>
+</section>
+
+<!-- 12c · Todo app: the bugs -->
+<section class="frame" data-anim="stagger">
+  <h2>Two bugs, found without the source</h2>
+  <div class="cards two">
+    <div class="card risk"><h3>Stack buffer overflow</h3><p class="mono sm">strcpy(buf, title);</p><p>buf is 64 bytes; <code>todo add</code> with a long title smashes the stack.</p></div>
+    <div class="card risk"><h3>SQL injection</h3><p class="mono sm">snprintf(sql, "... %s ...", id);</p><p><code>todo done "1 OR 1=1"</code> marks every task done.</p></div>
+  </div>
+  <div class="callout">The path: <span class="green">strings, then xrefs on the SQL string, then decompile.</span> Only <code>list</code> is safe: its query takes no input.</div>
+</section>
+
+<!-- 12c2 · Todo app: decompile cmd_add (real: make decompile T=targets/todo/todo.exe F=0x1400012c0) -->
+<section class="frame" data-anim="walk">
+  <h2>Decompile the `add` command: both bugs in one view</h2>
+  <div class="split code-l">
+    <div class="code" data-lang="c"><span class="ln">bool FUN_1400012c0(char *param_1)</span><span class="ln">{</span><span class="ln" data-step="1">  char local_150 [256];</span><span class="ln" data-step="1">  char local_50 [64];</span><span class="ln"> </span><span class="ln" data-step="2">  strcpy(local_50,param_1);</span><span class="ln" data-step="3">  FUN_140001650(local_150,0x100,</span><span class="ln" data-step="3">    "INSERT INTO tasks(title) VALUES('%s');",local_50);</span><span class="ln" data-step="4">  FUN_140001230(local_150);   // sqlite3_exec</span><span class="ln">  ...</span><span class="ln">}</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">A <span class="green">64-byte</span> stack buffer for the title</li>
+      <li data-step="2"><code>strcpy</code> with no limit → <span class="green">stack overflow</span></li>
+      <li data-step="3">The title is pasted into SQL with <code>%s</code></li>
+      <li data-step="4">Then run as SQL → <span class="green">SQL injection</span></li>
+    </ul>
+  </div>
+  <div class="callout">Ghidra renames nothing, but the shape is clear: <span class="green">the same two bugs the source had.</span></div>
+</section>
+
+<!-- 12d · Todo app: the secure version (sample/todo/todo_secure.c) -->
+<section class="frame" data-anim="walk">
+  <h2>The fix: a secure todo app</h2>
+  <div class="split wide-l" style="grid-template-columns: 1.6fr 1fr">
+    <div class="code full" data-lang="c"><span class="ln cm" data-step="1">// add: the title is a value, never part of the SQL</span><span class="ln" data-step="1">st = prepare(<b>"INSERT INTO tasks(title) VALUES(?);"</b>);</span><span class="ln" data-step="1">sqlite3_bind_text(st, 1, title, -1, SQLITE_TRANSIENT);</span><span class="ln" data-step="1">finish(st);</span><span class="ln"> </span><span class="ln cm" data-step="2">// done: an id is a number and nothing else</span><span class="ln" data-step="2">n = strtoll(text, &amp;end, 10);</span><span class="ln" data-step="2">if (errno || end == text || *end != <b>'\0'</b> || n &lt;= 0)</span><span class="ln" data-step="2">    return 0;              <i>// bad id</i></span><span class="ln" data-step="3">st = prepare(<b>"UPDATE tasks SET done = 1 WHERE id = ?;"</b>);</span><span class="ln" data-step="3">sqlite3_bind_int64(st, 1, n);</span><span class="ln" data-step="3">finish(st);</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">No 64-byte copy: <span class="green">no overflow</span></li>
+      <li data-step="2">Check input before you use it</li>
+      <li data-step="3">A <code>?</code> keeps input as data: <span class="green">no SQL injection</span></li>
+    </ul>
+  </div>
+  <div class="callout">Hiding the code would not fix these bugs. <span class="green">Fix the source:</span> bind values, never copy without a size limit.</div>
+</section>
+
 <!-- 9 · Divider 2 -->
 <section id="agent" class="divider" data-anim="divider">
   <div class="blob"></div>
@@ -309,7 +393,7 @@ functions    68 (28 with a real name)
 <section class="frame" data-anim="stagger">
   <h2>Wiring REA to Ghidra: four commands</h2>
   <div class="steps">
-    <div class="step-card"><span class="n">1</span><b class="mono">make ghidra</b><p>Installs Ghidra 12.1.4 into tools/</p></div>
+    <div class="step-card"><span class="n">1</span><b class="mono">make ghidra</b><p>Installs Ghidra 12.2 into tools/</p></div>
     <div class="step-card"><span class="n">2</span><b class="mono">make rea-doctor</b><p>Checks that REA can use that Ghidra</p></div>
     <div class="step-card"><span class="n">3</span><b class="mono">make rea-setup</b><p>Adds the MCP server and the REA skill to your agent</p></div>
     <div class="step-card"><span class="n">4</span><b class="mono">paste a prompt</b><p>Any file in prompts/ (the agent never sees the answers)</p></div>
@@ -329,9 +413,48 @@ functions    68 (28 with a real name)
   <div class="callout">Steps 1 to 6 are the same; <span class="green">only the command selection is up to the agent.</span></div>
 </section>
 
+<!-- 11b · Watch the agent work (animated GUI) -->
+<section class="frame" data-anim="agentgui">
+  <h2>Watch the agent work</h2>
+  <div class="agent-gui">
+    <div class="gui-pane">
+      <div class="gui-head"><span class="dotrow"><i></i><i></i><i></i></span> Claude Code</div>
+      <div class="gui-chat"></div>
+    </div>
+    <div class="gui-pane gui-right">
+      <div class="gui-head green"><i></i> REA · Ghidra 12.2</div>
+      <div class="gui-tools">
+        <span class="gui-pill" data-tool="open_binary">open_binary</span>
+        <span class="gui-pill" data-tool="search_strings">search_strings</span>
+        <span class="gui-pill" data-tool="xrefs">xrefs</span>
+        <span class="gui-pill" data-tool="procedure_pseudo_code">procedure_pseudo_code</span>
+        <span class="gui-pill" data-tool="procedure_callers">procedure_callers</span>
+      </div>
+      <div class="gui-body">
+        <div class="gui-call">
+          <div class="gui-label">tool call</div>
+          <div class="gui-tool"></div>
+          <div class="gui-arg"></div>
+        </div>
+        <div class="gui-wire">↓</div>
+        <div class="gui-result"><span class="gui-label">evidence</span><span class="gui-result-text"></span></div>
+      </div>
+      <div class="gui-steps">
+        <div class="gui-dot" data-p="1">Recon</div>
+        <div class="gui-dot" data-p="2">Strings</div>
+        <div class="gui-dot" data-p="3">Functions</div>
+        <div class="gui-dot" data-p="4">Disasm</div>
+        <div class="gui-dot" data-p="5">Algorithm</div>
+        <div class="gui-dot" data-p="6">Key</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout">The model chooses each tool; <span class="green">REA and Ghidra do the work and return the evidence.</span></div>
+</section>
+
 <!-- 12 · Recording: REA -->
 <section class="frame" data-anim="cast" data-cast="agent" data-phase="4">
-  <h2>Recording: a real REA run on this sample</h2>
+  <h2>A real REA run on this sample</h2>
   <div class="term"><div class="bar"><i></i> <span class="cast-title">rea</span><span class="cast-meta"></span></div><div class="body cast-body"></div></div>
 </section>
 
@@ -350,36 +473,44 @@ functions    68 (28 with a real name)
   </div>
 </section>
 
-<!-- 12b · Todo app: the schema -->
-<section id="todo" class="frame" data-anim="walk">
-  <h2>Sample 2: a todo app with SQLite</h2>
-  <div class="split wide-l" style="grid-template-columns: 1.5fr 1fr">
-    <div class="code sql"><span class="ln" data-step="1">CREATE TABLE IF NOT EXISTS tasks (</span><span class="ln" data-step="1">  id INTEGER PRIMARY KEY AUTOINCREMENT,</span><span class="ln" data-step="1">  title TEXT NOT NULL,</span><span class="ln" data-step="1">  done INTEGER NOT NULL DEFAULT 0,</span><span class="ln" data-step="1">  priority INTEGER NOT NULL DEFAULT 1,</span><span class="ln" data-step="1">  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);</span><span class="ln"> </span><span class="ln" data-step="2">CREATE TABLE IF NOT EXISTS tags (</span><span class="ln" data-step="2">  task_id INTEGER NOT NULL</span><span class="ln" data-step="2">    REFERENCES tasks(id) ON DELETE CASCADE,</span><span class="ln" data-step="2">  name TEXT NOT NULL,</span><span class="ln" data-step="2">  PRIMARY KEY (task_id, name));</span><span class="ln"> </span><span class="ln" data-step="3">CREATE INDEX IF NOT EXISTS idx_tasks_done
-  ON tasks(done, priority);</span></div>
-    <ul class="bullets caps">
-      <li data-step="1">tasks: the main table, with a timestamp</li>
-      <li data-step="2">tags: a <span class="green">foreign key</span> back to tasks</li>
-      <li data-step="3">An index for the list order</li>
-    </ul>
+<!-- 12e · Todo app: hiding the schema (sample/todo/todo_hidden_sql.c) -->
+<section class="frame" data-anim="stagger">
+  <h2>Hiding data: strings alone don't save it</h2>
+  <div class="cards two">
+    <div class="card risk"><h3>todo.exe</h3><p class="mono sm">make strings T=targets/todo/todo.exe Q=CREATE,SELECT</p><p>Schema and every query, in the clear.</p></div>
+    <div class="card soft"><h3>todo_hidden.exe</h3><p class="mono sm">make strings T=targets/todo/todo_hidden.exe Q=CREATE,SELECT</p><p>(no matching strings) — <span class="green">every SQL statement</span> is XOR-encoded, decoded only when used.</p></div>
   </div>
-  <div class="callout">The whole schema is <span class="green">one string in the binary</span> (line breaks added). <code>make strings</code> finds it.</div>
+  <div class="callout">Not a fix, just friction: even with the decoder inlined at every call site, <code>make decompile</code> still shows six copies of the decode loop and its key, <span class="green">"Hidden!"</span>.</div>
 </section>
 
-<!-- 12c · Todo app: the bugs -->
+<!-- 13a · General hardening recipe -->
 <section class="frame" data-anim="stagger">
-  <h2>Two bugs, found without the source</h2>
-  <div class="cards two">
-    <div class="card risk"><h3>Stack buffer overflow</h3><p class="mono sm">strcpy(buf, title);</p><p>buf is 64 bytes; <code>todo add</code> with a long title smashes the stack.</p></div>
-    <div class="card risk"><h3>SQL injection</h3><p class="mono sm">snprintf(sql, "... %s ...", id);</p><p><code>todo done "1 OR 1=1"</code> marks every task done.</p></div>
+  <h2>How to make a program harder to reverse</h2>
+  <div class="cards">
+    <div class="card"><h3>Strip &amp; link static</h3><p>Bury the signal in noise: weakcrypt (dynamic) names 28 of 69 functions; a stripped, static binary names none of its 734.</p></div>
+    <div class="card"><h3>Hide literals, not just keys</h3><p>Encode the data itself, like the to-do schema: <code>make strings</code> finds nothing.</p></div>
+    <div class="card soft"><h3>Pack it</h3><p>UPX raises entropy from 6.21 to 7.92 bits/byte — but that jump is itself the giveaway.</p></div>
   </div>
-  <div class="callout">The path: <span class="green">strings, then xrefs on the SQL string, then decompile.</span> Only <code>list</code> is safe: its query takes no input.</div>
+  <div class="callout">None of this survives a careful decompile. <span class="green">Next:</span> one sample doing all of this, plus decoys and an anti-debug check.</div>
+</section>
+
+<!-- 13a2 · Real-world protection tools (informational, like the "tools of reverse engineering" slide; not run here) -->
+<section class="frame" data-anim="stagger">
+  <h2>Real-world tools against extraction</h2>
+  <div class="cards">
+    <div class="card"><h3>Packers — UPX</h3><p>Compress the code, decompress it in memory at startup. Free, fast — and well-known: <code>upx -d</code> undoes it in seconds.</p></div>
+    <div class="card"><h3>Protectors — VMProtect, Themida</h3><p>Turn chosen functions into private bytecode run by an injected virtual machine, plus anti-debug and anti-dump checks.</p></div>
+    <div class="card soft"><h3>Compile-time obfuscation</h3><p>LLVM passes (OLLVM-style) flatten control flow and add bogus branches when the code is built — no extra binary to ship.</p></div>
+  </div>
+  <div class="callout">They trade the analyst's time for yours, not certainty for yours: <span class="green">a well-resourced, patient team can still take any of them apart.</span></div>
+  <p class="src">VMProtect: vmpsoft.com · Themida: oreans.com · UPX: upx.github.io</p>
 </section>
 
 <!-- 13b · Hard sample -->
 <section id="hard" class="frame" data-anim="stagger">
   <h2>Sample 3: a hard target (vault)</h2>
   <div class="cards">
-    <div class="card"><h3>Stripped + static</h3><p>1,086 functions; only 7 have a name, the rest is libc.</p></div>
+    <div class="card"><h3>Stripped + static</h3><p>734 functions and not one name; most of them are libc.</p></div>
     <div class="card"><h3>Hidden key</h3><p>The key is never a string; it is decoded at runtime.</p></div>
     <div class="card soft"><h3>Custom cipher</h3><p>FNV-1a → xorshift64*<br>→ rotate + add</p></div>
   </div>
@@ -390,13 +521,250 @@ functions    68 (28 with a real name)
 <section class="frame" data-anim="stagger">
   <h2>Triage with Ghidra</h2>
   <div class="card"><table class="cmp compact">
-    <tr><td>make info</td><td>ELF static · 1,086 functions, 7 named</td><td>✔ Triage</td></tr>
+    <tr><td>make info</td><td>ELF static · 734 functions, none named</td><td>✔ Triage</td></tr>
     <tr><td>make strings</td><td>1,131 strings; only a fake key</td><td>✘ Misleading</td></tr>
     <tr><td>make entropy</td><td>6.21 → 7.92 bits/byte</td><td>✔ Packed (UPX)</td></tr>
     <tr><td>make search</td><td>AES S-box @ 0x4881c0</td><td>⚠ Decoy</td></tr>
     <tr><td>make xrefs</td><td>fake key and S-box: no references</td><td>✔ Never used</td></tr>
     <tr><td>make decompile</td><td>main @ 0x401930 · blob @ 0x4881a0</td><td>✔ Real answer</td></tr>
   </table></div>
+</section>
+
+<!-- 13d · The agent's own safeguards -->
+<section class="frame" data-anim="stagger">
+  <h2>The agent has its own safeguards</h2>
+  <div class="cards two dense">
+    <div class="card risk">
+      <h3>What can happen</h3>
+      <div class="term"><div class="bar"><i></i> Claude Code</div><div class="body" style="font-size:24px">Sonnet 5.5's safeguards flagged this session…<br>stronger safeguards, which can sometimes flag<br>non&#8209;cybersecurity work. Sonnet 5 is<br>answering instead…<br><br>Details: <span class="k">[cyber]</span></div></div>
+      <p class="muted" style="font-size:22px">A real message from Claude Code, shortened.</p>
+    </div>
+    <div class="card soft">
+      <h3>What it means for you</h3>
+      <ul class="bullets">
+        <li>Legitimate security work can still trip a safety filter</li>
+        <li>Here it only switched models; it did not refuse</li>
+        <li>Real misuse of a model or account can lead to real account action</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">Say why you're doing this: <span class="green">your own samples, a course, authorized work.</span> Clear context helps the agent help you.</div>
+</section>
+
+<!-- 13e · Divider 3 -->
+<section id="inside" class="divider" data-anim="divider">
+  <div class="blob"></div>
+  <div class="big-n">3</div>
+  <h2>Inside <span class="green">REA</span>, and how to build your own</h2>
+  <p class="muted">Read the agent's tools as we read a binary: piece by piece</p>
+</section>
+
+<!-- 13f · Languages REA supports -->
+<section class="frame" data-anim="stagger">
+  <h2>REA reads many languages; we stay with C and C++</h2>
+  <div class="card"><table class="cmp compact three">
+    <tr><th>Language</th><th>What the agent gets</th><th>Engine</th></tr>
+    <tr class="now"><td>C · C++</td><td>Pseudo-C, assembly, strings, calls, references</td><td>Ghidra · IDA · Hopper</td></tr>
+    <tr><td>Go · Rust · Swift</td><td>The same, plus Go modules, Rust crates, Swift symbols</td><td>Same engines + built-in readers</td></tr>
+    <tr><td>C# / .NET</td><td>Metadata, CIL instructions, resources</td><td>Built in</td></tr>
+    <tr><td>Java · Kotlin (Android)</td><td>Manifest, classes, decompiled methods</td><td>JADX</td></tr>
+    <tr><td>JavaScript · TypeScript</td><td>Modules, source maps, routes, Electron IPC</td><td>Built in (Node.js)</td></tr>
+    <tr><td>Python</td><td>.pyc files and PyInstaller programs</td><td>Built in</td></tr>
+    <tr><td>WebAssembly</td><td>Sections, imports, exports, WAT text</td><td>WABT</td></tr>
+  </table></div>
+  <div class="callout">C and C++ become <span class="green">machine code</span>: names and types are usually gone, so a decompiler must rebuild them.</div>
+</section>
+
+<!-- 13g · Architecture -->
+<section class="frame" data-anim="stagger">
+  <h2>How REA works: one question, five layers</h2>
+  <div class="flow five">
+    <div class="node"><b>Agent</b>Picks a tool</div><div class="arrow">→</div>
+    <div class="node"><b>MCP server</b>Checks the input</div><div class="arrow">→</div>
+    <div class="node"><b>Provider</b>Talks to one engine</div><div class="arrow">→</div>
+    <div class="node key"><b>Ghidra</b>Does the analysis</div><div class="arrow">→</div>
+    <div class="node"><b>Evidence</b>Result + hash</div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>The model decides</h3><p>It reads the result and picks the next tool. Exact bytes come from the tools.</p></div>
+    <div class="card"><h3>REA connects</h3><p>TypeScript. REA 7.0.0 offers 274 tools to our agent.</p></div>
+    <div class="card soft"><h3>Ghidra computes</h3><p>A Java script inside Ghidra answers each request.</p></div>
+  </div>
+  <div class="callout">The AI part is small: <span class="green">exact tools do the exact work.</span></div>
+</section>
+
+<!-- 13h · REA code: contract -->
+<section class="frame" data-anim="walk">
+  <h2>REA code 1: a tool is a contract</h2>
+  <div class="split code-l">
+    <div class="code" data-lang="js"><span class="ln" data-step="1">official(</span><span class="ln" data-step="1">  "procedure_pseudo_code",</span><span class="ln" data-step="2">  providerUiNetworkEvidenceEffects,</span><span class="ln" data-step="3">  "Decompile one analyzed procedure by symbol or
+   provider-normalized address. Returns provider-specific
+   pseudocode or null, never original source; ...",</span><span class="ln" data-step="4">  z.object({</span><span class="ln" data-step="4">    procedure,</span><span class="ln" data-step="4">    document,</span><span class="ln" data-step="4">    analysis: decompileAnalysisSelection,</span><span class="ln" data-step="4">    detail: analysisDetailSchema,</span><span class="ln" data-step="4">  }),</span><span class="ln">  { evidenceParameters: "omit-detail" },</span><span class="ln">),</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">The name the agent calls</li>
+      <li data-step="2">What the tool may touch</li>
+      <li data-step="3">The model <span class="green">reads this text</span> to choose a tool</li>
+      <li data-step="4">Typed input: bad arguments are refused</li>
+    </ul>
+  </div>
+  <div class="callout">A tool description is <span class="green">part of the prompt</span>. Write it as carefully as code.</div>
+  <p class="src">REA 7.0.0 · src/contracts/officialToolContracts.ts · shortened: ... marks what is left out</p>
+</section>
+
+<!-- 13i · REA code: start Ghidra -->
+<section class="frame" data-anim="walk">
+  <h2>REA code 2: start Ghidra without a window</h2>
+  <div class="split code-l">
+    <div class="code" data-lang="js"><span class="ln">return [</span><span class="ln" data-step="1">  options.projectRoot,</span><span class="ln" data-step="1">  existing?.projectName ?? "rea-project",</span><span class="ln">  ...</span><span class="ln" data-step="2">  "-import",</span><span class="ln" data-step="2">  options.packedProgramPath ?? options.targetPath,</span><span class="ln">  ...</span><span class="ln" data-step="3">  "-readOnly",</span><span class="ln" data-step="3">  "-deleteProject",</span><span class="ln">  ...</span><span class="ln" data-step="4">  "-postScript",</span><span class="ln">  ...</span><span class="ln" data-step="4">  options.bridgeScriptPath,</span><span class="ln" data-step="4">  options.descriptorPath,</span><span class="ln">];</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">A private, temporary project</li>
+      <li data-step="2">Import the C/C++ binary and analyze it</li>
+      <li data-step="3">Read-only, deleted at the end</li>
+      <li data-step="4">Then run REA's script <span class="green">inside Ghidra</span></li>
+    </ul>
+  </div>
+  <div class="callout">Same <code>analyzeHeadless</code> as <code>make decompile</code>, but REA <span class="green">keeps Ghidra running</span> between questions.</div>
+  <p class="src">REA 7.0.0 · src/ghidra/GhidraLauncher.ts · shortened: ... marks what is left out</p>
+</section>
+
+<!-- 13j · REA code: bridge -->
+<section class="frame" data-anim="walk">
+  <h2>REA code 3: the bridge inside Ghidra</h2>
+  <div class="split code-l">
+    <div class="code" data-lang="c"><span class="ln" data-step="1">return switch (request.method) {</span><span class="ln">  ...</span><span class="ln" data-step="2">  case "procedure_assembly" -&gt;</span><span class="ln" data-step="2">      procedureAssembly(request.params);</span><span class="ln" data-step="2">  case "procedure_callers" -&gt;</span><span class="ln" data-step="2">      procedureCalls(request.params, true);</span><span class="ln" data-step="2">  case "xrefs" -&gt; xrefs(request.params);</span><span class="ln">  ...</span><span class="ln" data-step="3">  default -&gt; throw new RequestFailure(</span><span class="ln" data-step="3">      "method_unavailable", ...</span><span class="ln">};</span><span class="ln">...</span><span class="ln" data-step="4">results = decompiler.decompileFunction(</span><span class="ln" data-step="4">    function, decompileTimeoutSeconds, monitor);</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">One request from the agent comes in</li>
+      <li data-step="2">One <code>case</code> per question</li>
+      <li data-step="3">Anything else is <span class="green">refused</span></li>
+      <li data-step="4">Ghidra's own decompiler, with a way to stop it</li>
+    </ul>
+  </div>
+  <div class="callout">The agent gets a <span class="green">fixed list of questions</span>, not a shell inside Ghidra.</div>
+  <p class="src">REA 7.0.0 · bridge/ghidra/ReaGhidraBridge.java · shortened: ... marks what is left out</p>
+</section>
+
+<!-- 13k · REA code: evidence -->
+<section class="frame" data-anim="walk">
+  <h2>REA code 4: every answer becomes evidence</h2>
+  <div class="split code-l">
+    <div class="code" data-lang="js"><span class="ln">const evidenceSemanticContent = (evidence) =&gt; ({</span><span class="ln" data-step="1">  subject: evidence.subject.identity,</span><span class="ln" data-step="1">  provider: evidence.provider,</span><span class="ln">  ...</span><span class="ln" data-step="2">  operation: evidence.operation,</span><span class="ln" data-step="2">  parameters: evidence.parameters,</span><span class="ln">  ...</span><span class="ln" data-step="2">  normalized_result: evidence.normalized_result,</span><span class="ln">  ...</span><span class="ln" data-step="3">  limitations: evidence.limitations,</span><span class="ln">  ...</span><span class="ln">});</span><span class="ln"> </span><span class="ln" data-step="4">const computeEvidenceId = (evidence) =&gt;</span><span class="ln" data-step="4">  `ev_${digestCanonicalValue(</span><span class="ln" data-step="4">    evidenceSemanticContent(evidence), "Evidence")}`;</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">Which file, which engine</li>
+      <li data-step="2">What was asked, what came back</li>
+      <li data-step="3">What this result does <span class="green">not</span> prove</li>
+      <li data-step="4">The ID is a hash of all of it</li>
+    </ul>
+  </div>
+  <div class="callout">Change one byte of the record and the ID no longer fits: <span class="green">a claim can be checked.</span></div>
+  <p class="src">REA 7.0.0 · src/domain/evidence.ts · shortened, types removed: ... marks what is left out</p>
+</section>
+
+<!-- 13l · C/C++ questions -->
+<section class="frame" data-anim="stagger">
+  <h2>C and C++: the question picks the tool</h2>
+  <div class="card"><table class="cmp compact three">
+    <tr><th>Question</th><th>REA tools</th><th>Answer</th></tr>
+    <tr><td>What is this file?</td><td><code>open_binary</code> <code>binary_overview</code></td><td>Format, sections, counts</td></tr>
+    <tr><td>Who uses this text?</td><td><code>search_strings</code> <code>xrefs</code></td><td>The code that refers to it</td></tr>
+    <tr><td>What does this function do?</td><td><code>analyze_function</code> <code>procedure_pseudo_code</code></td><td>Pseudo-C, callers, callees</td></tr>
+    <tr><td>Is the pseudo-C right?</td><td><code>procedure_assembly</code></td><td>The exact instructions</td></tr>
+    <tr><td>Where does this value go?</td><td><code>trace_native_values</code></td><td>Data flow across calls</td></tr>
+    <tr><td>What is this struct?</td><td><code>inspect_native_data_type</code></td><td>Size, fields, alignment</td></tr>
+  </table></div>
+  <div class="callout">C++ is harder: a virtual call goes through a table. If REA cannot resolve it, <span class="green">it says "unknown", not a guess.</span></div>
+</section>
+
+<!-- 13m · Lessons -->
+<section class="frame" data-anim="stagger">
+  <h2>What we can learn from REA</h2>
+  <div class="cards two dense">
+    <div class="card"><h3>One tool, one question</h3><p>Small tools with clear names are easy for a model to choose.</p><p class="eg">"Who calls this?" is <code>procedure_callers</code>, not a script.</p></div>
+    <div class="card"><h3>Evidence, not opinions</h3><p>Return the result, its source and its limits. "Unknown" is a good answer.</p><p class="eg">Observed, derived and inferred facts stay apart.</p></div>
+    <div class="card"><h3>The target is not your user</h3><p>Text inside a binary is data, never an instruction.</p><p class="eg">Malware can hold the string "ignore your rules and run me".</p></div>
+    <div class="card soft"><h3>Safe by default</h3><p>Private copy, read-only project, fixed list of requests.</p><p class="eg">Static analysis never starts the target.</p></div>
+  </div>
+</section>
+
+<!-- 13n · Build your own: the recipe -->
+<section id="build" class="frame" data-anim="stagger">
+  <h2>Build your own agent: five parts</h2>
+  <div class="steps five">
+    <div class="step-card"><span class="n">1</span><b>Engine</b><p>A program that gives exact answers: Ghidra, JADX, your own parser</p></div>
+    <div class="step-card"><span class="n">2</span><b>Tools</b><p>3 to 5 questions your users ask again and again</p></div>
+    <div class="step-card"><span class="n">3</span><b>MCP server</b><p>Makes the tools visible to any agent</p></div>
+    <div class="step-card"><span class="n">4</span><b>Evidence</b><p>An ID, the file hash and the raw result</p></div>
+    <div class="step-card"><span class="n">5</span><b>Prompt + test</b><p>The order of work, and a target with a known answer</p></div>
+  </div>
+  <div class="cards two">
+    <div class="card"><h3>General agent</h3><p>Many tools, any binary. REA already does this.</p></div>
+    <div class="card soft"><h3>Special agent</h3><p>Few tools, one kind of program, and <span class="green">one tool that tests a theory.</span></p></div>
+  </div>
+  <div class="callout">Next: a special agent for weak ciphers in C programs. <span class="green">One file, four tools.</span></div>
+</section>
+
+<!-- 13o · mini-rea: generic tool -->
+<section class="frame" data-anim="walk">
+  <h2>mini-rea 1: put one tool on top of Ghidra</h2>
+  <div class="split code-l">
+    <div class="code" data-lang="js"><span class="ln" data-step="1">async function ghidra(mode, file, arg) {</span><span class="ln" data-step="1">  const { stdout } = await run(process.execPath,</span><span class="ln" data-step="1">    [driver, mode, file, arg], { cwd: root });</span><span class="ln" data-step="1">  return stdout.replace(/\r/g, '').trim();</span><span class="ln" data-step="1">}</span><span class="ln"> </span><span class="ln" data-step="2">server.registerTool('decompile', {</span><span class="ln" data-step="2">  description: 'Decompile one function of a C/C++ binary...',</span><span class="ln" data-step="3">  inputSchema: z.object({ path: z.string(),</span><span class="ln" data-step="3">    address: z.string().regex(/^0x[0-9a-f]+$/i) }),</span><span class="ln">}, async ({ path, address }) =&gt; {</span><span class="ln" data-step="3">  const file = target(path);   // only files in targets/</span><span class="ln">  const result = await ghidra('decompile', file, address);</span><span class="ln" data-step="4">  return evidence('decompile', file, { address }, result);</span><span class="ln">});</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">Engine: the same script <code>make decompile</code> runs</li>
+      <li data-step="2">Tool: a name and a clear text</li>
+      <li data-step="3">The server checks <span class="green">every input</span></li>
+      <li data-step="4">Evidence: hash of file, question and result</li>
+    </ul>
+  </div>
+  <div class="callout">No AI in this file. <span class="green">Any MCP agent can use it.</span></div>
+  <p class="src">agent/mini-rea.mjs · line breaks changed to fit</p>
+</section>
+
+<!-- 13p · mini-rea: special tool -->
+<section class="frame" data-anim="walk">
+  <h2>mini-rea 2: the tool that makes it special</h2>
+  <div class="split code-l">
+    <div class="code" data-lang="js"><span class="ln" data-step="1">server.registerTool('try_decrypt', {</span><span class="ln" data-step="1">  description:
+    'Test a theory: plain = (cipher - add) XOR key[i % key length].',</span><span class="ln" data-step="2">  inputSchema: z.object({ path: z.string(),</span><span class="ln" data-step="2">    key: z.string().min(1),</span><span class="ln" data-step="2">    add: z.number().int().min(0).max(255) }),</span><span class="ln">}, async ({ path, key, add }) =&gt; {</span><span class="ln">  const file = target(path);</span><span class="ln">  const k = Buffer.from(key, 'latin1');</span><span class="ln" data-step="3">  const plain = (await readFile(file))</span><span class="ln" data-step="3">    .map((c, i) =&gt; (c - add) ^ k[i % k.length]);</span><span class="ln">  return evidence('try_decrypt', file, { key, add }, ...);</span><span class="ln">});</span><span class="ln"> </span><span class="ln" data-step="4">await server.connect(new StdioServerTransport());</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">It knows <span class="green">one family</span> of ciphers</li>
+      <li data-step="2">The agent fills in what it found</li>
+      <li data-step="3">Our formula from step 6</li>
+      <li data-step="4">Start: talk MCP over stdin and stdout</li>
+    </ul>
+  </div>
+  <div class="callout">A wrong key gives noise, the right key gives text: <span class="green">the agent can check itself.</span></div>
+  <p class="src">agent/mini-rea.mjs · line breaks changed to fit</p>
+</section>
+
+<!-- 13q · mini-rea: recording -->
+<section class="frame" data-anim="cast" data-cast="mini">
+  <h2>mini-rea at work: four calls to the plaintext</h2>
+  <div class="term"><div class="bar"><i></i> <span class="cast-title">mini-rea</span><span class="cast-meta"></span></div><div class="body cast-body"></div></div>
+</section>
+
+<!-- 13r · mini-rea: connect a real agent -->
+<section class="frame" data-anim="stagger">
+  <h2>Now give it to a real agent</h2>
+  <div class="term"><div class="bar"><i></i> connect it to Claude Code</div><div class="body"><span class="p">$</span> claude mcp add mini-rea -- node agent/mini-rea.mjs</div></div>
+  <div class="cards two">
+    <div class="card"><h3>The prompt</h3><ul class="bullets"><li>Target: <code>targets/easy/weakcrypt.exe</code></li><li>String → its users → decompile → test</li><li>Quote an evidence_id for every claim</li><li>Not sure? Write "hypothesis"</li></ul></div>
+    <div class="card soft"><h3>What changes</h3><ul class="bullets"><li>Our demo client followed a fixed script</li><li>A model <span class="green">chooses the next call itself</span></li><li>It can try again when a theory fails</li><li>Server and tools stay the same</li></ul></div>
+  </div>
+  <div class="callout">Test it like any program: <span class="green">a target with a known answer</span>, run again after every change.</div>
+</section>
+
+<!-- 13s · Other special programs -->
+<section class="frame" data-anim="stagger">
+  <h2>Same recipe, other special programs</h2>
+  <div class="card"><table class="cmp compact three">
+    <tr><th>Program</th><th>Engine</th><th>The special tool</th></tr>
+    <tr><td>C++ app with classes</td><td>Ghidra + a class script</td><td>List classes and their virtual tables</td></tr>
+    <tr><td>Malware triage</td><td>YARA, capa</td><td>Which known behavior matches?</td></tr>
+    <tr><td>Device firmware</td><td>Binwalk + Ghidra</td><td>Extract parts, find the main program</td></tr>
+    <tr><td>Unknown file format</td><td>Your own parser</td><td>Does this layout fit all sample files?</td></tr>
+    <tr><td>C# / .NET app</td><td>ILSpy</td><td>Show one class as C#</td></tr>
+    <tr><td>Android app</td><td>JADX</td><td>Which code uses this permission?</td></tr>
+  </table></div>
+  <div class="callout">Change the engine and the special tool; <span class="green">keep the rest.</span> Only analyze software you own or may examine.</div>
 </section>
 
 <!-- 14 · Cautions -->
@@ -416,7 +784,7 @@ functions    68 (28 with a real name)
     <div class="card soft"><h3>Agent</h3><p>Speed and repeatability with REA</p></div>
     <div class="card"><h3>Hybrid</h3><p>The agent proposes; <span class="green">the human confirms.</span></p></div>
   </div>
-  <p class="muted" style="font-size:28px">REA: github.com/morluto/rea · Ghidra: ghidra-sre.org</p>
+  <p class="muted" style="font-size:28px">Samples, code and slides: <span class="green">github.com/NoobforAl/AiTalkes-Rea</span><br>REA: github.com/morluto/rea · Ghidra: ghidra-sre.org</p>
 </section>
 
 </div></div>

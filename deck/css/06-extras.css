@@ -101,7 +101,7 @@
 }
 .step-card {
 	position: relative;
-	padding: var(--s4) var(--s3) var(--s3);
+	padding: 40px var(--s3) var(--s3);
 	border: 2px solid var(--slide-border);
 	border-radius: var(--slide-radius-card);
 	background: #fff;
@@ -254,4 +254,305 @@
 	background: #fff;
 	border: 2px solid var(--slide-border);
 	border-radius: 28px;
+}
+
+/* a terminal with one command needs no spare lines */
+.term .body:not(.cast-body) {
+	min-height: 0;
+}
+
+/* code walkthroughs (inside REA, mini-rea): code on the left, short notes on the right */
+.split.code-l {
+	grid-template-columns: 1.75fr 1fr;
+}
+.split.code-l .code {
+	font-size: 24px;
+	line-height: 1.38;
+}
+/* where the code comes from, under the callout */
+.reveal .slides section.frame > .src {
+	margin-top: var(--s2);
+	font-size: 24px;
+	line-height: 1.4;
+	color: var(--slide-muted);
+}
+
+/* five nodes or five steps in one row */
+.flow.five {
+	gap: var(--s2);
+}
+.flow.five .node {
+	padding: var(--s3) var(--s1);
+	font-size: 26px;
+}
+.flow.five .node b {
+	font-size: 32px;
+}
+.steps.five {
+	grid-template-columns: repeat(5, 1fr);
+}
+
+/* three-column tables with a header row */
+table.cmp.three {
+	border-spacing: 0 6px;
+}
+table.cmp.three th {
+	padding: 0 20px;
+	font-size: 24px;
+	line-height: 1.4;
+	color: var(--slide-muted);
+}
+table.cmp.compact.three td:first-child {
+	width: 27%;
+}
+table.cmp.compact.three td:last-child {
+	width: 30%;
+	font-weight: 500;
+}
+table.cmp.three tr.now td {
+	background: var(--slide-accent-pale);
+	font-weight: 700;
+	color: var(--slide-ink);
+}
+
+/* the main message and a fun fact side by side (tools slide) */
+.with-fact {
+	display: grid;
+	grid-template-columns: 1fr 1.6fr;
+	gap: var(--s4);
+	align-items: stretch;
+}
+.with-fact .callout {
+	margin: 0;
+}
+.with-fact .card.fact {
+	display: grid;
+	align-items: center;
+	min-height: 0;
+	padding: var(--s2) var(--s3);
+}
+.with-fact .card.fact p {
+	margin: 0;
+	font-size: 30px;
+	line-height: 1.45;
+}
+.with-fact .card.fact b {
+	font-weight: 700;
+}
+.with-fact .card.fact a {
+	color: var(--slide-accent);
+	text-decoration: underline;
+}
+/* smaller logos, so the fun fact fits above the footer */
+#tools .card.tool {
+	padding-top: var(--s3);
+	padding-bottom: var(--s2);
+}
+#tools .card.tool img {
+	width: 116px;
+	height: 116px;
+	margin-bottom: var(--s2);
+}
+
+/* ---------- animated agent GUI (the "watch the agent work" slide) ---------- */
+.agent-gui {
+	display: grid;
+	grid-template-columns: 1.15fr 1fr;
+	gap: var(--s4);
+	flex: 1;
+	min-height: 0;
+}
+.gui-pane {
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	border: 2px solid var(--slide-border);
+	border-radius: var(--slide-radius-panel);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+	overflow: hidden;
+	min-height: 0;
+}
+.gui-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 11px 22px;
+	font: 600 26px var(--slide-font);
+	color: var(--slide-ink);
+	border-bottom: 2px solid var(--slide-border);
+	background: var(--slide-surface);
+}
+.gui-head.green {
+	background: var(--slide-accent-soft);
+}
+.gui-head .dotrow {
+	display: flex;
+	gap: 7px;
+	margin-right: 6px;
+}
+.gui-head .dotrow i {
+	width: 13px;
+	height: 13px;
+	border-radius: 50%;
+	background: #d8d8d8;
+}
+.gui-head .dotrow i:nth-child(1) {
+	background: #ff5f57;
+}
+.gui-head .dotrow i:nth-child(2) {
+	background: #febc2e;
+}
+.gui-head .dotrow i:nth-child(3) {
+	background: #28c840;
+}
+
+/* left: the chat */
+.gui-chat {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	padding: var(--s3);
+	display: flex;
+	flex-direction: column;
+	gap: var(--s2);
+}
+.gui-msg {
+	max-width: 88%;
+	padding: 13px 20px;
+	border-radius: 16px;
+	font-size: 26px;
+	line-height: 1.45;
+}
+.gui-msg.you {
+	align-self: flex-end;
+	background: var(--slide-accent);
+	color: #fff;
+	border-bottom-right-radius: 4px;
+}
+.gui-msg.agent {
+	align-self: flex-start;
+	background: var(--slide-surface);
+	color: var(--slide-ink);
+	border: 2px solid var(--slide-border);
+	border-bottom-left-radius: 4px;
+}
+
+/* right: REA tools + the live call */
+.gui-right {
+	gap: 0;
+}
+.gui-tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	padding: var(--s2) var(--s3);
+}
+.gui-pill {
+	padding: 9px 16px;
+	border-radius: 999px;
+	font: 600 21px var(--slide-mono);
+	color: var(--slide-muted);
+	background: var(--slide-surface);
+	border: 2px solid var(--slide-border);
+	transition: all 0.25s;
+}
+.gui-pill.on {
+	background: var(--slide-accent);
+	border-color: var(--slide-accent);
+	color: #fff;
+	box-shadow: 0 6px 16px rgba(76, 175, 80, 0.3);
+}
+.gui-body {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--s2);
+	padding: var(--s2) var(--s3);
+}
+.gui-call {
+	border: 2px solid var(--slide-border);
+	border-radius: 14px;
+	padding: 18px 22px;
+	background: var(--slide-surface);
+	opacity: 0.45;
+}
+.gui-call.on {
+	opacity: 1;
+	border-color: var(--slide-accent-light);
+}
+.gui-call .gui-label {
+	font: 600 18px var(--slide-font);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--slide-muted);
+}
+.gui-call .gui-tool {
+	font: 700 28px var(--slide-mono);
+	color: var(--slide-accent-dark);
+}
+.gui-call .gui-arg {
+	font: 400 24px var(--slide-mono);
+	color: var(--slide-body);
+	word-break: break-all;
+}
+.gui-wire {
+	align-self: center;
+	font-size: 30px;
+	color: var(--slide-accent);
+	opacity: 0;
+}
+.gui-wire.on {
+	opacity: 1;
+}
+.gui-result {
+	border: 2px solid var(--slide-accent-pale);
+	background: var(--slide-accent-soft);
+	border-radius: 14px;
+	padding: 16px 20px;
+	font: 500 24px var(--slide-mono);
+	color: var(--slide-ink);
+	word-break: break-word;
+	opacity: 0;
+}
+.gui-result.on {
+	opacity: 1;
+}
+.gui-result .gui-label {
+	display: block;
+	font: 600 18px var(--slide-font);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--slide-accent-dark);
+	margin-bottom: 4px;
+}
+
+/* the phase strip under the right pane */
+.gui-steps {
+	display: flex;
+	justify-content: space-between;
+	gap: 6px;
+	padding: 0 var(--s3) var(--s2);
+}
+.gui-dot {
+	flex: 1;
+	text-align: center;
+	font: 600 17px var(--slide-font);
+	color: var(--slide-muted);
+}
+.gui-dot::before {
+	content: "";
+	display: block;
+	height: 8px;
+	border-radius: 4px;
+	background: var(--slide-accent-pale);
+	margin-bottom: 7px;
+	transition: background 0.3s;
+}
+.gui-dot.on {
+	color: var(--slide-accent-dark);
+}
+.gui-dot.on::before {
+	background: var(--slide-accent);
 }

@@ -1,6 +1,6 @@
 // Ghidra (headless) driver for the Makefile. No Docker: Ghidra and a JDK on this machine are all it needs.
 //
-//   node scripts/ghidra.mjs install                     download Ghidra 12.1.4 into tools/ (once, a few hundred MB)
+//   node scripts/ghidra.mjs install                     download Ghidra 12.2 into tools/ (once, a few hundred MB)
 //   node scripts/ghidra.mjs where                       print the Ghidra install directory in use
 //   node scripts/ghidra.mjs entropy <binary>            Shannon entropy of the whole file (no Ghidra needed)
 //   node scripts/ghidra.mjs <mode> <binary> [argument]  info | strings | functions | disasm | decompile | cfg | xrefs | search
@@ -38,9 +38,11 @@ const guiDir = join(root, 'ghidra-projects'); // one Ghidra GUI project per bina
 const scriptDir = join(root, 'scripts', 'ghidra');
 const win = process.platform === 'win32';
 const MODES = ['info', 'strings', 'functions', 'disasm', 'decompile', 'cfg', 'xrefs', 'search'];
-// Pinned to the release line REA (the MCP server in .mcp.json) supports: Ghidra 12.1.x. Override with GHIDRA_URL.
+// Pinned to the release line REA (the MCP server in .mcp.json) supports: Ghidra 12.x, 12.2 or newer. Override with GHIDRA_URL.
 const GHIDRA_URL =
-	'https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.4_build/ghidra_12.1.4_PUBLIC_20260921.zip';
+	'https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip';
+const GHIDRA_SHA256 = '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67'; // from the release page
+const GHIDRA_DIR = 'ghidra_12.2_PUBLIC'; // the folder inside that zip
 const NEEDS_ARG = new Set(['disasm', 'decompile', 'cfg', 'xrefs', 'search']);
 
 const die = (msg) => {
@@ -90,7 +92,9 @@ function checkJava() {
 async function install() {
 	checkJava();
 	const have = findGhidra();
-	if (have) {
+	const custom = process.env.GHIDRA_INSTALL_DIR || process.env.GHIDRA_URL;
+	// an older Ghidra in tools/ does not count: REA would refuse it
+	if (have && (custom || basename(have) === GHIDRA_DIR)) {
 		return console.log(`Ghidra is already installed: ${have}`);
 	}
 	const url = process.env.GHIDRA_URL || GHIDRA_URL;
@@ -100,7 +104,7 @@ async function install() {
 		console.log(`using the finished download ${zip}`);
 	} else {
 		console.log(`downloading ${url}`);
-		const res = await fetch(url, { headers: { 'User-Agent': 'aitalks-slides' } });
+		const res = await fetch(url, { headers: { 'User-Agent': 'node' } });
 		if (!res.ok || !res.body) {
 			die(`download failed: HTTP ${res.status}`);
 		}
@@ -123,6 +127,9 @@ async function install() {
 		await pipeline(body, createWriteStream(`${zip}.part`));
 		renameSync(`${zip}.part`, zip);
 		console.log();
+	}
+	if (url === GHIDRA_URL && sha256(zip) !== GHIDRA_SHA256) {
+		die(`${zip} does not match the SHA-256 of the release; delete it and run make ghidra again`);
 	}
 	console.log('extracting ...');
 	// Windows ships bsdtar, which reads zip files. Use it by full path: Git Bash's GNU tar would treat "B:" as a host name.
@@ -219,7 +226,7 @@ async function run(mode, binary, arg) {
 	const name = basename(file);
 	mkdirSync(projectDir, { recursive: true });
 	const stamp = join(projectDir, `${name}.stamp`);
-	const fresh = `${resolve(file)} ${sha256(file)}`;
+	const fresh = `${resolve(file)} ${sha256(file)} ${resolve(dir)}`;
 	const cached = existsSync(stamp) && readFileSync(stamp, 'utf8') === fresh;
 	const outFile = join(projectDir, `${name}.${mode}.out`);
 	rmSync(outFile, { force: true });

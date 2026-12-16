@@ -1,13 +1,13 @@
 {
-	"tool": "Ghidra 12.1.4 headless",
-	"recordedAt": "2026-12-15T11:27:06.493Z",
+	"tool": "Ghidra 12.2 headless",
+	"recordedAt": "2026-12-16T21:19:31.498Z",
 	"target": "sample/easy/weakcrypt.exe",
 	"steps": [
 		{
 			"label": "Recon",
 			"phase": 1,
 			"cmd": "make info T=targets/easy/weakcrypt.exe",
-			"ms": 6967,
+			"ms": 8591,
 			"lines": [
 				"name         weakcrypt.exe",
 				"format       Portable Executable (PE)",
@@ -17,16 +17,16 @@
 				"endian       little",
 				"image base   140000000",
 				"entry point  140001580  entry",
-				"functions    68 (28 with a real name)",
+				"functions    69 (28 with a real name)",
 				"strings      58",
 				"sha256       61c17c9efac3b528c80708aa5338bec4f95569ffc0a44e596128949b9c64c210",
 				"sections:",
 				"  Headers        140000000      1024  r--",
-				"  .text          140001000      4608  r-x",
-				"  .rdata         140003000      3072  r--",
-				"  .data          140004000       512  rw-",
-				"  .pdata         140005000       512  r--",
-				"  .reloc         140006000       512  r--",
+				"  .text          140001000      8192  r-x",
+				"  .rdata         140003000      4096  r--",
+				"  .data          140004000      4096  rw-",
+				"  .pdata         140005000      4096  r--",
+				"  .reloc         140006000      4096  r--",
 				"  tdb            ff00000000      6224  rw-"
 			],
 			"trimmed": false
@@ -35,7 +35,7 @@
 			"label": "Strings",
 			"phase": 2,
 			"cmd": "make strings T=targets/easy/weakcrypt.exe Q=s3cr3t,secret,encrypted",
-			"ms": 6806,
+			"ms": 8373,
 			"lines": [
 				"140003000     7  \"S3cr3t!\"",
 				"140003158    15  \"open secret.txt\"",
@@ -50,9 +50,9 @@
 			"label": "Functions",
 			"phase": 3,
 			"cmd": "make functions T=targets/easy/weakcrypt.exe Q=140001000,140001130",
-			"ms": 6789,
+			"ms": 9167,
 			"lines": [
-				"# 68 functions, 2 match",
+				"# 69 functions, 2 match",
 				"140001000     295  FUN_140001000",
 				"140001130     132  FUN_140001130"
 			],
@@ -62,7 +62,7 @@
 			"label": "Disassemble",
 			"phase": 4,
 			"cmd": "make disasm T=targets/easy/weakcrypt.exe F=0x140001130",
-			"ms": 7102,
+			"ms": 8704,
 			"lines": [
 				"; FUN_140001130 @ 140001130, 132 bytes",
 				"0x140001130  SUB RSP,0x28",
@@ -103,7 +103,7 @@
 			"label": "Decompile",
 			"phase": 5,
 			"cmd": "make decompile T=targets/easy/weakcrypt.exe F=0x140001130",
-			"ms": 7410,
+			"ms": 9446,
 			"lines": [
 				"",
 				"void FUN_140001130(longlong param_1,ulonglong param_2)",

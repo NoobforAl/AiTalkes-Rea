@@ -71,11 +71,9 @@ export const terminalAnims = {
 				}
 				b.classList.add('on');
 				setPhase(c.steps[i].phase);
-				let what = 'Last step';
-				if (i + 1 < boxes.length) {
-					what = 'Press Space for the next step';
+				if (boxes.length > 1) {
+					hint.textContent = ` · ${i + 1} / ${boxes.length}`;
 				}
-				hint.textContent = ` ${what} (${i + 1} / ${boxes.length}).`;
 				state.tl?.kill();
 				const tl = gsap.timeline();
 				state.tl = tl;

@@ -14,6 +14,7 @@ export const TARGETS = {
 	'targets/easy/weakcrypt.exe': 'sample/easy/weakcrypt.exe',
 	'targets/easy/secret.enc': 'sample/easy/secret.enc',
 	'targets/todo/todo.exe': 'sample/todo/todo.exe',
+	'targets/todo/todo_hidden.exe': 'sample/todo/todo_hidden.exe',
 	'targets/hard/vault': 'sample/hard/vault',
 	'targets/hard/vault.upx': 'sample/hard/vault.upx',
 	'targets/hard/secret.enc': 'sample/hard/secret.enc',

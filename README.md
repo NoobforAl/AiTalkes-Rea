@@ -11,6 +11,7 @@ sample/todo/     todo.c       easy sample #2, C + SQLite todo app: recover the s
 sample/hard/     vault.c      hard sample, C (stripped, static, encrypted key, anti-debug, decoys, UPX build)
 sample/hard-go/  main.go      hard sample, Go (Go runtime, pclntab, goroutines, SHA-256 KDF + Feistel, decoys, anti-debug)
 sample/hard-rust/ src/main.rs hard sample, Rust (LTO, compile-time key, modified ChaCha, decoys, anti-debug)
+agent/           mini-rea.mjs (our own small MCP server, four tools) + ask.mjs (a client that uses it without an LLM)
 .mcp.json        REA setup for Claude Code (runs on this machine through scripts/rea.mjs)
 prompts/         easy.md, easy-todo.md, hard.md, hard-go.md, hard-rust.md  (prompts for Claude)
 solution/        answers to the hard and todo samples (spoilers; the prompts tell the agent not to read them)
@@ -34,7 +35,7 @@ make dev           # http://localhost:8080
 ## Analyze a binary with Ghidra
 
 ```bash
-make ghidra                                  # once: downloads Ghidra 12.1.4 into tools/ (or set GHIDRA_INSTALL_DIR)
+make ghidra                                  # once: downloads Ghidra 12.2 into tools/ (or set GHIDRA_INSTALL_DIR)
 make targets                                 # copies only the binaries and ciphertext to targets/ (no sources, no plaintext)
 
 make info      T=targets/easy/weakcrypt.exe  # format, architecture, sections, entry point, function counts
@@ -83,9 +84,9 @@ To use your own Ghidra window instead, start `tools/ghidra_*/ghidraRun` (or `.ba
 REA is [github.com/morluto/rea](https://github.com/morluto/rea), the project this talk is about; the `rea-agents` npm package is
 built from that repository (`npm view rea-agents repository`).
 
-`.mcp.json` starts the REA MCP server with `node scripts/rea.mjs`, which runs `npx rea-agents@6.8.0 mcp` and points
-`GHIDRA_INSTALL_DIR` at the Ghidra that `make ghidra` installed (REA 6.8.0 supports Ghidra 12.1.x, which is why the
-installer is pinned to 12.1.4). Claude Code finds the file in the project root and asks for approval.
+`.mcp.json` starts the REA MCP server with `node scripts/rea.mjs`, which runs `npx rea-agents@7.0.0 mcp` and points
+`GHIDRA_INSTALL_DIR` at the Ghidra that `make ghidra` installed (REA 7.0.0 needs Ghidra 12.2 or newer, which is why the
+installer is pinned to 12.2). Claude Code finds the file in the project root and asks for approval.
 Manual registration: `claude mcp add rea -- node scripts/rea.mjs`.
 
 This follows the [REA get-started guide](https://rea.tools/get-started/) (Node 22.23.4+/24.22.1+/26.12.1+, Ghidra as the provider):
@@ -98,6 +99,17 @@ make rea-setup     # = rea setup: REA's own installer; adds its MCP connection A
 
 `.mcp.json` alone gives Claude Code the MCP tools for this repo. `make rea-setup` additionally installs the REA skill
 (a workflow for investigating software) into your personal Claude Code skills, which the guide recommends.
+
+## mini-rea: a small agent toolset of our own
+
+```bash
+make mini-agent    # agent/ask.mjs solves weakcrypt.exe through agent/mini-rea.mjs; no LLM, no tokens
+claude mcp add mini-rea -- node agent/mini-rea.mjs   # give the same tools to Claude Code
+```
+
+`agent/mini-rea.mjs` is an MCP server on top of `scripts/ghidra.mjs`. It only reads files in `targets/`, and every result
+carries an `evidence_id` (a hash of the file, the question and the answer). To build one for another kind of program,
+replace the engine and `try_decrypt`. Needs `make targets` and Ghidra.
 
 ## Prompts and how they are tested
 
@@ -123,12 +135,13 @@ complete run costs tokens (default cap $5 per prompt). Needs Ghidra and a JDK.
 ## Recorded sessions
 
 ```bash
-make record        # node scripts/record.mjs → deck/casts/manual.json, graph.json and agent.json
+make record        # node scripts/record.mjs → deck/casts/manual.json, graph.json, agent.json, mini.json
 ```
 
 The "Recording" slides play these files back: the output and run times are real, and the typing is replayed.
 `manual.json` and `graph.json` come from Ghidra (`make ghidra` first). `agent.json` comes from REA with its Ghidra
 provider (`rea decompile ... --provider ghidra`), so both recordings use the same Ghidra.
+`mini.json` is `make mini-agent`.
 
 ## Rebuild the samples
 

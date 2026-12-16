@@ -13,13 +13,15 @@ SHELL := cmd.exe
 .SHELLFLAGS := /C
 RM_MODULES = if exist deck\node_modules rmdir /s /q deck\node_modules
 TODO_BIN = sample/todo/todo.exe
+TODO_HIDDEN_BIN = sample/todo/todo_hidden.exe
 # make targets (and so make ghidra-easy, ghidra-todo) first rebuilds a Windows sample whose source is newer than its
 # .exe: built and run once, never again until the source changes, so the Ghidra window always shows the latest build.
 # Elsewhere the committed .exe files are used as they are (a Linux build would be an ELF, not the PE the deck shows).
-SAMPLE_BINS = sample/easy/weakcrypt.exe sample/todo/todo.exe
+SAMPLE_BINS = sample/easy/weakcrypt.exe sample/todo/todo.exe sample/todo/todo_hidden.exe
 else
 RM_MODULES = rm -rf deck/node_modules
 TODO_BIN = sample/todo/todo
+TODO_HIDDEN_BIN = sample/todo/todo_hidden
 SAMPLE_BINS =
 endif
 
@@ -29,7 +31,7 @@ GHIDRA = node scripts/ghidra.mjs
 BIOME = npx -y @biomejs/biome@2.6.9
 TSC = npx -y -p typescript@5 tsc
 
-.PHONY: help dev install lint typecheck fix sample record clean ghidra ghidra-gui ghidra-easy ghidra-todo ghidra-hard ghidra-hard-upx ghidra-go ghidra-rust rea-doctor rea-decompile rea-setup targets info strings functions disasm decompile cfg xrefs search entropy triage todo hard hard-go hard-rust hard-all test-prompts test-prompts-dry test-prompt
+.PHONY: help dev install lint typecheck fix sample record clean ghidra ghidra-gui ghidra-easy ghidra-todo ghidra-hard ghidra-hard-upx ghidra-go ghidra-rust mini-agent rea-doctor rea-decompile rea-setup targets info strings functions disasm decompile cfg xrefs search entropy triage todo todo-hidden hard hard-go hard-rust hard-all test-prompts test-prompts-dry test-prompt
 
 help:
 	@echo Slides:
@@ -39,7 +41,7 @@ help:
 	@echo   make lint       check formatting and lint rules with Biome, changes nothing
 	@echo   make typecheck  check the JSDoc types in deck/js with tsc, changes nothing
 	@echo   make fix        apply Biome formatting and safe lint fixes in place
-	@echo   make clean      remove deck/node_modules, targets/, ghidra-cache/, ghidra-projects/, ghidra-settings/ and test-results/. tools/ keeps Ghidra
+	@echo   make clean      remove deck/node_modules, agent/node_modules, targets/, ghidra-cache/, ghidra-projects/, ghidra-settings/ and test-results/. tools/ keeps Ghidra
 	@echo Analysis with Ghidra - headless, needs a JDK 21 or newer on PATH:
 	@echo   make ghidra     download Ghidra into tools/, once, or set GHIDRA_INSTALL_DIR
 	@echo Ghidra window - one project per app, imported and analyzed the first time, then reopened with your notes:
@@ -49,6 +51,7 @@ help:
 	@echo   make ghidra-gui T=targets/...             any binary (needs make targets first)
 	@echo   make rea-doctor check that REA can use that Ghidra
 	@echo   make rea-decompile T=...  F=0x140001130  what the agent calls: REA decompiles one function through Ghidra
+	@echo   make mini-agent  our own small MCP server, agent/mini-rea.mjs, solving weakcrypt without an LLM. Needs make targets first
 	@echo   make rea-setup  REA's own setup for your coding agents, adds the MCP connection and the REA skill
 	@echo   make targets    on Windows rebuild a sample whose source changed, then copy the binaries and ciphertext to targets/
 	@echo   make info       T=targets/easy/weakcrypt.exe     format, architecture, sections, entry point
@@ -64,6 +67,7 @@ help:
 	@echo Samples:
 	@echo   make sample     build sample/easy/weakcrypt.exe and run it once to write secret.enc, needs clang
 	@echo   make todo       build sample/todo/todo.exe, the SQLite todo app, needs clang on Windows or cc + libsqlite3 on Linux
+	@echo   make todo-hidden  build sample/todo/todo_hidden.exe, todo with its SQL schema hidden from `strings`
 	@echo   make hard       rebuild the hard C sample, Linux only, needs gcc and upx
 	@echo   make hard-go    rebuild the Go sample, Linux only, needs go
 	@echo   make hard-rust  rebuild the Rust sample, Linux only, needs cargo
@@ -112,6 +116,13 @@ rea-decompile:
 rea-setup:
 	node scripts/rea.mjs setup
 
+agent/node_modules: agent/package.json
+	cd agent && npm install --no-audit --no-fund
+	@node -e "const t=new Date(); require('fs').utimesSync('agent/node_modules', t, t)"
+
+mini-agent: agent/node_modules
+	@node agent/ask.mjs
+
 targets: $(SAMPLE_BINS)
 	node scripts/targets.mjs
 
@@ -152,7 +163,7 @@ sample: $(EASY_BIN)
 $(EASY_BIN): sample/easy/weakcrypt.c sample/easy/secret.txt
 	node scripts/build-samples.mjs easy
 
-record:
+record: agent/node_modules
 	node scripts/record.mjs
 
 lint:
@@ -169,6 +180,11 @@ todo: $(TODO_BIN)
 $(TODO_BIN): sample/todo/todo.c
 	node scripts/build-samples.mjs todo
 
+todo-hidden: $(TODO_HIDDEN_BIN)
+
+$(TODO_HIDDEN_BIN): sample/todo/todo_hidden_sql.c
+	node scripts/build-samples.mjs todo-hidden
+
 hard:
 	node scripts/build-samples.mjs hard
 
@@ -183,7 +199,7 @@ hard-all:
 
 clean:
 	$(RM_MODULES)
-	node -e "for (const d of ['ghidra-cache','ghidra-projects','ghidra-settings','targets','test-results']) require('fs').rmSync(d,{recursive:true,force:true})"
+	node -e "for (const d of ['agent/node_modules','ghidra-cache','ghidra-projects','ghidra-settings','targets','test-results']) require('fs').rmSync(d,{recursive:true,force:true})"
 
 test-prompts-dry:
 	node scripts/test-prompts.mjs --dry

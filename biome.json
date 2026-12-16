@@ -136,7 +136,7 @@
 			}
 		},
 		{
-			"includes": ["scripts/**", "tests/**", "bench/**"],
+			"includes": ["scripts/**", "agent/**", "tests/**", "bench/**"],
 			"linter": {
 				"rules": {
 					"suspicious": {

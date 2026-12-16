@@ -5,6 +5,7 @@
 //   hard-go    sample/hard-go/vault-go, secret.enc            needs go
 //   hard-rust  sample/hard-rust/vault-rs, secret.enc          needs cargo
 //   todo       sample/todo/todo.exe (todo on Linux)           Windows: clang + the SDK's winsqlite3.lib; Linux: cc + libsqlite3-dev
+//   todo-hidden  sample/todo/todo_hidden.exe (todo_hidden on Linux)  todo, with its SQL schema XOR-hidden; same toolchain
 //
 // The easy and hard builds run the fresh binary once, because that is what produces secret.enc from secret.txt.
 // The hard targets are Linux ELF files, so those only work on Linux (on Windows use WSL: `wsl make hard-all`).
@@ -74,6 +75,34 @@ const BUILDS = {
 		let exe = 'todo';
 		if (process.platform === 'win32') {
 			exe = 'todo.exe';
+		}
+		ls(d, exe);
+	},
+	'todo-hidden'() {
+		const d = 'sample/todo';
+		if (process.platform === 'win32') {
+			sh(d, 'clang', [
+				...CLANG_FLAGS,
+				'-o',
+				'todo_hidden.exe',
+				'todo_hidden_sql.c',
+				'-lwinsqlite3',
+			]);
+		} else {
+			sh(d, 'cc', [
+				'-O0',
+				'-g0',
+				'-s',
+				'-fno-stack-protector',
+				'-o',
+				'todo_hidden',
+				'todo_hidden_sql.c',
+				'-lsqlite3',
+			]);
+		}
+		let exe = 'todo_hidden';
+		if (process.platform === 'win32') {
+			exe = 'todo_hidden.exe';
 		}
 		ls(d, exe);
 	},

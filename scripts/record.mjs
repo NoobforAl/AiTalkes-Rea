@@ -107,14 +107,12 @@ const manual = {
 };
 
 /* ---------- REA (what the agent calls): the same function, through REA's Ghidra provider ---------- */
-// REA prints a ~70-line evidence report. The slide keeps these lines unchanged and puts a "⋮ N lines" marker
+// REA prints a ~100-line evidence report. The slide keeps these lines unchanged and puts a "⋮ N lines" marker
 // wherever something was left out.
 const REA_KEEP = [
 	'evidence_id:',
-	'subject:',
-	'  name:',
-	'  digest:',
 	'    sha256:',
+	'  name:',
 	'operation:',
 	'normalized_result:',
 	'confidence:',
@@ -150,11 +148,20 @@ reaStep.lines = cut(reaStep.lines, REA_KEEP);
 reaStep.trimmed = true;
 const reaSteps = [reaStep];
 const reaDoc = {
-	tool: 'rea-agents 6.8.0 (npx)',
+	tool: 'rea-agents 7.0.0 (npx)',
 	provider: `ghidra ${version}`,
 	recordedAt: new Date().toISOString(),
 	target: 'sample/easy/weakcrypt.exe',
 	steps: reaSteps,
+};
+
+/* ---------- mini-rea (agent/): our own small MCP server, used by a client without an LLM ---------- */
+const miniDoc = {
+	tool: 'mini-rea',
+	provider: `ghidra ${version}`,
+	recordedAt: new Date().toISOString(),
+	target: 'sample/easy/weakcrypt.exe',
+	steps: [step('Agent', 6, 'mini-agent')],
 };
 
 /* ---------- control-flow graph of weak_encrypt (Ghidra basic blocks, the data behind `make cfg`) ---------- */
@@ -177,9 +184,11 @@ const reaDoc = {
 
 writeFileSync(join(outDir, 'manual.json'), JSON.stringify(manual, null, 1));
 writeFileSync(join(outDir, 'agent.json'), JSON.stringify(reaDoc, null, 1));
+writeFileSync(join(outDir, 'mini.json'), JSON.stringify(miniDoc, null, 1));
 for (const [n, d] of [
 	['manual', manual],
 	['agent', reaDoc],
+	['mini', miniDoc],
 ]) {
 	console.log(n, d.steps.map((s) => `${s.label}:${s.lines.length}L/${s.ms}ms`).join('  '));
 }

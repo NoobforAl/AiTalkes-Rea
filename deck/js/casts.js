@@ -21,7 +21,7 @@ function loadJson(name) {
 	return cache[name];
 }
 
-/** @param {string} name  "manual" or "agent"
+/** @param {string} name  "manual", "agent" or "mini"
  * @returns {Promise<Cast>} */
 export const loadCast = (name) => /** @type {Promise<Cast>} */ (loadJson(name));
 
@@ -81,7 +81,7 @@ export function castMeta(s, c) {
 	}
 	must(s, '.cast-title').textContent = title;
 	must(s, '.cast-meta').innerHTML =
-		`Output and timings are real (recorded ${c.recordedAt.slice(0, 10)}); typing is replayed.<span class="cast-hint"></span>`;
+		`Real output, ${c.recordedAt.slice(0, 10)}<span class="cast-hint"></span>`;
 }
 
 /** Long outputs are shown whole: short lines flow into two columns, long

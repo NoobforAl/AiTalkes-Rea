@@ -1,0 +1,38 @@
+{
+	"tool": "mini-rea",
+	"provider": "ghidra 12.2",
+	"recordedAt": "2026-12-16T21:20:40.860Z",
+	"target": "sample/easy/weakcrypt.exe",
+	"steps": [
+		{
+			"label": "Agent",
+			"phase": 6,
+			"cmd": "make mini-agent",
+			"ms": 26588,
+			"lines": [
+				"> find_strings {\"path\":\"targets/easy/weakcrypt.exe\",\"words\":[\"s3cr3t\"]}  ev_afba8ee6da16...",
+				"140003000     7  \"S3cr3t!\"",
+				"",
+				"> find_users {\"path\":\"targets/easy/weakcrypt.exe\",\"address\":\"0x140003000\"}  ev_2634fe13a5a1...",
+				"; references to 140003000",
+				"0x1400001b4  DATA                   in (no function)",
+				"0x140001180  DATA                   in FUN_140001130 @ 140001130",
+				"0x140001187  DATA                   in FUN_140001130 @ 140001130",
+				"",
+				"> decompile {\"path\":\"targets/easy/weakcrypt.exe\",\"address\":\"0x140001130\"}  ev_1f7ffe45ca87...",
+				"void FUN_140001130(longlong param_1,ulonglong param_2)",
+				"{",
+				"  ulonglong local_20;",
+				"  for (local_20 = 0; local_20 < param_2; local_20 = local_20 + 1) {",
+				"    *(byte *)(param_1 + local_20) = (*(byte *)(param_1 + local_20) ^ \"S3cr3t!\"[local_20 % 7]) + 7;",
+				"  }",
+				"  return;",
+				"}",
+				"",
+				"> try_decrypt {\"path\":\"targets/easy/secret.enc\",\"key\":\"S3cr3t!\",\"add\":7}  ev_6658995af8fc...",
+				"Hello Persian slides, this is a secret message"
+			],
+			"trimmed": false
+		}
+	]
+}

@@ -1,6 +1,7 @@
 /* The fully readable (no animation) state of every slide: used for print / reduced motion, and as the
    starting point before an animation plays. */
 
+import { agentGuiStatic } from './anims/agentgui.js';
 import { castBoxes, castMeta, loadCast } from './casts.js';
 import { CMD_INFO, CMD_REA, CMD_STRINGS } from './config.js';
 import { glyph, plain, plainEl } from './decrypt-data.js';
@@ -17,6 +18,9 @@ export function staticState(s) {
 	fillStatic(s.querySelector('.cmd1'), cmd, '$ ');
 	fillStatic(s.querySelector('.cmd2'), CMD_STRINGS, '$ ');
 	addClass(q(s, '[data-note]'), 'hl');
+	if (s.dataset.anim === 'agentgui') {
+		agentGuiStatic(s);
+	}
 	if (s.dataset.anim === 'decrypt') {
 		q(s, '.b').forEach((c, i) => {
 			c.classList.add('dec');

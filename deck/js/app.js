@@ -39,6 +39,11 @@ const deck = new Reveal({
 	pdfSeparateFragments: false,
 });
 
+// style="..." attributes written in index.html; enter() clears every inline style, so it has to put these back
+const ownStyles = new Map(
+	q(document, '.slides section [style]').map((el) => [el, el.style.cssText])
+);
+
 /** Runs when a slide is shown: resets the previous slide's effects, then plays this slide's animation.
  * @param {{ currentSlide: HTMLElement }} e */
 function enter(e) {
@@ -53,7 +58,13 @@ function enter(e) {
 	for (const c of q(s, '.cur')) {
 		c.remove();
 	}
-	gsap.set(q(s, '*'), { clearProps: 'all' });
+	for (const el of q(s, '*')) {
+		gsap.set(el, { clearProps: 'all' });
+		const own = ownStyles.get(el);
+		if (own) {
+			el.style.cssText = own;
+		}
+	}
 	for (const h of q(s, '.cfg-graph')) {
 		h.replaceChildren(); // positions were just cleared; it is redrawn below
 	}
