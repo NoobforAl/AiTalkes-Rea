@@ -25,11 +25,17 @@ async function ghidra(mode, file, arg) {
 	return stdout.replace(/\r/g, '').trim();
 }
 
-/** The agent chooses the path, so the server decides what it may read: files in targets/ and nothing else. */
+/** The agent chooses the path, so the server decides what it may read: files in targets/ and nothing else.
+ *  Check the path lexically first (a UNC or other-drive path never reaches the filesystem, so it can't
+ *  trigger an outbound SMB connect), then resolve symlinks and check again. */
 function target(path) {
-	const allowed = realpathSync(join(root, 'targets')) + sep;
-	const file = realpathSync(resolve(root, path));
-	if (!file.startsWith(allowed)) {
+	const base = join(root, 'targets');
+	const wanted = resolve(root, path);
+	if (wanted !== base && !wanted.startsWith(base + sep)) {
+		throw new Error('only files in targets/ may be analyzed');
+	}
+	const file = realpathSync(wanted);
+	if (!file.startsWith(realpathSync(base) + sep)) {
 		throw new Error('only files in targets/ may be analyzed');
 	}
 	return file;
