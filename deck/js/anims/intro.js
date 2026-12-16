@@ -6,6 +6,7 @@ import { timeline } from '../state.js';
 
 /** @type {Record<string, SlideAnim>} */
 export const introAnims = {
+	/** The title slide. */
 	cover(s) {
 		const tl = timeline();
 		tl.from(q(s, '.badge,h1,.sub'), {
@@ -23,6 +24,7 @@ export const introAnims = {
 			.from(q(s, '.deco'), { y: 40, autoAlpha: 0, duration: 0.7, ease: 'power3.out' }, 0.5)
 			.from(q(s, '.deco .r'), { x: -20, autoAlpha: 0, duration: 0.35, stagger: 0.15 }, 0.8);
 	},
+	/** The contents list. */
 	toc(s) {
 		timeline().from(q(s, 'h2'), { y: -20, autoAlpha: 0, duration: 0.4 }).from(q(s, '.toc li'), {
 			x: -60,
@@ -32,12 +34,14 @@ export const introAnims = {
 			ease: 'power2.out',
 		});
 	},
+	/** A chapter divider. */
 	divider(s) {
 		timeline()
 			.from(q(s, '.big-n'), { scale: 0.5, autoAlpha: 0, duration: 0.6, ease: 'back.out(1.6)' })
 			.from(q(s, 'h2,p'), { x: -60, autoAlpha: 0, duration: 0.6, stagger: 0.15 }, '-=0.2')
 			.from(q(s, '.blob'), { scale: 0.7, autoAlpha: 0, duration: 0.9 }, 0);
 	},
+	/** The default: the cards and boxes of a slide slide in one after the other. */
 	stagger(s) {
 		timeline()
 			.from(q(s, 'h2'), { y: -20, autoAlpha: 0, duration: 0.4 })

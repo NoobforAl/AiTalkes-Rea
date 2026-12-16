@@ -13,9 +13,11 @@ export function typeInto(t, el, text, { prompt = '', speed = 0.035, at } = {}) {
 		n: text.length,
 		duration: Math.max(0.4, text.length * speed),
 		ease: 'none',
+		/** Shows the characters typed so far, and the cursor. */
 		onUpdate() {
 			el.innerHTML = `<span class="p">${prompt}</span>${text.slice(0, Math.round(o.n))}<span class="cur"></span>`;
 		},
+		/** Leaves the full command, without the cursor. */
 		onComplete() {
 			el.innerHTML = `<span class="p">${prompt}</span>${text}`;
 		},

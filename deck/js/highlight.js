@@ -8,8 +8,12 @@ const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
  * @param {string} t */
 export const esc = (t) => t.replace(/[&<>]/g, (c) => ESC[c]);
 
-/** @param {string} cls  token class, without the "tk-" prefix
- * @param {string} t */
+/**
+ * Text as one colored token.
+ * @param {string} cls  token class, without the "tk-" prefix
+ * @param {string} t
+ * @returns {string}
+ */
 const span = (cls, t) => `<span class="tk-${cls}">${esc(t)}</span>`;
 
 /** Scanner state: `mn` is set once an asm line's mnemonic has been seen. @typedef {{ mn?: boolean }} ScanState */
@@ -57,6 +61,7 @@ function scan(text, rules, state = {}) {
 }
 
 /* ---------- C ---------- */
+/** C keywords. */
 const C_KW = new Set([
 	'if',
 	'else',
@@ -76,6 +81,7 @@ const C_KW = new Set([
 	'unsigned',
 	'signed',
 ]);
+/** C types, including the ones the samples define. */
 const C_TYPES = new Set([
 	'int',
 	'char',
@@ -89,6 +95,7 @@ const C_TYPES = new Set([
 	'uint32_t',
 	'uint64_t',
 ]);
+/** JavaScript, TypeScript and Java keywords that appear on the slides. */
 const JS_KW = new Set([
 	'as',
 	'async',
@@ -137,7 +144,9 @@ const cLikeRules = (keywords, types) => [
 	],
 	[/[-+*/%&|^~!=<>?:]+/y, 'op'],
 ];
+/** The rules for C. */
 const C_RULES = cLikeRules(C_KW, C_TYPES);
+/** The rules for JavaScript, TypeScript and Java. */
 const JS_RULES = cLikeRules(JS_KW, new Set());
 /** JavaScript, TypeScript or Java source to highlighted HTML.
  * @param {string} text */
@@ -147,9 +156,12 @@ export const hlJs = (text) => scan(text, JS_RULES);
 export const hlC = (text) => scan(text, C_RULES);
 
 /* ---------- assembly ---------- */
+/** x86-64 register names. */
 const REG =
 	/^(?:[re]?(?:[abcd]x|si|di|bp|sp|ip)|[abcd][lh]|[sd]il|[sb]pl|r(?:8|9|1[0-5])[dwb]?|xmm\d+)$/i;
+/** Operand sizes, as in `qword ptr`. */
 const SIZE = new Set(['byte', 'word', 'dword', 'qword', 'xmmword', 'ptr']);
+/** Instructions that change the control flow. */
 const FLOW = /^(?:j\w+|call|ret|retn|leave|loop\w*)$/i;
 /** @type {Rule[]} */
 const ASM_RULES = [
@@ -187,10 +199,13 @@ const ASM_RULES = [
  * @param {ScanState} [state] */
 export const hlAsm = (text, state = { mn: false }) => scan(text, ASM_RULES, state);
 
-/* One line of disassembly as `make disasm` prints it: `0x1400011eb  XOR EAX,ECX`.
-   Anything else (headers, hashes) stays plain. */
+/** One line of disassembly as `make disasm` prints it: `0x1400011eb  XOR EAX,ECX`. */
 const ASM_LINE = /^(?<pad>\s*)(?<addr>0x[0-9a-f]{6,})(?<gap>\s+)(?<ins>.*)$/i;
-/** @param {string} line */
+/**
+ * A line of disassembly to highlighted HTML. Anything else (headers, hashes) stays plain.
+ * @param {string} line
+ * @returns {string}
+ */
 export function hlAsmLine(line) {
 	const m = line.match(ASM_LINE);
 	if (m?.groups) {
@@ -214,9 +229,12 @@ const LOG_RULES = [
  * @param {string} text */
 export const hlLog = (text) => scan(text, LOG_RULES);
 
-/* Highlight an element's text in place; existing child markup (<b>, <span class="hl">) is kept. */
-/** @param {HTMLElement} el
- * @param {string} lang  "asm", "log", "js", or anything else for C */
+/**
+ * Highlights an element's text in place; existing child markup (<b>, <span class="hl">) is kept.
+ * @param {HTMLElement} el
+ * @param {string} lang  "asm", "log", "js", or anything else for C
+ * @returns {void}
+ */
 export function highlightDOM(el, lang) {
 	/** @type {ScanState} */
 	const state = { mn: false };

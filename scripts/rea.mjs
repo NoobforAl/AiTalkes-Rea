@@ -14,7 +14,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { useJdk21 } from './jdk.mjs';
 
+/** The repository root. */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/**
+ * The environment REA starts with: JAVA_HOME and GHIDRA_INSTALL_DIR are filled in when missing.
+ * @type {NodeJS.ProcessEnv}
+ */
 const env = { ...process.env };
 useJdk21(env);
 if (!env.GHIDRA_INSTALL_DIR) {
@@ -25,9 +30,13 @@ if (!env.GHIDRA_INSTALL_DIR) {
 		env.GHIDRA_INSTALL_DIR = w.stdout.trim();
 	}
 }
+/** What was typed after `node scripts/rea.mjs`; nothing means "start the MCP server". */
 const args = process.argv.slice(2);
 
-/** REA 7.0.0, or 6.8.0 while the installed Ghidra is older than 12.2 (REA 7 refuses it). REA_VERSION overrides. */
+/**
+ * REA 7.0.0, or 6.8.0 while the installed Ghidra is older than 12.2 (REA 7 refuses it). REA_VERSION overrides.
+ * @returns {string}
+ */
 function reaVersion() {
 	if (process.env.REA_VERSION) {
 		return process.env.REA_VERSION;
@@ -51,16 +60,26 @@ function reaVersion() {
 	}
 	return '7.0.0';
 }
+/** The arguments for npx. */
 const rea = ['-y', `rea-agents@${reaVersion()}`, ...args];
 if (args.length === 0) {
 	rea.push('mcp');
 }
+/**
+ * Puts quotes around an argument that cmd.exe would split or interpret.
+ * @param {string} a
+ * @returns {string}
+ */
 const quote = (a) => {
 	if (/[\s"&|<>^]/.test(a)) {
 		return `"${a}"`;
 	}
 	return a;
 };
+/**
+ * The running REA process.
+ * @type {import('node:child_process').ChildProcess}
+ */
 let child;
 if (process.platform === 'win32') {
 	// npx is a .cmd file on Windows, which Node can only start through cmd.exe

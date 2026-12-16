@@ -2,6 +2,10 @@
 import { q } from './dom.js';
 import { highlightDOM } from './highlight.js';
 
+/**
+ * Colors every static listing; the recordings are colored when they are loaded (casts.js).
+ * @returns {void}
+ */
 export function highlightSlides() {
 	for (const el of q(document, '.code[data-lang]')) {
 		highlightDOM(el, el.dataset.lang ?? 'c');

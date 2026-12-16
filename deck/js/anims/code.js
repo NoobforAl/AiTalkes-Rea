@@ -7,6 +7,7 @@ import { setPhase } from '../stepper.js';
 
 /** @type {Record<string, SlideAnim>} */
 export const codeAnims = {
+	/** A listing: lines, then notes, then the highlighted lines. */
 	code(s) {
 		timeline()
 			.from(q(s, '.ln'), { x: -30, autoAlpha: 0, duration: 0.35, stagger: 0.12 })
@@ -18,6 +19,7 @@ export const codeAnims = {
 				'-=0.2'
 			);
 	},
+	/** A walkthrough: each `data-step` highlights its lines and shows the note with the same number. */
 	walk(s) {
 		const tl = timeline();
 		const lines = q(s, '.code .ln');
@@ -47,12 +49,14 @@ export const codeAnims = {
 			tl.from(callouts, { y: 20, autoAlpha: 0, duration: 0.5 });
 		}
 	},
+	/** Source next to assembly, one pair at a time. */
 	map(s) {
 		timeline()
 			.from(q(s, '.maphead'), { autoAlpha: 0, duration: 0.3 })
 			.from(q(s, '.maprow'), { x: -60, autoAlpha: 0, duration: 0.45, stagger: 0.6 })
 			.from(q(s, '.callout'), { y: 20, autoAlpha: 0, duration: 0.5 }, '+=0.3');
 	},
+	/** A disassembly: each line with `data-note` is highlighted together with its note. */
 	asm(s) {
 		const tl = timeline();
 		setPhase(4);

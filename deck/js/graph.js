@@ -8,20 +8,31 @@ import { esc, hlAsm } from './highlight.js';
 /** @typedef {import('./types.js').GraphRole} GraphRole */
 /** @typedef {import('./types.js').RenderedGraph} RenderedGraph */
 
+/** The SVG namespace. */
 const NS = 'http://www.w3.org/2000/svg';
-/** @type {Record<GraphRole, string>} */
+/**
+ * The label in the header of each block.
+ * @type {Record<GraphRole, string>}
+ */
 const ROLE_TAG = { entry: 'entry', head: 'loop head', body: 'loop body', exit: 'exit' };
-const GAP_X = 165;
+/** Space between the left column and the loop body, in pixels. */
+const GAP_X = 180;
+/** Space between the blocks of the left column, in pixels. */
 const GAP_Y = 56;
 /** Order the blocks are added to the page. @type {GraphRole[]} */
 const ROLES = ['entry', 'head', 'body', 'exit'];
 
-/* find which block plays which part of the loop */
-/** @param {GraphBlock[]} blocks
- * @returns {Record<GraphRole, GraphBlock>} */
+/**
+ * Finds which block plays which part of the loop; throws when the graph has no loop.
+ * @param {GraphBlock[]} blocks
+ * @returns {Record<GraphRole, GraphBlock>}
+ */
 function classify(blocks) {
 	const by = new Map(blocks.map((b) => [b.addr, b]));
-	/** @param {string} a  hex address */
+	/**
+	 * A hex address as a number.
+	 * @param {string} a
+	 */
 	const num = (a) => Number.parseInt(a, 16);
 	const head = blocks.find(
 		(b) => b.jump && b.fail && blocks.some((o) => o.jump === b.addr && num(o.addr) > num(b.addr))
@@ -44,7 +55,10 @@ function classify(blocks) {
 function blockEl(role, b) {
 	const el = document.createElement('div');
 	el.className = `cfg-node ${role}`;
-	/** @param {import('./types.js').GraphIns} i */
+	/**
+	 * One instruction as a highlighted line.
+	 * @param {import('./types.js').GraphIns} i
+	 */
 	const line = (i) => {
 		let hot = '';
 		if (i.hot) {
@@ -58,9 +72,12 @@ function blockEl(role, b) {
 	return el;
 }
 
-/** @param {string} tag
+/**
+ * Creates an SVG element.
+ * @param {string} tag
  * @param {Record<string, string | number>} [attrs]
- * @returns {SVGElement} */
+ * @returns {SVGElement}
+ */
 function svg(tag, attrs = {}) {
 	const el = document.createElementNS(NS, tag);
 	for (const [k, v] of Object.entries(attrs)) {
@@ -69,10 +86,12 @@ function svg(tag, attrs = {}) {
 	return el;
 }
 
-/* Draws the graph into `host` (must be visible, so the blocks can be measured). Returns the parts to animate. */
-/** @param {HTMLElement} host
+/**
+ * Draws the graph into `host` (must be visible, so the blocks can be measured). Returns the parts to animate.
+ * @param {HTMLElement} host
  * @param {GraphData} g
- * @returns {RenderedGraph} */
+ * @returns {RenderedGraph}
+ */
 export function renderGraph(host, g) {
 	host.replaceChildren();
 	const roles = classify(g.blocks);
@@ -98,7 +117,10 @@ export function renderGraph(host, g) {
 	for (const r of ROLES) {
 		Object.assign(nodes[r].style, { left: `${pos[r].x}px`, top: `${pos[r].y}px` });
 	}
-	/** @param {GraphRole} r */
+	/**
+	 * A placed block: its position, its size, and its right and bottom edge.
+	 * @param {GraphRole} r
+	 */
 	const box = (r) => ({ ...pos[r], ...size[r], r: pos[r].x + size[r].w, b: pos[r].y + size[r].h });
 	const [entry, head, body, exit] = ROLES.map(box);
 	const width = body.r;
@@ -200,7 +222,7 @@ export function renderGraph(host, g) {
 			[xBack, head.b - 22],
 			[head.r, head.b - 22],
 		],
-		{ text: 'jmp', x: xBack + 10, y: jmpY - 52 }
+		{ text: 'jmp', x: xBack - 76, y: jmpY - 52 }
 	);
 
 	host.prepend(canvas);

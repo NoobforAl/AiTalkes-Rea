@@ -15,10 +15,11 @@ agent/           mini-rea.mjs (our own small MCP server, four tools) + ask.mjs (
 .mcp.json        REA setup for Claude Code (runs on this machine through scripts/rea.mjs)
 prompts/         easy.md, easy-todo.md, hard.md, hard-go.md, hard-rust.md  (prompts for Claude)
 solution/        answers to the hard and todo samples (spoilers; the prompts tell the agent not to read them)
+docker/          image with Linux analysis tools for `make shell`
 deck/            the slides (reveal.js + GSAP, left-to-right)
 ```
 
-Everything runs from `make`; there is no Docker. You need `make`, Node 22+ and, for the analysis, a JDK 21+ (Ghidra's requirement).
+Everything runs from `make`. Docker is optional, only for the Linux shell (`make shell`). You need `make`, Node 22+ and, for the analysis, a JDK 21+ (Ghidra's requirement).
 
 ## Run the slides
 
@@ -54,6 +55,20 @@ Under the hood `scripts/ghidra.mjs` runs `analyzeHeadless` with `scripts/ghidra/
 imports and analyzes it (seconds for the PE, minutes for the static Go binary); the analyzed program is cached in
 `ghidra-cache/`, so every later command on that binary is fast. `GHIDRA_VERBOSE=1` prints Ghidra's full log.
 `make clean` removes the cache (not `tools/`).
+
+## Linux tools in Docker
+
+```bash
+make shell                                   # bash inside targets/, with the tools below
+make shell C="recon easy/weakcrypt.exe"      # one command, then exit
+```
+
+Needs Docker running; the first call builds the image (`docker/Dockerfile`). Inside are `file`, `strings`, `xxd`, `readelf`,
+`objdump`, `nm`, `checksec`, `binwalk`, `exiftool`, `yara`, `upx`, `radare2`, `gdb`, `strace`, `ltrace` and Python with
+`pefile` and `pyelftools`. `recon <file>` prints a first look, `cheat` lists example commands.
+
+`targets/` is mounted read-only at `/targets`. Save files in `/work`, which is `analysis/linux/` here. The container has no
+network and runs as a normal user.
 
 ## Ghidra window, readable on a projector
 
@@ -135,6 +150,7 @@ complete run costs tokens (default cap $5 per prompt). Needs Ghidra and a JDK.
 ## Recorded sessions
 
 ```bash
+make sources       # scripts/sources.mjs → deck/casts/sources.json, the code behind the clickable file paths on the slides
 make record        # node scripts/record.mjs → deck/casts/manual.json, graph.json, agent.json, mini.json
 ```
 

@@ -7,9 +7,13 @@ import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** The repository root. */
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** targets/<dir>/<file>  ->  where it comes from in the repository */
+/**
+ * Each file in targets/ and where it comes from in the repository.
+ * @type {Record<string, string>}
+ */
 export const TARGETS = {
 	'targets/easy/weakcrypt.exe': 'sample/easy/weakcrypt.exe',
 	'targets/easy/secret.enc': 'sample/easy/secret.enc',
@@ -24,6 +28,10 @@ export const TARGETS = {
 	'targets/rust/secret.enc': 'sample/hard-rust/secret.enc',
 };
 
+/**
+ * Copies every target into targets/ and reports the ones that are not built.
+ * @returns {number}  how many source files are missing; 0 means all is well
+ */
 export function stage() {
 	let missing = 0;
 	for (const [to, from] of Object.entries(TARGETS)) {

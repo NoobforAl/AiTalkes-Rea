@@ -1,8 +1,10 @@
 /* Decrypt demo data (real ciphertext from sample/easy/secret.enc) and the byte grid it fills. */
 import { byId } from './dom.js';
 
+/** sample/easy/secret.enc as hex. */
 const CIPHER_HEX =
 	'225d1625635b783d4817225921082766111d5d0e147a4e1222475b4f271a0959471849285d1e5965185927590b1e40';
+/** The key hard-coded in weakcrypt.exe. */
 const KEY = 'S3cr3t!';
 
 /** The ciphertext bytes. */

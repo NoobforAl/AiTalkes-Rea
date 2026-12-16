@@ -6,12 +6,23 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stage } from './targets.mjs';
 
+/** The repository root. */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** The default working directory of run(). */
 const sample = join(root, 'sample');
+/** Where the recordings go. */
 const outDir = join(root, 'deck', 'casts');
 mkdirSync(outDir, { recursive: true });
+/** True on Windows, where npx needs cmd.exe. */
 const sh = process.platform === 'win32';
 
+/**
+ * Runs a command and measures it.
+ * @param {string} cmd
+ * @param {string[]} args
+ * @param {{ cwd?: string, env?: Record<string, string> }} [options]
+ * @returns {{ out: string, err: string, ms: number, code: number | null }}
+ */
 function run(cmd, args, { cwd = sample, env = {} } = {}) {
 	const t0 = performance.now();
 	// npx is a .cmd file on Windows, which Node can only start through cmd.exe
@@ -36,6 +47,11 @@ function run(cmd, args, { cwd = sample, env = {} } = {}) {
 		code: r.status,
 	};
 }
+/**
+ * Splits output into lines, without the empty one after the last line break.
+ * @param {string} s
+ * @returns {string[]}
+ */
 const lines = (s) =>
 	s
 		.replace(/\r/g, '')
@@ -46,9 +62,18 @@ const lines = (s) =>
 if (stage()) {
 	process.exit(1);
 }
+/** The binary every recording analyzes. */
 const BIN = 'targets/easy/weakcrypt.exe';
+/** The function the slides look at. */
 const FN = '0x140001130'; // weak_encrypt: the address depends on the compiler (see README)
+/** Our Ghidra driver. */
 const ghidraJs = join(root, 'scripts', 'ghidra.mjs');
+/**
+ * Runs one mode of the Ghidra driver on BIN.
+ * @param {string} mode
+ * @param {string} [arg]
+ * @returns {ReturnType<typeof run>}
+ */
 const ghidra = (mode, arg) => {
 	const extra = [];
 	if (arg) {
@@ -57,15 +82,21 @@ const ghidra = (mode, arg) => {
 	return run(process.execPath, [ghidraJs, mode, BIN, ...extra], { cwd: root });
 };
 
+/** The Ghidra install directory, as the driver prints it. */
 const where = run(process.execPath, [ghidraJs, 'where'], { cwd: root });
 if (where.code !== 0) {
 	console.error('Ghidra is not installed. Run: make ghidra');
 	process.exit(1);
 }
+/** The Ghidra version, read from its folder name. */
 const version = basename(where.out.trim()).match(/ghidra_(?<v>[\d.]+)/)?.groups.v ?? '';
 ghidra('info'); // the first run imports and analyzes the file; do it now so the recorded timings are the cached ones
 
-/** Runs `make <args>` exactly as typed on the slide and keeps what it prints. */
+/**
+ * Runs `make <args>` exactly as typed on the slide and keeps what it prints. Ends the program when it fails.
+ * @param {string[]} args
+ * @returns {{ ms: number, lines: string[] }}
+ */
 function make(args) {
 	const env = { ...process.env };
 	// when this script itself runs under `make record`, a nested make would print "Entering directory" lines
@@ -82,6 +113,13 @@ function make(args) {
 	return { ms, lines: lines(r.stdout) };
 }
 
+/**
+ * Records one make command as a step of a cast.
+ * @param {string} label  phase name, e.g. "Disassemble"
+ * @param {number} phase  stepper phase (1-6)
+ * @param {...string} args  the arguments after `make`
+ * @returns {import('../deck/js/types.js').CastStep}
+ */
 const step = (label, phase, ...args) => {
 	const r = make(args);
 	return {
@@ -93,6 +131,10 @@ const step = (label, phase, ...args) => {
 		trimmed: false,
 	};
 };
+/**
+ * deck/casts/manual.json
+ * @type {import('../deck/js/types.js').Cast}
+ */
 const manual = {
 	tool: `Ghidra ${version} headless`,
 	recordedAt: new Date().toISOString(),
@@ -109,6 +151,7 @@ const manual = {
 /* ---------- REA (what the agent calls): the same function, through REA's Ghidra provider ---------- */
 // REA prints a ~100-line evidence report. The slide keeps these lines unchanged and puts a "⋮ N lines" marker
 // wherever something was left out.
+/** The start of every REA line the slide keeps. */
 const REA_KEEP = [
 	'evidence_id:',
 	'    sha256:',
@@ -117,10 +160,16 @@ const REA_KEEP = [
 	'normalized_result:',
 	'confidence:',
 ];
-/** Keeps the first line that starts with each prefix and replaces every gap with a marker. */
+/**
+ * Keeps the first line that starts with each prefix and replaces every gap with a "⋮ N lines" marker.
+ * @param {string[]} all
+ * @param {string[]} keep  the prefixes
+ * @returns {string[]}
+ */
 function cut(all, keep) {
 	const out = [];
 	let skipped = 0;
+	/** Writes the marker for the lines skipped so far, if any. */
 	const mark = () => {
 		if (skipped === 1) {
 			out.push('⋮ 1 line');
@@ -143,10 +192,16 @@ function cut(all, keep) {
 	mark();
 	return out;
 }
+/** One REA call, shortened to the lines in REA_KEEP. */
 const reaStep = step('Decompile', 5, 'rea-decompile', `T=${BIN}`, `F=${FN}`);
 reaStep.lines = cut(reaStep.lines, REA_KEEP);
 reaStep.trimmed = true;
+/** The steps of the REA recording. */
 const reaSteps = [reaStep];
+/**
+ * deck/casts/agent.json
+ * @type {import('../deck/js/types.js').Cast}
+ */
 const reaDoc = {
 	tool: 'rea-agents 7.0.0 (npx)',
 	provider: `ghidra ${version}`,
@@ -156,6 +211,10 @@ const reaDoc = {
 };
 
 /* ---------- mini-rea (agent/): our own small MCP server, used by a client without an LLM ---------- */
+/**
+ * deck/casts/mini.json
+ * @type {import('../deck/js/types.js').Cast}
+ */
 const miniDoc = {
 	tool: 'mini-rea',
 	provider: `ghidra ${version}`,

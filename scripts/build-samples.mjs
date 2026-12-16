@@ -16,12 +16,26 @@ import { copyFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** The repository root. */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/**
+ * Prints an error and ends the program.
+ * @param {string} m
+ * @returns {never}
+ */
 const die = (m) => {
 	console.error(m);
 	process.exit(1);
 };
 
+/**
+ * Runs a command, shows its output, and ends the program when it fails.
+ * @param {string} dir  working directory, relative to the repository root
+ * @param {string} cmd
+ * @param {string[]} args
+ * @param {Record<string, string>} [env]  extra environment variables
+ * @returns {void}
+ */
 function sh(dir, cmd, args, env = {}) {
 	console.log(`$ ${cmd} ${args.join(' ')}`);
 	const r = spawnSync(cmd, args, {
@@ -36,11 +50,18 @@ function sh(dir, cmd, args, env = {}) {
 		die(`${cmd} failed (exit ${r.status})`);
 	}
 }
+/**
+ * Lists the files a build produced.
+ * @param {string} dir
+ * @param {...string} files
+ * @returns {void}
+ */
 const ls = (dir, ...files) => sh(dir, 'ls', ['-l', ...files]);
 
 // No debug information in the samples: -g0 emits none, and on Windows /DEBUG:NONE keeps the linker from writing a
 // .pdb or a debug directory (with the build machine's paths) into the exe; elsewhere -s strips the symbol table.
 // The hard builds strip too: gcc -s, go -ldflags=-s -w, and Cargo's release profile (strip = true).
+/** The clang flags of the easy samples. */
 const CLANG_FLAGS = ['-O0', '-g0', '-D_CRT_SECURE_NO_WARNINGS'];
 if (process.platform === 'win32') {
 	CLANG_FLAGS.push('-fms-runtime-lib=dll', '-Wl,/DEBUG:NONE');
@@ -48,14 +69,21 @@ if (process.platform === 'win32') {
 	CLANG_FLAGS.push('-s');
 }
 
+/** The samples that are Linux ELF files. */
 const LINUX_ONLY = ['hard', 'hard-go', 'hard-rust'];
+/**
+ * How to build each sample.
+ * @type {Record<string, () => void>}
+ */
 const BUILDS = {
+	/** weakcrypt.exe, then one run of it to write secret.enc. */
 	easy() {
 		const d = 'sample/easy';
 		sh(d, 'clang', [...CLANG_FLAGS, '-o', 'weakcrypt.exe', 'weakcrypt.c']);
 		sh(d, join(root, d, 'weakcrypt.exe'), []); // reads secret.txt, writes secret.enc
 		ls(d, 'weakcrypt.exe', 'secret.enc');
 	},
+	/** The SQLite to-do app. */
 	todo() {
 		const d = 'sample/todo';
 		if (process.platform === 'win32') {
@@ -78,6 +106,7 @@ const BUILDS = {
 		}
 		ls(d, exe);
 	},
+	/** The to-do app with its SQL hidden from `strings`. */
 	'todo-hidden'() {
 		const d = 'sample/todo';
 		if (process.platform === 'win32') {
@@ -106,6 +135,7 @@ const BUILDS = {
 		}
 		ls(d, exe);
 	},
+	/** The C vault, its UPX-packed copy, and secret.enc. */
 	hard() {
 		const d = 'sample/hard';
 		sh(d, 'gcc', ['-O2', '-static', '-s', '-fno-stack-protector', '-o', 'vault', 'vault.c']);
@@ -113,6 +143,7 @@ const BUILDS = {
 		sh(d, './vault', []);
 		ls(d, 'vault', 'vault.upx', 'secret.enc');
 	},
+	/** The Go vault and its secret.enc. */
 	'hard-go'() {
 		const d = 'sample/hard-go';
 		sh(d, 'go', ['build', '-trimpath', '-ldflags=-s -w', '-o', 'vault-go', '.'], {
@@ -122,6 +153,7 @@ const BUILDS = {
 		sh(d, './vault-go', []);
 		ls(d, 'vault-go', 'secret.enc');
 	},
+	/** The Rust vault and its secret.enc. */
 	'hard-rust'() {
 		const d = 'sample/hard-rust';
 		sh(d, 'cargo', ['build', '--release', '--locked'], {
@@ -136,7 +168,12 @@ const BUILDS = {
 	},
 };
 
+/** The sample named on the command line, or "all". */
 const which = process.argv[2];
+/**
+ * The samples to build.
+ * @type {string[]}
+ */
 let todo = [which];
 if (which === 'all') {
 	todo = LINUX_ONLY;

@@ -85,6 +85,7 @@ export function agentGuiStatic(s) {
 
 /** @type {Record<string, SlideAnim>} */
 export const agentGuiAnims = {
+	/** Plays the storyboard, one beat per key press. */
 	agentgui(s) {
 		const chat = must(s, '.gui-chat');
 		const callCard = must(s, '.gui-call');
@@ -94,7 +95,10 @@ export const agentGuiAnims = {
 		const resultTextEl = must(s, '.gui-result-text');
 		const wire = must(s, '.gui-wire');
 		const tools = q(s, '.gui-tools .gui-pill');
-		/** @param {number} n */
+		/**
+		 * Lights the phase strip up to and including phase `n`.
+		 * @param {number} n
+		 */
 		const setPhaseDot = (n) => {
 			for (const d of q(s, '.gui-steps .gui-dot')) {
 				d.classList.toggle('on', Number(d.dataset.p) <= (n ?? 0));
@@ -115,7 +119,10 @@ export const agentGuiAnims = {
 		}
 
 		let shown = -1;
-		/** @param {number} i */
+		/**
+		 * Plays one beat: the chat bubble, then the tool call and its result.
+		 * @param {number} i  index in STORY
+		 */
 		const play = (i) => {
 			shown = i;
 			const beat = STORY[i];

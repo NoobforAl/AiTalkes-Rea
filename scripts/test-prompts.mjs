@@ -14,10 +14,18 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { root, stage, TARGETS } from './targets.mjs';
 
+/** The prompts to test. */
 const promptsDir = join(root, 'prompts');
+/** Where the answers and the summary go. */
 const outDir = join(root, 'test-results');
 
 /* ---------- answer keys: what a correct run must contain ---------- */
+/**
+ * The answer key of one prompt. `plain`: the file with the plaintext the agent must recover. `must`: facts the answer has
+ * to mention, each with the pattern that finds it.
+ * @typedef {{ plain?: string, must: Record<string, RegExp> }} Spec
+ */
+/** @type {Record<string, Spec>} */
 const SPECS = {
 	easy: {
 		plain: 'sample/easy/secret.txt',
@@ -46,15 +54,33 @@ const SPECS = {
 };
 
 /* ---------- args ---------- */
+/** The command-line arguments. */
 const argv = process.argv.slice(2);
+/**
+ * Is --name on the command line?
+ * @param {string} n
+ * @returns {boolean}
+ */
 const flag = (n) => argv.includes(`--${n}`);
+/**
+ * The value after --name, or the default.
+ * @template D
+ * @param {string} n
+ * @param {D} [d]
+ * @returns {string | D | undefined}
+ */
 const opt = (n, d) => {
 	if (argv.includes(`--${n}`)) {
 		return argv[argv.indexOf(`--${n}`) + 1];
 	}
 	return d;
 };
+/** Only check the prompts, run no agent. */
 const dry = flag('dry');
+/**
+ * The prompts picked with --only; null means all of them.
+ * @type {string[] | null}
+ */
 let only = null;
 if (opt('only', '')) {
 	only = opt('only')
@@ -62,19 +88,39 @@ if (opt('only', '')) {
 		.map((s) => s.trim())
 		.filter(Boolean);
 }
+/** Most an agent may spend on one prompt, in US dollars. */
 const budget = Number(opt('budget', process.env.BUDGET || 5));
+/** Most time an agent gets for one prompt, in minutes. */
 const timeoutMin = Number(opt('timeout', process.env.TIMEOUT || 30));
 
 /* ---------- helpers ---------- */
+/**
+ * Runs a command in the repository root and returns its output as text.
+ * @param {string} cmd
+ * @param {string[]} args
+ * @param {Partial<import('node:child_process').SpawnSyncOptionsWithStringEncoding>} [o]
+ * @returns {import('node:child_process').SpawnSyncReturns<string>}
+ */
 const run = (cmd, args, o = {}) =>
 	spawnSync(cmd, args, { cwd: root, encoding: 'utf8', maxBuffer: 256 << 20, ...o });
+/**
+ * Makes texts comparable: every run of white space becomes one space.
+ * @param {string} s
+ * @returns {string}
+ */
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
+/**
+ * The prompt inside a Markdown file: its first ```text block.
+ * @param {string} md
+ * @returns {string | null}
+ */
 const promptText = (md) => {
 	const m = md.match(/```text\r?\n(?<body>[\s\S]*?)\r?\n```/);
 	return m?.groups.body ?? null;
 };
 
 /* ---------- discover ---------- */
+/** The selected prompts, by file name without .md. */
 const ids = readdirSync(promptsDir)
 	.filter((f) => f.endsWith('.md'))
 	.map((f) => f.slice(0, -3))
@@ -86,12 +132,22 @@ if (ids.length === 0) {
 }
 
 /* ---------- checks that need no agent ---------- */
+/**
+ * Inconsistencies that make a run pointless.
+ * @type {string[]}
+ */
 const problems = [];
+/**
+ * Tools that are missing on this machine.
+ * @type {string[]}
+ */
 const warn = [];
+/** Each prompt with its text, its answer key and the targets it names. */
 const plans = ids.map((id) => {
 	const md = readFileSync(join(promptsDir, `${id}.md`), 'utf8');
 	const text = promptText(md);
 	const spec = SPECS[id];
+	/** @type {string[]} */
 	let paths = [];
 	if (text) {
 		const found = (text.match(/targets\/[\w./-]+/g) || []).map((p) => p.replace(/[.,;:]+$/, ''));
@@ -120,14 +176,17 @@ const plans = ids.map((id) => {
 	return { id, text, spec, paths };
 });
 
+/** Is Claude Code installed? */
 const claudeVersion = run('claude', ['--version']);
 if (claudeVersion.error || claudeVersion.status !== 0) {
 	warn.push('`claude` CLI not found on PATH');
 }
+/** Is Ghidra installed? */
 const ghidra = run(process.execPath, [join(root, 'scripts', 'ghidra.mjs'), 'where']);
 if (ghidra.status !== 0) {
 	warn.push('Ghidra is not installed (run make ghidra)');
 }
+/** Is there a JDK? */
 const javac = run('javac', ['-version']);
 if (javac.error || javac.status !== 0) {
 	warn.push('no JDK on PATH (Ghidra needs JDK 21 or newer)');
@@ -163,6 +222,10 @@ if (stage()) {
 }
 mkdirSync(outDir, { recursive: true });
 mkdirSync(join(root, 'analysis'), { recursive: true }); // where the prompts ask the agent to save its scripts
+/**
+ * The grade of each prompt.
+ * @type {{ id: string, secs: number, ok: boolean, fails: string[] }[]}
+ */
 const results = [];
 for (const p of plans) {
 	console.log(`\n=== ${p.id} (budget $${budget}, timeout ${timeoutMin} min) ===`);
@@ -236,6 +299,7 @@ for (const p of plans) {
 }
 
 /* ---------- summary ---------- */
+/** The lines of test-results/summary.md. */
 const lines = [
 	'# Prompt test summary',
 	'',

@@ -30,6 +30,17 @@
 
 /** deck/casts/graph.json @typedef {{ blocks: GraphBlock[] }} GraphData */
 
+/** Code shown in the popup. `hot` lists the lines the slide quotes, e.g. "12-18,30". @typedef {object} SourceFile
+ * @property {string} path
+ * @property {string} lang  "c" or "js" (also TypeScript and Java)
+ * @property {string} hot
+ * @property {string} [version]  set for code that is not from this repository
+ * @property {string} [url]
+ * @property {{ start: number, text: string }[]} parts  `start` is the number of the first line
+ */
+
+/** deck/casts/sources.json @typedef {{ reaLicense: string, files: Record<string, SourceFile> }} SourceData */
+
 /** The loop roles a block can play. @typedef {'entry' | 'head' | 'body' | 'exit'} GraphRole */
 
 /** What renderGraph returns: the pieces to animate. @typedef {object} RenderedGraph

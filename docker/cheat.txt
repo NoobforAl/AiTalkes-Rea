@@ -1,0 +1,24 @@
+
+  targets/ is /targets (read-only). /work is analysis/linux/ on your computer: save your files there.
+
+  recon easy/weakcrypt.exe                         first look: type, hash, entropy, sections, imports, strings
+  file hard/*                                      file types
+  strings -n 6 -t x easy/weakcrypt.exe             strings with their file offset
+  xxd easy/secret.enc                              hex dump
+  checksec --file=hard/vault                       ELF protections (NX, PIE, canary, RELRO)
+  readelf -hSlW hard/vault                         ELF header, sections, segments
+  objdump -p easy/weakcrypt.exe                    PE header and imports
+  binwalk hard/vault                               embedded files and known signatures
+
+  Disassembly
+  objdump -d easy/weakcrypt.exe | less             the whole program (Intel syntax)
+  objdump -d --start-address=0x140001130 --stop-address=0x1400011b4 easy/weakcrypt.exe
+  r2 -q -c 'af @ 0x140001130; pdf @ 0x140001130' easy/weakcrypt.exe   one function, with jump arrows
+  r2 -q -c 'aaa; afl' todo/todo.exe                list of functions
+
+  Packed
+  upx -t hard/vault.upx                            is it UPX?
+  upx -d -o /work/vault.unpacked hard/vault.upx    unpack a copy
+
+  Type  cheat  to see this again,  exit  to leave.
+

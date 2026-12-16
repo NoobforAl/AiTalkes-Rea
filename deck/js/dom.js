@@ -22,17 +22,24 @@ export function must(root, sel) {
  * @returns {HTMLElement} */
 export const byId = (id) => must(document, `#${id}`);
 
-/* Highlight a list of elements: add the class, never return a value from the forEach callback. */
-/** @param {Iterable<Element>} els
- * @param {string} cls */
+/**
+ * Adds a class to every element.
+ * @param {Iterable<Element>} els
+ * @param {string} cls
+ * @returns {void}
+ */
 export function addClass(els, cls) {
 	for (const el of els) {
 		el.classList.add(cls);
 	}
 }
 
-/** @param {Iterable<Element>} els
- * @param {string} cls */
+/**
+ * Removes a class from every element.
+ * @param {Iterable<Element>} els
+ * @param {string} cls
+ * @returns {void}
+ */
 export function removeClass(els, cls) {
 	for (const el of els) {
 		el.classList.remove(cls);

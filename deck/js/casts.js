@@ -9,25 +9,36 @@ import { hlAsmLine, hlC, hlLog } from './highlight.js';
 /** @typedef {import('./types.js').GraphData} GraphData */
 /** @typedef {import('./types.js').RenderedGraph} RenderedGraph */
 
-/** @type {Record<string, Promise<unknown>>} */
+/**
+ * Every file that was asked for, so each one is loaded once.
+ * @type {Record<string, Promise<unknown>>}
+ */
 const cache = {};
 
-/** @param {string} name  file name in casts/, without ".json"
- * @returns {Promise<unknown>} */
-function loadJson(name) {
+/**
+ * Loads a file from casts/, once.
+ * @param {string} name  file name in casts/, without ".json"
+ * @returns {Promise<unknown>}
+ */
+export function loadJson(name) {
 	if (!cache[name]) {
 		cache[name] = fetch(`casts/${name}.json`).then((r) => r.json());
 	}
 	return cache[name];
 }
 
-/** @param {string} name  "manual", "agent" or "mini"
- * @returns {Promise<Cast>} */
+/**
+ * Loads a recorded session.
+ * @param {string} name  "manual", "agent" or "mini"
+ * @returns {Promise<Cast>}
+ */
 export const loadCast = (name) => /** @type {Promise<Cast>} */ (loadJson(name));
 
-/* The control-flow graph (casts/graph.json) is drawn when its slide is shown, because blocks are measured. */
-/** @param {HTMLElement} s  the graph slide
- * @returns {Promise<RenderedGraph>} */
+/**
+ * Draws the control-flow graph (casts/graph.json). Call it when the slide is shown, because the blocks are measured.
+ * @param {HTMLElement} s  the graph slide
+ * @returns {Promise<RenderedGraph>}
+ */
 export const drawGraph = (s) =>
 	/** @type {Promise<GraphData>} */ (loadJson('graph')).then((g) =>
 		renderGraph(must(s, '.cfg-graph'), g)

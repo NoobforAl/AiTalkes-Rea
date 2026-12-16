@@ -21,6 +21,7 @@ function setByte(cell, text) {
 
 /** @type {Record<string, SlideAnim>} */
 export const analysisAnims = {
+	/** The control-flow graph: blocks and edges appear in the order the program runs them. */
 	graph(s) {
 		const tl = timeline();
 		setPhase(4);
@@ -32,7 +33,10 @@ export const analysisAnims = {
 				return; // slide changed while loading
 			}
 			const { nodeMap: n, edges: e, labels: l } = g; // edges: entry->head, false, true, back; labels: false, true, back
-			/** @param {Element | Element[]} els */
+			/**
+			 * Fades the next part of the graph in.
+			 * @param {Element | Element[]} els
+			 */
 			const reveal = (els) =>
 				tl.from(els, { autoAlpha: 0, y: 14, duration: 0.45, ease: 'power2.out' }, '+=0.3');
 			reveal(n.entry);
@@ -52,6 +56,7 @@ export const analysisAnims = {
 			}
 		});
 	},
+	/** The byte grid: each ciphertext byte turns into its character. */
 	decrypt(s) {
 		const tl = timeline();
 		setPhase(5);
@@ -69,6 +74,7 @@ export const analysisAnims = {
 			duration: 3.2,
 			ease: 'none',
 			delay: 0.4,
+			/** Decodes the cells the counter has passed. */
 			onUpdate() {
 				const k = Math.round(o.n);
 				cells.forEach((c, i) => {
@@ -84,6 +90,7 @@ export const analysisAnims = {
 			.add(() => setPhase(7), '+=0.6')
 			.fromTo(plainEl, { scale: 0.98 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' });
 	},
+	/** The agent loop: the boxes appear, then the stepper runs through all six phases. */
 	loop(s) {
 		const tl = timeline();
 		tl.from(q(s, '.node,.arrow'), { x: -60, autoAlpha: 0, duration: 0.4, stagger: 0.25 });
@@ -96,11 +103,15 @@ export const analysisAnims = {
 		}
 		tl.from(q(s, '.callout'), { y: 20, autoAlpha: 0, duration: 0.5 });
 	},
+	/** Manual against agent: the steps of each lane light up, the agent's faster. */
 	lanes(s) {
 		const tl = timeline();
 		const manual = q(s, '[data-lane="manual"] .chip');
 		const agent = q(s, '[data-lane="agent"] .chip');
-		/** @param {HTMLElement} c */
+		/**
+		 * A callback that lights up one step.
+		 * @param {HTMLElement} c
+		 */
 		const on = (c) => () => c.classList.add('on');
 		removeClass(manual, 'on');
 		removeClass(agent, 'on');

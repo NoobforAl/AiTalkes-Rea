@@ -31,26 +31,47 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
+/** The repository root. */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** Where `install` puts Ghidra. */
 const toolsDir = join(root, 'tools');
+/** The headless project and its cached output. */
 const projectDir = join(root, 'ghidra-cache'); // Ghidra rejects project paths with a leading dot
+/** The projects the Ghidra window opens. */
 const guiDir = join(root, 'ghidra-projects'); // one Ghidra GUI project per binary (make ghidra-easy, ...)
+/** Our Java scripts that run inside Ghidra. */
 const scriptDir = join(root, 'scripts', 'ghidra');
+/** True on Windows, where the launch scripts are .bat files. */
 const win = process.platform === 'win32';
+/** The analysis modes ReaDump.java knows. */
 const MODES = ['info', 'strings', 'functions', 'disasm', 'decompile', 'cfg', 'xrefs', 'search'];
 // Pinned to the release line REA (the MCP server in .mcp.json) supports: Ghidra 12.x, 12.2 or newer. Override with GHIDRA_URL.
+/** The release `install` downloads. */
 const GHIDRA_URL =
 	'https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip';
+/** The SHA-256 that download must have. */
 const GHIDRA_SHA256 = '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67'; // from the release page
+/** The folder inside the release zip. */
 const GHIDRA_DIR = 'ghidra_12.2_PUBLIC'; // the folder inside that zip
+/** The modes that need a function, an address or a byte pattern. */
 const NEEDS_ARG = new Set(['disasm', 'decompile', 'cfg', 'xrefs', 'search']);
 
+/**
+ * Prints an error and ends the program.
+ * @param {string} msg
+ * @returns {never}
+ */
 const die = (msg) => {
 	console.error(msg);
 	process.exit(1);
 };
 
 /* ---------- locating Ghidra and Java ---------- */
+/**
+ * Path of the analyzeHeadless script in a Ghidra directory.
+ * @param {string} dir  Ghidra install directory
+ * @returns {string}
+ */
 const launcher = (dir) => {
 	let name = 'analyzeHeadless';
 	if (win) {
@@ -58,6 +79,11 @@ const launcher = (dir) => {
 	}
 	return join(dir, 'support', name);
 };
+/**
+ * Finds Ghidra: GHIDRA_INSTALL_DIR first, then the newest one in tools/. Ends the program when
+ * GHIDRA_INSTALL_DIR is set but wrong.
+ * @returns {string | null}  the install directory, or null when there is none
+ */
 function findGhidra() {
 	const env = process.env.GHIDRA_INSTALL_DIR;
 	if (env) {
@@ -75,6 +101,10 @@ function findGhidra() {
 	}
 	return null;
 }
+/**
+ * Ends the program unless `javac` on PATH is version 21 or newer.
+ * @returns {void}
+ */
 function checkJava() {
 	const r = spawnSync('javac', ['-version'], { encoding: 'utf8' });
 	const v = `${r.stdout}${r.stderr}`.match(/javac (?<major>\d+)/);
@@ -89,6 +119,10 @@ function checkJava() {
 }
 
 /* ---------- install ---------- */
+/**
+ * Downloads Ghidra into tools/, checks its SHA-256 and extracts it. Does nothing when it is already there.
+ * @returns {Promise<void>}
+ */
 async function install() {
 	checkJava();
 	const have = findGhidra();
@@ -158,6 +192,11 @@ async function install() {
 }
 
 /* ---------- entropy ---------- */
+/**
+ * Prints the Shannon entropy of a file, in bits per byte (8 = random).
+ * @param {string} file
+ * @returns {void}
+ */
 function entropy(file) {
 	const buf = readFileSync(file);
 	const n = new Float64Array(256);
@@ -179,11 +218,22 @@ function entropy(file) {
 	);
 }
 
-/** content hash of a binary: a rebuilt file is re-analyzed, a copied or touched one is not */
+/**
+ * Content hash of a binary: a rebuilt file is re-analyzed, a copied or touched one is not.
+ * @param {string} file
+ * @returns {string}  SHA-256 in hex
+ */
 const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
 /* ---------- headless run ---------- */
-// analyzeHeadless is a .bat on Windows, which Node can only start through cmd.exe: build the command line ourselves
+/**
+ * Starts one of Ghidra's launch scripts. They are .bat files on Windows, which Node can only start through cmd.exe,
+ * so the command line is built here.
+ * @param {string} file  the script
+ * @param {string[]} args
+ * @param {import('node:child_process').SpawnOptions} options
+ * @returns {import('node:child_process').ChildProcess}
+ */
 function startScript(file, args, options) {
 	if (win) {
 		const line = [file, ...args].map((a) => `"${a}"`).join(' ');
@@ -194,6 +244,12 @@ function startScript(file, args, options) {
 	}
 	return spawn(file, args, options);
 }
+/**
+ * Runs analyzeHeadless to the end and collects everything it prints. Never rejects: a failed start gives code 1.
+ * @param {string} dir  Ghidra install directory
+ * @param {string[]} args
+ * @returns {Promise<{ code: number | null, log: string }>}
+ */
 const headless = (dir, args) =>
 	new Promise((res) => {
 		const p = startScript(launcher(dir), args, { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -208,6 +264,13 @@ const headless = (dir, args) =>
 		p.on('error', (e) => res({ code: 1, log: String(e) }));
 	});
 
+/**
+ * Runs one analysis mode on a binary and prints the result. The first run on a binary imports and analyzes it.
+ * @param {string} mode  one of MODES
+ * @param {string | undefined} binary  path of the file to analyze
+ * @param {string | undefined} arg  function, address, byte pattern or filter, depending on the mode
+ * @returns {Promise<void>}
+ */
 async function run(mode, binary, arg) {
 	const dir =
 		findGhidra() ?? die('Ghidra is not installed. Run: make ghidra   (or set GHIDRA_INSTALL_DIR)');
@@ -269,7 +332,9 @@ async function run(mode, binary, arg) {
 // black text, darker comment and label colors), big bold monospaced listing and decompiler fonts, and a UI scale for
 // menus, trees and icons. The scale is 1.25 by default; GHIDRA_UI_SCALE=1.5 makes everything bigger.
 // Your changes in the GUI are kept in ghidra-settings/; the theme file itself is rewritten on every start.
+/** Ghidra's settings for the projector window, separate from your own. */
 const settingsDir = join(root, 'ghidra-settings');
+/** The projector theme, in Ghidra's theme file format. */
 const THEME = `name = Projector
 lookAndFeel = Flat Light
 useDarkDefaults = false
@@ -298,7 +363,18 @@ color.fg.decompiler.comment = #5a1fa0
 color.fg.decompiler.constant = #006400
 color.fg.decompiler.variable = #5a5a00
 `;
+/**
+ * One line of a Java .properties file, with the value escaped.
+ * @param {string} k
+ * @param {string} v
+ * @returns {string}
+ */
 const props = (k, v) => `${k}=${v.replace(/\\/g, '\\\\').replace(/:/g, '\\:')}\n`;
+/**
+ * Writes the projector theme, and selects it on the first start only, so later changes in Ghidra are kept.
+ * @param {string} ghidraDir  Ghidra install directory
+ * @returns {string}  the settings directory to start Ghidra with
+ */
 function projectorSettings(ghidraDir) {
 	// -Dapplication.settingsdir is a base: Ghidra keeps its files in <base>/<user>-ghidra/<ghidra_version>/
 	const userDir = join(settingsDir, `${userInfo().username}-ghidra`, basename(ghidraDir));
@@ -309,6 +385,7 @@ function projectorSettings(ghidraDir) {
 	const marker = join(userDir, 'projector.applied');
 	if (!existsSync(marker)) {
 		const prefs = join(userDir, 'preferences');
+		/** @type {string[]} */
 		let old = [];
 		if (existsSync(prefs)) {
 			old = readFileSync(prefs, 'utf8').split(/\r?\n/);
@@ -328,13 +405,25 @@ function projectorSettings(ghidraDir) {
 // scripts/ghidra/OpenGui.java is our own Ghidra main class: it starts the normal GUI and then opens the program in the
 // CodeBrowser, so nobody has to find the exe in the project. It is packaged as a tiny external Ghidra module
 // (ghidra-settings/module/lib/ReaOpenGui.jar) that Ghidra loads through -Dghidra.external.modules.
+/**
+ * Compiles OpenGui.java into a small Ghidra module, when it is missing or older than its source.
+ * @param {string} dir  Ghidra install directory
+ * @returns {string}  the module directory
+ */
 function compileOpenGui(dir) {
 	const src = join(scriptDir, 'OpenGui.java');
 	const out = join(settingsDir, 'classes');
 	const mod = join(settingsDir, 'module');
 	const jar = join(mod, 'lib', 'ReaOpenGui.jar');
 	if (!existsSync(jar) || statSync(jar).mtimeMs < statSync(src).mtimeMs) {
+		/** @type {string[]} */
 		const jars = [];
+		/**
+		 * Collects the .jar files in every lib/ folder below `d`.
+		 * @param {string} d
+		 * @param {number} depth  how deep we are; stops after 4 levels
+		 * @returns {void}
+		 */
 		const walk = (d, depth) => {
 			for (const e of readdirSync(d, { withFileTypes: true })) {
 				const f = join(d, e.name);
@@ -351,6 +440,11 @@ function compileOpenGui(dir) {
 		rmSync(out, { recursive: true, force: true });
 		mkdirSync(out, { recursive: true });
 		mkdirSync(join(mod, 'lib'), { recursive: true });
+		/**
+		 * @param {string} what  "compile" or "package"
+		 * @param {import('node:child_process').SpawnSyncReturns<string>} r
+		 * @returns {never}
+		 */
 		const fail = (what, r) =>
 			die(`could not ${what} OpenGui (needs a JDK 21+ with javac and jar on PATH):
 ${r.error?.message ?? r.stdout + r.stderr}`);
@@ -376,6 +470,11 @@ ${r.error?.message ?? r.stdout + r.stderr}`);
 // ghidra-projects/<name>.stamp holds the SHA-256 of the binary that was imported: when the binary is rebuilt, the
 // project is imported again so the window always shows the latest build (notes made on the old build are replaced).
 // The program opens in the CodeBrowser by itself (scripts/ghidra/OpenGui.java).
+/**
+ * Opens the Ghidra window on a binary. The window keeps running after this program ends.
+ * @param {string | undefined} binary
+ * @returns {Promise<void>}
+ */
 async function gui(binary) {
 	const dir =
 		findGhidra() ?? die('Ghidra is not installed. Run: make ghidra   (or set GHIDRA_INSTALL_DIR)');

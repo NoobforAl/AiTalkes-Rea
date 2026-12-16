@@ -15,11 +15,21 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 
+/** execFile as a promise. */
 const run = promisify(execFile);
+/** The repository root. */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** The Ghidra driver behind every tool but try_decrypt. */
 const driver = join(root, 'scripts', 'ghidra.mjs');
 
 /* ---------- the engine: the same Ghidra driver `make decompile` uses ---------- */
+/**
+ * Asks Ghidra one question and returns what it prints.
+ * @param {string} mode  "strings", "xrefs" or "decompile"
+ * @param {string} file
+ * @param {string} arg  words, or an address
+ * @returns {Promise<string>}
+ */
 async function ghidra(mode, file, arg) {
 	const { stdout } = await run(process.execPath, [driver, mode, file, arg], { cwd: root });
 	return stdout.replace(/\r/g, '').trim();
@@ -27,7 +37,10 @@ async function ghidra(mode, file, arg) {
 
 /** The agent chooses the path, so the server decides what it may read: files in targets/ and nothing else.
  *  Check the path lexically first (a UNC or other-drive path never reaches the filesystem, so it can't
- *  trigger an outbound SMB connect), then resolve symlinks and check again. */
+ *  trigger an outbound SMB connect), then resolve symlinks and check again.
+ * @param {string} path  relative to the repository root
+ * @returns {string}  the real path; throws when it is outside targets/
+ */
 function target(path) {
 	const base = join(root, 'targets');
 	const wanted = resolve(root, path);
@@ -42,6 +55,14 @@ function target(path) {
 }
 
 /* ---------- evidence: what ran, on which bytes, and what came back; the id is a hash of all three ---------- */
+/**
+ * Wraps a result so that a claim about it can be checked later.
+ * @param {string} operation  the tool that ran
+ * @param {string} file  the file it ran on
+ * @param {Record<string, unknown>} parameters
+ * @param {string} result
+ * @returns {Promise<{ content: { type: 'text', text: string }[] }>}
+ */
 async function evidence(operation, file, parameters, result) {
 	const sha256 = createHash('sha256')
 		.update(await readFile(file))
@@ -53,6 +74,7 @@ async function evidence(operation, file, parameters, result) {
 }
 
 /* ---------- the tools ---------- */
+/** The MCP server; each registerTool below adds one tool to it. */
 const server = new McpServer({ name: 'mini-rea', version: '1.0.0' });
 
 server.registerTool(

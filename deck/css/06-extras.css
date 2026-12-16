@@ -315,6 +315,11 @@ table.cmp.three tr.now td {
 	color: var(--slide-ink);
 }
 
+/* cards as tall as their text */
+.cards.fit .card {
+	min-height: 0;
+}
+
 /* the main message and a fun fact side by side (tools slide) */
 .with-fact {
 	display: grid;

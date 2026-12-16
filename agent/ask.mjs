@@ -6,17 +6,27 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
+/** The program to analyze. */
 const BIN = 'targets/easy/weakcrypt.exe';
+/** The file it encrypted. */
 const CIPHERTEXT = 'targets/easy/secret.enc';
 
+/** The MCP server to start. */
 const server = join(dirname(fileURLToPath(import.meta.url)), 'mini-rea.mjs');
+/** Our side of the MCP connection. */
 const client = new Client({ name: 'ask', version: '1.0.0' });
 await client.connect(
 	new StdioClientTransport({ command: process.execPath, args: [server], env: { ...process.env } })
 );
 
+/** Empty before the first call, then a blank line between calls. */
 let gap = '';
-/** @param {string} name @param {Record<string, unknown>} args */
+/**
+ * Calls one tool, prints the call and its result, and returns the result.
+ * @param {string} name
+ * @param {Record<string, unknown>} args
+ * @returns {Promise<string>}
+ */
 async function call(name, args) {
 	const reply = await client.callTool({ name, arguments: args });
 	const [{ text }] = reply.content;
@@ -31,7 +41,13 @@ async function call(name, args) {
 	return result;
 }
 
-/** @param {string} text @param {RegExp} pattern @param {string} what */
+/**
+ * Takes the named groups of a pattern out of a result; throws when it does not match.
+ * @param {string} text
+ * @param {RegExp} pattern
+ * @param {string} what  what we look for, for the error message
+ * @returns {Record<string, string>}
+ */
 function read(text, pattern, what) {
 	const found = text.match(pattern);
 	if (!found?.groups) {

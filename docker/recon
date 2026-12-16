@@ -1,0 +1,52 @@
+#!/bin/bash
+# First look at one binary, without running it: recon <file>
+set -u
+if [ $# -ne 1 ] || [ ! -f "$1" ]; then
+	echo "usage: recon <file>" >&2
+	exit 2
+fi
+f=$1
+title() { printf '\n\033[1;32m== %s\033[0m\n' "$1"; }
+kind=$(file -b -- "$f")
+
+title 'file'
+echo "$kind"
+title 'size and sha256'
+stat -c '%s bytes' -- "$f"
+sha256sum -- "$f"
+title 'entropy (8.0 = random, above 7.5 = packed or encrypted)'
+ent "$f" | head -1
+
+case $kind in
+ELF* | PE32*)
+	title 'sections'
+	objdump -h -- "$f" 2>/dev/null | grep -E '^ +[0-9]+ '
+	;;
+esac
+case $kind in
+ELF*)
+	title 'entry point'
+	readelf -hW -- "$f" | grep 'Entry point'
+	title 'libraries'
+	readelf -dW -- "$f" 2>/dev/null | grep NEEDED || echo 'none (static)'
+	title 'symbols'
+	nm -- "$f" 2>/dev/null | wc -l
+	;;
+PE32*)
+	title 'entry point'
+	objdump -f -- "$f" | grep 'start address'
+	title 'imports'
+	python3 - "$f" <<'PY'
+import sys
+import pefile
+
+pe = pefile.PE(sys.argv[1])
+for dll in getattr(pe, "DIRECTORY_ENTRY_IMPORT", []):
+    names = [i.name.decode() if i.name else f"#{i.ordinal}" for i in dll.imports]
+    print(f"{dll.dll.decode()}: {', '.join(names)}")
+PY
+	;;
+esac
+
+title 'strings (first 25 of 8+ characters)'
+strings -n 8 -- "$f" | head -25

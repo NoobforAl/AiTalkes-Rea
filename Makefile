@@ -6,6 +6,7 @@ F ?=
 Q ?=
 A ?=
 HEX ?=
+C ?=
 
 # On Windows, don't let make pick up bash (it can resolve to the WSL launcher); use cmd.exe.
 ifeq ($(OS),Windows_NT)
@@ -31,13 +32,14 @@ GHIDRA = node scripts/ghidra.mjs
 BIOME = npx -y @biomejs/biome@2.6.9
 TSC = npx -y -p typescript@5 tsc
 
-.PHONY: help dev install lint typecheck fix sample record clean ghidra ghidra-gui ghidra-easy ghidra-todo ghidra-hard ghidra-hard-upx ghidra-go ghidra-rust mini-agent rea-doctor rea-decompile rea-setup targets info strings functions disasm decompile cfg xrefs search entropy triage todo todo-hidden hard hard-go hard-rust hard-all test-prompts test-prompts-dry test-prompt
+.PHONY: help dev install lint typecheck fix sample record sources clean ghidra ghidra-gui ghidra-easy ghidra-todo ghidra-hard ghidra-hard-upx ghidra-go ghidra-rust mini-agent rea-doctor rea-decompile rea-setup targets info strings functions disasm decompile cfg xrefs search entropy triage shell todo todo-hidden hard hard-go hard-rust hard-all test-prompts test-prompts-dry test-prompt
 
 help:
 	@echo Slides:
 	@echo   make dev        serve the slides and open them in your browser on PORT=$(PORT)
 	@echo   make install    install deck dependencies
 	@echo   make record     re-record the Ghidra and REA sessions into deck/casts
+	@echo   make sources    refresh the code shown when you click a file path on a slide
 	@echo   make lint       check formatting and lint rules with Biome, changes nothing
 	@echo   make typecheck  check the JSDoc types in deck/js with tsc, changes nothing
 	@echo   make fix        apply Biome formatting and safe lint fixes in place
@@ -64,6 +66,9 @@ help:
 	@echo   make search     T=...  HEX=4883ec28              byte pattern search
 	@echo   make entropy    T=...                            Shannon entropy of the file
 	@echo   make triage     T=...                            entropy, info and the 10 largest functions
+	@echo Linux tools in Docker, needs Docker running:
+	@echo   make shell      bash with file, strings, objdump, readelf, gdb, radare2, upx ... - opens in targets/, read-only
+	@echo   make shell C="recon easy/weakcrypt.exe"   run one command and exit
 	@echo Samples:
 	@echo   make sample     build sample/easy/weakcrypt.exe and run it once to write secret.enc, needs clang
 	@echo   make todo       build sample/todo/todo.exe, the SQLite todo app, needs clang on Windows or cc + libsqlite3 on Linux
@@ -158,6 +163,9 @@ triage:
 	@$(GHIDRA) info $(T)
 	@$(GHIDRA) functions $(T) top:10
 
+shell:
+	@node scripts/shell.mjs $(if $(C),"$(C)")
+
 sample: $(EASY_BIN)
 
 $(EASY_BIN): sample/easy/weakcrypt.c sample/easy/secret.txt
@@ -165,6 +173,9 @@ $(EASY_BIN): sample/easy/weakcrypt.c sample/easy/secret.txt
 
 record: agent/node_modules
 	node scripts/record.mjs
+
+sources:
+	node scripts/sources.mjs
 
 lint:
 	$(BIOME) check .

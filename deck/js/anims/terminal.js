@@ -11,6 +11,7 @@ import { typeInto } from '../typing.js';
 
 /** @type {Record<string, SlideAnim>} */
 export const terminalAnims = {
+	/** Recon and strings: two typed commands, each followed by its output. */
 	'term-recon'(s) {
 		const tl = timeline();
 		const [c1, c2] = [must(s, '.cmd1'), must(s, '.cmd2')];
@@ -28,6 +29,7 @@ export const terminalAnims = {
 			.to(must(s, '.out3'), { autoAlpha: 1, y: 0, duration: 0.5 }, '+=0.2');
 		tl.set(must(s, '.out3'), { y: 20 }, 0);
 	},
+	/** One typed REA command and its output. */
 	'term-rea'(s) {
 		const tl = timeline();
 		setPhase(4);
@@ -37,6 +39,7 @@ export const terminalAnims = {
 		typeInto(tl, c, CMD_REA, { prompt: '$ ', speed: 0.03 });
 		tl.to(out, { autoAlpha: 1, duration: 0.5 });
 	},
+	/** A terminal above a flow diagram; the key box pulses. */
 	flow(s) {
 		setPhase(3);
 		timeline()
@@ -50,8 +53,10 @@ export const terminalAnims = {
 				ease: 'sine.inOut',
 			});
 	},
-	/* A recording: one terminal box per recorded step. Space shows the next step, and the
-	   last step lets Reveal move on. */
+	/**
+	 * A recording: one terminal box per recorded step. Space shows the next step, and the
+	 * last step lets Reveal move on.
+	 */
 	cast(s) {
 		const mine = state.tl;
 		loadCast(s.dataset.cast ?? '').then((c) => {
@@ -62,7 +67,10 @@ export const terminalAnims = {
 			const boxes = castBoxes(s, c);
 			const hint = must(s, '.cast-hint');
 			let shown = -1;
-			/** @param {number} i  index of the step to show */
+			/**
+			 * Types the command of one step and shows its output.
+			 * @param {number} i  index of the step to show
+			 */
 			const play = (i) => {
 				shown = i;
 				const { b, cmd, out } = boxes[i];

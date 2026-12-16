@@ -7,6 +7,7 @@ import { JUMP_END, STATIC } from './config.js';
 import { byId, must, q } from './dom.js';
 import { highlightSlides } from './highlight-setup.js';
 import { installManualStepping } from './keys.js';
+import { installSourcePopup } from './sources.js';
 import { state } from './state.js';
 import { prepareAllSlides, showLastCastSteps, staticState } from './static-state.js';
 import { bar, setPhase } from './stepper.js';
@@ -14,13 +15,16 @@ import { bar, setPhase } from './stepper.js';
 /** @typedef {import('./types.js').RevealDeck} RevealDeck */
 
 // Reveal is a classic build, loaded by a <script> tag (avoids .mjs MIME issues on Windows)
+/** Reveal's constructor. It is a classic build, loaded by a <script> tag (avoids .mjs MIME issues on Windows). */
 const Reveal = /** @type {new (options: Record<string, unknown>) => RevealDeck} */ (
 	Reflect.get(window, 'Reveal')
 );
 
+installSourcePopup();
 installManualStepping();
 highlightSlides();
 
+/** The slide deck. */
 const deck = new Reveal({
 	width: 1920,
 	height: 1080,
@@ -39,7 +43,7 @@ const deck = new Reveal({
 	pdfSeparateFragments: false,
 });
 
-// style="..." attributes written in index.html; enter() clears every inline style, so it has to put these back
+/** The style="..." attributes written in index.html; enter() clears every inline style, so it has to put these back. */
 const ownStyles = new Map(
 	q(document, '.slides section [style]').map((el) => [el, el.style.cssText])
 );
@@ -95,8 +99,12 @@ function enter(e) {
 showLastCastSteps();
 prepareAllSlides();
 
-/* keep the stepper/footer layer aligned with the scaled slide canvas */
+/** The layer with the stepper and the footer. */
 const chrome = byId('chrome');
+/**
+ * Keeps the stepper/footer layer aligned with the scaled slide canvas.
+ * @returns {void}
+ */
 function fitChrome() {
 	const s = deck.getScale();
 	chrome.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;

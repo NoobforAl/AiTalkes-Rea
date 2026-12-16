@@ -1,0 +1,106 @@
+/* file paths that open their code in a popup (js/sources.js). The popup is outside the scaled slide, so --u is one
+   slide pixel: it keeps the text as large as slide text on any screen. */
+.src-link {
+	padding: 0;
+	border: 0;
+	border-bottom: 2px dashed var(--slide-accent);
+	background: none;
+	color: var(--slide-accent-dark);
+	font: inherit;
+	cursor: pointer;
+}
+.src-link:hover,
+.src-link:focus-visible {
+	border-bottom-style: solid;
+	background: var(--slide-accent-soft);
+	outline: none;
+}
+.src-pop {
+	--u: min(100vw / 1920, 100vh / 1080);
+	box-sizing: border-box;
+	width: calc(1640 * var(--u));
+	max-width: none;
+	height: calc(940 * var(--u));
+	max-height: none;
+	margin: auto;
+	padding: 0;
+	border: 2px solid var(--slide-accent-pale);
+	border-radius: calc(16 * var(--u));
+	background: #fff;
+	color: var(--slide-body);
+	overflow: hidden;
+	box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
+.src-pop[open] {
+	display: flex;
+	flex-direction: column;
+}
+.src-pop::backdrop {
+	background: rgba(0, 0, 0, 0.45);
+}
+.src-pop header {
+	display: flex;
+	align-items: center;
+	gap: calc(24 * var(--u));
+	padding: calc(18 * var(--u)) calc(28 * var(--u));
+	border-bottom: 2px solid var(--slide-accent-pale);
+	background: var(--slide-accent-soft);
+	font: 500 calc(24 * var(--u)) / 1.4 var(--slide-font);
+}
+.src-pop .path {
+	font: 700 calc(28 * var(--u)) / 1.4 var(--slide-mono);
+	color: var(--slide-ink);
+}
+.src-pop .ver {
+	margin-right: auto;
+	color: var(--slide-muted);
+}
+.src-pop .gh {
+	color: var(--slide-accent-dark);
+}
+.src-pop .close {
+	width: calc(52 * var(--u));
+	height: calc(52 * var(--u));
+	border: 0;
+	border-radius: 50%;
+	background: var(--slide-accent);
+	color: #fff;
+	font: 700 calc(26 * var(--u)) / 1 var(--slide-font);
+	cursor: pointer;
+}
+.src-pop .lines {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: calc(16 * var(--u)) 0;
+	outline: none;
+	font: 400 calc(24 * var(--u)) / 1.45 var(--slide-mono);
+	tab-size: 4;
+}
+.src-pop .l {
+	display: grid;
+	grid-template-columns: calc(110 * var(--u)) 1fr;
+	padding-right: calc(28 * var(--u));
+}
+.src-pop .l i {
+	padding-right: calc(24 * var(--u));
+	font-style: normal;
+	text-align: right;
+	color: var(--slide-muted);
+	opacity: 0.7;
+	user-select: none;
+}
+.src-pop .l code {
+	font: inherit;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.src-pop .l.hot {
+	background: var(--slide-accent-soft);
+	box-shadow: inset calc(8 * var(--u)) 0 0 var(--slide-accent);
+}
+.src-pop .gap {
+	padding: calc(12 * var(--u)) calc(70 * var(--u));
+	color: var(--slide-muted);
+}

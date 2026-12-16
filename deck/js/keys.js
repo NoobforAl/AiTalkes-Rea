@@ -3,8 +3,13 @@
    moves to the next slide). */
 import { state } from './state.js';
 
+/** The keys that mean "next", as in Reveal. */
 const NEXT_KEYS = new Set([' ', 'ArrowRight', 'ArrowDown', 'PageDown', 'n', 'N']);
 
+/**
+ * Gives the current slide the first chance to use a "next" key, before Reveal's own handler.
+ * @returns {void}
+ */
 export function installManualStepping() {
 	window.addEventListener(
 		'keydown',

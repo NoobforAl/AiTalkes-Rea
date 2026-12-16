@@ -5,9 +5,14 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+/** True on Windows. */
 const win = process.platform === 'win32';
 
-/** major version of a javac executable, or 0 */
+/**
+ * Major version of a javac executable.
+ * @param {string} javac  path or command name
+ * @returns {number}  0 when it does not run or prints no version
+ */
 function javacMajor(javac) {
 	const r = spawnSync(javac, ['-version'], { encoding: 'utf8' });
 	const m = `${r.stdout ?? ''}${r.stderr ?? ''}`.match(/javac (?<major>\d+)/);
@@ -17,7 +22,11 @@ function javacMajor(javac) {
 	return Number(m.groups.major);
 }
 
-/** @param {NodeJS.ProcessEnv} env  changed in place: JAVA_HOME is set when a better JDK is found */
+/**
+ * Points JAVA_HOME at a JDK 21 or newer when it is unset, older or only a JRE.
+ * @param {NodeJS.ProcessEnv} env  changed in place
+ * @returns {void}
+ */
 export function useJdk21(env) {
 	let javac = 'javac';
 	let finder = 'which';

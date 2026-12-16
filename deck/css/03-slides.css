@@ -102,9 +102,13 @@
 	color: #fff;
 }
 .chip.human::before {
-	content: "👤";
-	font-size: 22px;
-	filter: grayscale(1);
+	content: "";
+	width: 24px;
+	height: 24px;
+	background: currentColor;
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='7' r='5'/%3E%3Cpath d='M2 23a10 9 0 0 1 20 0z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 }
 .chip.auto::before {
 	content: "⚙";
@@ -238,11 +242,11 @@ table.cmp td:last-child {
 	column-span: all;
 }
 .cast-body .dense {
-	font-size: 20px;
+	font-size: 22px;
 	line-height: 1.25;
 }
 .cast-body .wrap {
-	font-size: 22px;
+	font-size: 24px;
 }
 .cast-body .wrap .o {
 	white-space: pre-wrap;

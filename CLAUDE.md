@@ -13,13 +13,15 @@ samples or the tooling change:
 2. `make record` re-runs Ghidra and REA and rewrites `deck/casts/{manual,agent,graph,mini}.json`. Run
    `make fix` afterwards (the recorder writes 1-space JSON; Biome wants tabs).
 3. Static copies of output are not regenerated: update them by hand. They live in `deck/index.html` (recon,
-   functions, disassembly, decompile, triage table, hard sample, the code of `agent/mini-rea.mjs` and of REA 7.0.0) and `deck/js/config.js` (the typed commands).
+   functions, disassembly, decompile, hard sample, the code of `agent/mini-rea.mjs` and of REA 7.0.0) and `deck/js/config.js` (the typed commands).
 4. Rebuilding `sample/easy/weakcrypt.exe` (clang) can move string addresses and the function count. Check
    `make strings` / `make functions` against the slides after a rebuild; `0x140001130` (weak_encrypt) is stable
    so far but depends on the compiler.
 5. Show the whole output. `make record` runs the real `make` commands and keeps every line (the Makefile hides the
    `node scripts/...` echo with `@`). If something cannot fit (REA's ~100-line report), put a `⋮ N lines` marker exactly
    where lines are missing, also in static copies; a cast step with markers has `"trimmed": true`.
+6. File paths on the slides (`class="src-link"`) open their code from `deck/casts/sources.json`. Run `make sources` after
+   changing `weakcrypt.c`, `todo.c` or `agent/mini-rea.mjs`. REA's code comes from the `rea-agents-7.0.0` tag in `rea/`.
 
 ## Environment gotchas
 

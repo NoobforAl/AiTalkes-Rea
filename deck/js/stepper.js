@@ -10,7 +10,9 @@ bar.innerHTML =
 	PHASES.map(
 		(p, i) => `<div class="step"><div class="dot">${i + 1}</div><span>${p}</span></div>`
 	).join('');
+/** The six phases. */
 const steps = q(bar, '.step');
+/** The green part of the bar. */
 const fill = must(bar, '.fill');
 
 /** Marks phase `n` (1-based) as current and earlier ones as done, and grows the bar.
