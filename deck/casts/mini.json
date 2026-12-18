@@ -1,14 +1,14 @@
 {
 	"tool": "mini-rea",
 	"provider": "ghidra 12.2",
-	"recordedAt": "2026-12-17T20:20:03.687Z",
+	"recordedAt": "2026-12-18T21:16:28.065Z",
 	"target": "sample/easy/weakcrypt.exe",
 	"steps": [
 		{
 			"label": "Agent",
 			"phase": 6,
 			"cmd": "make mini-agent",
-			"ms": 59433,
+			"ms": 30769,
 			"lines": [
 				"> find_strings {\"path\":\"targets/easy/weakcrypt.exe\",\"words\":[\"s3cr3t\"]}  ev_afba8ee6da16...",
 				"140003000     7  \"S3cr3t!\"",

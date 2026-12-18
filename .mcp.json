@@ -1,8 +1,0 @@
-{
-	"mcpServers": {
-		"rea": {
-			"command": "node",
-			"args": ["scripts/rea.mjs"]
-		}
-	}
-}

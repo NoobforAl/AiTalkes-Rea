@@ -1,5 +1,5 @@
-// Runs every reverse-engineering prompt in prompts/*.md through Claude Code (headless; the agent uses the REA MCP server
-// with Ghidra as its engine, and may cross-check with make) and grades the answer against the plaintext and the algorithm keywords we know.
+// Runs every reverse-engineering prompt in prompts/*.md through Claude Code (headless; the agent uses only the REA MCP server
+// that REA's own setup registered, with Ghidra as its engine) and grades the answer against the plaintext and the algorithm keywords we know.
 //
 //   node scripts/test-prompts.mjs                 run every prompt (costs tokens: one agent session per prompt)
 //   node scripts/test-prompts.mjs --dry           no agent: check that prompts, targets and answer keys are consistent
@@ -181,6 +181,11 @@ const claudeVersion = run('claude', ['--version']);
 if (claudeVersion.error || claudeVersion.status !== 0) {
 	warn.push('`claude` CLI not found on PATH');
 }
+/** Is REA registered with Claude Code (npx rea-agents setup, or make rea-setup)? */
+const reaMcp = run('claude', ['mcp', 'get', 'rea']);
+if (reaMcp.error || reaMcp.status !== 0) {
+	warn.push('REA is not registered with Claude Code (run make rea-setup, or npx rea-agents setup)');
+}
 /** Is Ghidra installed? */
 const ghidra = run(process.execPath, [join(root, 'scripts', 'ghidra.mjs'), 'where']);
 if (ghidra.status !== 0) {
@@ -233,17 +238,13 @@ for (const p of plans) {
 	const r = run(
 		'claude',
 		[
-			'-p',
-			'--mcp-config',
-			'.mcp.json', // REA, with Ghidra as its engine (scripts/rea.mjs)
-			'--strict-mcp-config',
+			'-p', // REA comes from the agent's own config, as REA's setup wrote it
 			'--permission-mode',
 			'acceptEdits',
 			'--allowedTools',
 			'mcp__rea',
 			'Write',
 			'Edit',
-			'Bash(make:*)',
 			'Bash(python:*)',
 			'Bash(python3:*)',
 			'--disallowedTools',

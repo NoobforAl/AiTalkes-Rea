@@ -12,7 +12,7 @@ import { root } from './targets.mjs';
 /** The file the popup reads. */
 const OUT = join(root, 'deck', 'casts', 'sources.json');
 /** The REA version the slides quote. */
-const TAG = 'rea-agents-7.0.0';
+const TAG = 'rea-agents-7.2.0';
 
 /**
  * Our files. `hot`: the start of the first and last line of each part the slide shows.
@@ -51,29 +51,29 @@ const REA = {
 	'rea-contract': {
 		path: 'src/contracts/officialToolContracts.ts',
 		lang: 'js',
-		parts: [[276, 312]],
-		hot: '288-299',
+		parts: [[317, 353]],
+		hot: '329-340',
 	},
 	'rea-launcher': {
 		path: 'src/ghidra/GhidraLauncher.ts',
 		lang: 'js',
-		parts: [[1015, 1215]],
-		hot: '1020-1026,1209-1214',
+		parts: [[1089, 1305]],
+		hot: '1094-1100,1299-1304',
 	},
 	'rea-bridge': {
 		path: 'bridge/ghidra/ReaGhidraBridge.java',
 		lang: 'js',
 		parts: [
-			[721, 786],
-			[6271, 6318],
+			[732, 786],
+			[6656, 6703],
 		],
-		hot: '723,734,736,757,781-785,6289-6293',
+		hot: '734,746,748,769,781-785,6674-6678',
 	},
 	'rea-evidence': {
 		path: 'src/domain/evidence.ts',
 		lang: 'js',
-		parts: [[515, 575]],
-		hot: '533-551,554-555',
+		parts: [[529, 589]],
+		hot: '547-565,568-569',
 	},
 };
 
@@ -129,7 +129,7 @@ function rea({ path, lang, hot, parts }) {
 		path,
 		lang,
 		hot,
-		version: 'REA 7.0.0',
+		version: 'REA 7.2.0',
 		url: `https://github.com/morluto/rea/blob/${TAG}/${path}#L${hot.match(/\d+/)[0]}`,
 		parts: parts.map(([a, b]) => ({ start: a, text: lines.slice(a - 1, b).join('\n') })),
 	};

@@ -1,16 +1,16 @@
 {
-	"tool": "rea-agents 7.0.0 (npx)",
+	"tool": "rea-agents 7.2.0 (npx)",
 	"provider": "ghidra 12.2",
-	"recordedAt": "2026-12-16T21:20:40.860Z",
+	"recordedAt": "2026-12-18T21:16:28.065Z",
 	"target": "sample/easy/weakcrypt.exe",
 	"steps": [
 		{
 			"label": "Decompile",
 			"phase": 5,
 			"cmd": "make rea-decompile T=targets/easy/weakcrypt.exe F=0x140001130",
-			"ms": 25077,
+			"ms": 33246,
 			"lines": [
-				"evidence_id: ev_4620a2e346d6aef6553d7416662579a13b9df9d40a7f170bf7bf135bbe2fc5db",
+				"evidence_id: ev_c797338ac250ffbc866c67f9ae9f169ee8711575c4822aa418ac4fc2302a534b",
 				"⋮ 4 lines",
 				"    sha256: 61c17c9efac3b528c80708aa5338bec4f95569ffc0a44e596128949b9c64c210",
 				"⋮ 3 lines",

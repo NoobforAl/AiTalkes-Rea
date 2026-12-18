@@ -203,7 +203,7 @@ const reaSteps = [reaStep];
  * @type {import('../deck/js/types.js').Cast}
  */
 const reaDoc = {
-	tool: 'rea-agents 7.0.0 (npx)',
+	tool: 'rea-agents 7.2.0 (npx)',
 	provider: `ghidra ${version}`,
 	recordedAt: new Date().toISOString(),
 	target: 'sample/easy/weakcrypt.exe',

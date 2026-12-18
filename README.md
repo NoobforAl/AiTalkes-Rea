@@ -5,14 +5,13 @@ DESIGN.md        Design system
 PRESENTATION.md  Talk outline (sample/draft) and notes for the code
 Makefile         every task: slides, Ghidra analysis, sample builds, prompt tests (run `make help`)
 scripts/         ghidra.mjs (Ghidra headless driver) + ghidra/ReaDump.java (its Ghidra script), record.mjs,
-                 targets.mjs, build-samples.mjs, rea.mjs (REA launcher), test-prompts.mjs
+                 targets.mjs, build-samples.mjs, rea.mjs (runs the REA command line for make), test-prompts.mjs
 sample/          weakcrypt.c  simple sample (XOR + 7, fixed key, fixed file names)
 sample/todo/     todo.c       easy sample #2, C + SQLite todo app: recover the schema, find two bugs
 sample/hard/     vault.c      hard sample, C (stripped, static, encrypted key, anti-debug, decoys, UPX build)
 sample/hard-go/  main.go      hard sample, Go (Go runtime, pclntab, goroutines, SHA-256 KDF + Feistel, decoys, anti-debug)
 sample/hard-rust/ src/main.rs hard sample, Rust (LTO, compile-time key, modified ChaCha, decoys, anti-debug)
 agent/           mini-rea.mjs (our own small MCP server, four tools) + ask.mjs (a client that uses it without an LLM)
-.mcp.json        REA setup for Claude Code (runs on this machine through scripts/rea.mjs)
 prompts/         easy.md, easy-todo.md, hard.md, hard-go.md, hard-rust.md  (prompts for Claude)
 solution/        answers to every sample (spoilers; read solution/README.md first, and try the samples yourself; the prompts tell the agent not to read them)
 docker/          image with Linux analysis tools for `make shell`
@@ -32,6 +31,8 @@ make dev           # http://localhost:8080
 - `?static` → no animations
 - `?end` → every animation at its final frame (for debugging)
 - Arrow keys / `Esc` (overview) / `F` (fullscreen)
+- `S` → speaker view in a new window, for a second monitor: this slide, the next one and a timer. Keys pressed there
+  drive the main window, step by step on the agent and recording slides.
 
 ## Analyze a binary with Ghidra
 
@@ -61,11 +62,13 @@ imports and analyzes it (seconds for the PE, minutes for the static Go binary); 
 ```bash
 make shell                                   # bash inside targets/, with the tools below
 make shell C="recon easy/weakcrypt.exe"      # one command, then exit
+make shell C="xrefs easy/weakcrypt.exe S3cr3t"   # which code uses that string
 ```
 
 Needs Docker running; the first call builds the image (`docker/Dockerfile`). Inside are `file`, `strings`, `xxd`, `readelf`,
 `objdump`, `nm`, `checksec`, `binwalk`, `exiftool`, `yara`, `upx`, `radare2`, `gdb`, `strace`, `ltrace` and Python with
-`pefile` and `pyelftools`. `recon <file>` prints a first look, `cheat` lists example commands.
+`pefile` and `pyelftools`. `recon <file>` prints a first look, `straddr <file> [text]` lists strings with their address (not only the file offset),
+`xrefs <file> <0xADDR | text>` shows which code uses an address, a function or a string, and `cheat` lists example commands.
 
 `targets/` is mounted read-only at `/targets`. Save files in `/work`, which is `analysis/linux/` here. The container has no
 network and runs as a normal user.
@@ -99,21 +102,26 @@ To use your own Ghidra window instead, start `tools/ghidra_*/ghidraRun` (or `.ba
 REA is [github.com/morluto/rea](https://github.com/morluto/rea), the project this talk is about; the `rea-agents` npm package is
 built from that repository (`npm view rea-agents repository`).
 
-`.mcp.json` starts the REA MCP server with `node scripts/rea.mjs`, which runs `npx rea-agents@7.0.0 mcp` and points
-`GHIDRA_INSTALL_DIR` at the Ghidra that `make ghidra` installed (REA 7.0.0 needs Ghidra 12.2 or newer, which is why the
-installer is pinned to 12.2). Claude Code finds the file in the project root and asks for approval.
-Manual registration: `claude mcp add rea -- node scripts/rea.mjs`.
-
-This follows the [REA get-started guide](https://rea.tools/get-started/) (Node 22.23.4+/24.22.1+/26.12.1+, Ghidra as the provider):
+The agent gets REA from REA's own setup, as on the slides, and calls REA's tools directly: no script of ours sits between
+the agent and REA. This follows the [REA get-started guide](https://rea.tools/get-started/) (Node 22.23.4+/24.22.1+/26.12.1+,
+Ghidra as the provider):
 
 ```bash
-make rea-doctor    # = rea doctor --provider ghidra: is Ghidra found through GHIDRA_INSTALL_DIR?
-make rea-setup     # = rea setup: REA's own installer; adds its MCP connection AND the REA investigation skill
-                   #   to the agents you pick (shows a plan, backs up your config, asks first). Then restart the agent.
+npx rea-agents setup    # REA's own installer: adds its MCP connection AND the REA investigation skill to the agents
+                        #   you pick (shows a plan, backs up your config, asks first). Then restart the agent.
+npx rea-agents doctor   # is Ghidra ready for REA?
 ```
 
-`.mcp.json` alone gives Claude Code the MCP tools for this repo. `make rea-setup` additionally installs the REA skill
-(a workflow for investigating software) into your personal Claude Code skills, which the guide recommends.
+Setup can save the path of an existing Ghidra. To give it the Ghidra that `make ghidra` installed (REA 7.2.0 needs Ghidra
+12.2 or newer, which is why the installer is pinned to 12.2), run the same commands through make, which sets
+`GHIDRA_INSTALL_DIR` and a JDK 21+ first:
+
+```bash
+make rea-setup     # = rea setup
+make rea-doctor    # = rea doctor --provider ghidra
+```
+
+`scripts/rea.mjs` only runs the REA command line for these targets, `make rea-decompile` and `make record`.
 
 ## mini-rea: a small agent toolset of our own
 
@@ -129,7 +137,7 @@ replace the engine and `try_decrypt`. Needs `make targets` and Ghidra.
 ## Prompts and how they are tested
 
 `prompts/easy.md`, `easy-todo.md`, `hard.md`, `hard-go.md`, `hard-rust.md` are written for an agent that uses the REA MCP
-server (Ghidra as its engine), can cross-check with `make`, and reads only `targets/`. `easy-todo.md` is a different kind
+server (Ghidra as its engine) and nothing else, and reads only `targets/`. `easy-todo.md` is a different kind
 of task: a small C todo app that stores its data in SQLite, and the job is to recover the database schema and find the
 bugs. Spoilers (see `solution/README.md` for how to learn with them): `solution/easy/ANSWER.md`, `python solution/easy/solve.py`, `solution/todo/ANSWER.md`, and an `ANSWER.md` plus `solve.py` in `solution/hard`, `solution/hard-go` and
 `solution/hard-rust`.
@@ -141,8 +149,8 @@ make test-prompt P=hard-go         # one prompt
 make test-prompts ONLY=easy,hard BUDGET=3 TIMEOUT=20
 ```
 
-Each prompt is sent to `claude -p` with the REA server from `.mcp.json`, permission to run `make` and Python and to write its own
-scripts, and no read access to `sample/` or `solution/`. A prompt passes when the answer contains the exact plaintext
+Each prompt is sent to `claude -p` with the REA server that REA's setup registered for Claude Code, permission to run Python
+and to write its own scripts, and no read access to `sample/` or `solution/`. A prompt passes when the answer contains the exact plaintext
 (read from `sample/**/secret.txt` by the grader) and names the algorithm (for `easy-todo`: the schema and both bugs) (see `SPECS` in `scripts/test-prompts.mjs`).
 Results go to `test-results/<prompt>.md` and `test-results/summary.md`. Every prompt is a full agent session, so a
 complete run costs tokens (default cap $5 per prompt). Needs Ghidra and a JDK.

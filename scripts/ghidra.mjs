@@ -45,7 +45,7 @@ const scriptDir = join(root, 'scripts', 'ghidra');
 const win = process.platform === 'win32';
 /** The analysis modes ReaDump.java knows. */
 const MODES = ['info', 'strings', 'functions', 'disasm', 'decompile', 'cfg', 'xrefs', 'search'];
-// Pinned to the release line REA (the MCP server in .mcp.json) supports: Ghidra 12.x, 12.2 or newer. Override with GHIDRA_URL.
+// Pinned to the release line REA (the MCP server the agent uses) supports: Ghidra 12.x, 12.2 or newer. Override with GHIDRA_URL.
 /** The release `install` downloads. */
 const GHIDRA_URL =
 	'https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip';
