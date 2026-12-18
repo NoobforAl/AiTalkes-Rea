@@ -1,4 +1,4 @@
-/* Animations for slides that walk through code: source, disassembly and the source-to-asm map. */
+/* Animations for slides that walk through code: listings and disassembly. */
 import { q, removeClass } from '../dom.js';
 import { timeline } from '../state.js';
 import { setPhase } from '../stepper.js';
@@ -48,13 +48,6 @@ export const codeAnims = {
 		if (callouts.length > 0) {
 			tl.from(callouts, { y: 20, autoAlpha: 0, duration: 0.5 });
 		}
-	},
-	/** Source next to assembly, one pair at a time. */
-	map(s) {
-		timeline()
-			.from(q(s, '.maphead'), { autoAlpha: 0, duration: 0.3 })
-			.from(q(s, '.maprow'), { x: -60, autoAlpha: 0, duration: 0.45, stagger: 0.6 })
-			.from(q(s, '.callout'), { y: 20, autoAlpha: 0, duration: 0.5 }, '+=0.3');
 	},
 	/** A disassembly: each line with `data-note` is highlighted together with its note. */
 	asm(s) {

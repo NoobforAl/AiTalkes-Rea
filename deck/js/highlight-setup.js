@@ -10,13 +10,6 @@ export function highlightSlides() {
 	for (const el of q(document, '.code[data-lang]')) {
 		highlightDOM(el, el.dataset.lang ?? 'c');
 	}
-	for (const el of q(document, '.maprow > .ltr')) {
-		let lang = 'c';
-		if (el.classList.contains('hlc')) {
-			lang = 'asm';
-		}
-		highlightDOM(el, lang);
-	}
 	for (const el of q(document, '.cover .deco .r')) {
 		highlightDOM(el, 'asm');
 	}

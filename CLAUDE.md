@@ -14,7 +14,8 @@ samples or the tooling change:
    `make fix` afterwards (the recorder writes 1-space JSON; Biome wants tabs).
 3. Static copies of output are not regenerated: update them by hand. They live in `deck/index.html` (recon,
    functions, disassembly, decompile, hard sample, the code of `agent/mini-rea.mjs` and of REA 7.0.0), `deck/js/config.js` (the typed commands),
-   `deck/js/decrypt-data.js` (the bytes of `sample/easy/secret.enc`) and `deck/js/anims/scenes.js` (which of the 69
+   `deck/js/decrypt-data.js` (the bytes of `sample/easy/secret.enc`), `deck/js/anims/agentgui.js` (the evidence_id from
+   `casts/agent.json`) and `deck/js/anims/scenes.js` (which of the 69
    functions have a name). After editing `secret.txt`, run the existing `weakcrypt.exe` in `sample/easy/` and `touch` it;
    otherwise `make targets` rebuilds it.
 4. Rebuilding `sample/easy/weakcrypt.exe` (clang) can move string addresses and the function count. Check

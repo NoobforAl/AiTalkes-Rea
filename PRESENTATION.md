@@ -81,7 +81,7 @@ Where this outline meets the repository:
 
 | Outline item                  | Status in the repo                                                                                                                                                                                                    |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Example 1 (simple crypto)     | `sample/easy/weakcrypt.c` (repeating-key XOR + 7, hard-coded file names: no CLI arguments); slides "Source 1/2", disassembly, decrypt demo                                                                                 |
+| Example 1 (simple crypto)     | `sample/easy/weakcrypt.c` (repeating-key XOR + 7, hard-coded file names: no CLI arguments); source in a popup (the file link on "First target"), disassembly, decrypt demo                                                                                 |
 | Example 1b (easy, SQLite)     | `sample/todo/todo.c` (todo app, schema in one string, a `strcpy` overflow and SQL injection); on the slides only as the strings example ("A strings dump gives away the logic", "The schema") that opens "Making it harder"; the full walkthrough is in `prompts/easy-todo.md`, answer key `solution/todo/ANSWER.md` |
 | Example 2 (advanced code)     | `sample/hard/vault.c` (C), `sample/hard-go/` (Go), `sample/hard-rust/` (Rust): stripped, static, hidden key, anti-debug, decoys                                                                                       |
 | Tools                         | The deck uses **Ghidra** (headless, driven by `make`) and **REA** (an MCP server). `make shell` (Docker, with radare2) is an extra, not in the slides                                                                                                              |
@@ -92,9 +92,8 @@ Where this outline meets the repository:
 
 Conventions to keep when changing the code:
 
-- **Slides must match the sources.** The C on the "Source 1/2" slides is an excerpt of `sample/easy/weakcrypt.c`. When
-  that file changes, update the two `data-lang="c"` blocks in `deck/index.html` by hand and keep the `data-step`
-  numbers in step with the bullets beside them.
+- **Slides must match the sources.** The source of `sample/easy/weakcrypt.c` is shown in a popup read from
+  `deck/casts/sources.json`; run `make sources` after changing it.
 - **Addresses depend on the build.** Disassembly addresses on the slides (`0x140001177`, `0x140001130`, ...) and the
   recordings in `deck/casts/` come from one particular `weakcrypt.exe`. After rebuilding the sample, run
   `make record` and re-check the slides that quote addresses.

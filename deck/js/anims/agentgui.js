@@ -1,6 +1,7 @@
 /* Animated 2D "agent GUI": the chat on the left drives REA tool calls on the right, one step at a time.
-   The script below is a storyboard of a real run (the tools and answers match deck/casts/agent.json); the
-   presenter presses Space to advance, like the recording slides. */
+   The script below is a storyboard: the decompile answer and its evidence_id come from the real REA run in
+   deck/casts/agent.json, the other answers from the make output on the manual slides. The presenter presses Space
+   to advance, like the recording slides. */
 import { gsap } from 'gsap';
 import { JUMP_END } from '../config.js';
 import { must, q } from '../dom.js';
@@ -15,6 +16,7 @@ import { state, timeline } from '../state.js';
  * @property {string} [tool]         the REA tool the agent calls
  * @property {string} [arg]          its argument, shown in the call card
  * @property {string} [result]       the one-line answer that returns
+ * @property {string} [ev]           its evidence (id, confidence), when it comes from the real run
  * @property {number} [phase]        the RE progress phase (1..6) this beat reaches */
 const STORY = [
 	{ who: 'you', say: 'How does targets/easy/weakcrypt.exe encrypt its input?', phase: 1 },
@@ -48,11 +50,12 @@ const STORY = [
 		tool: 'procedure_pseudo_code',
 		arg: '0x140001130',
 		result: 'buf[i] = (buf[i] ^ "S3cr3t!"[i%7]) + 7;',
+		ev: 'ev_4620a2e3… · observed · real REA run, 2026-12-16',
 		phase: 5,
 	},
 	{
 		who: 'agent',
-		say: 'It is repeating-key XOR, then +7. Key "S3cr3t!". Evidence: ev_19ad0904… Reverse it to decrypt.',
+		say: 'It is repeating-key XOR, then +7. Key "S3cr3t!". Evidence: ev_4620a2e3… Reverse it to decrypt.',
 		phase: 6,
 	},
 ];
@@ -75,6 +78,7 @@ export function agentGuiStatic(s) {
 		must(s, '.gui-call .gui-arg').textContent = last.arg ?? '';
 		const r = must(s, '.gui-result');
 		must(s, '.gui-result-text').textContent = last.result ?? '';
+		must(s, '.gui-ev').textContent = last.ev ?? '';
 		r.classList.add('on');
 		must(s, '.gui-wire').classList.add('on');
 	}
@@ -93,6 +97,7 @@ export const agentGuiAnims = {
 		const argEl = must(s, '.gui-call .gui-arg');
 		const resultEl = must(s, '.gui-result');
 		const resultTextEl = must(s, '.gui-result-text');
+		const evEl = must(s, '.gui-ev');
 		const wire = must(s, '.gui-wire');
 		const tools = q(s, '.gui-tools .gui-pill');
 		/**
@@ -113,6 +118,7 @@ export const agentGuiAnims = {
 		toolEl.textContent = '';
 		argEl.textContent = '';
 		resultTextEl.textContent = '';
+		evEl.textContent = '';
 		setPhaseDot(0);
 		for (const p of tools) {
 			p.classList.remove('on');
@@ -149,6 +155,7 @@ export const agentGuiAnims = {
 					toolEl.textContent = beat.tool ?? '';
 					argEl.textContent = beat.arg ?? '';
 					resultTextEl.textContent = '';
+					evEl.textContent = '';
 					callCard.classList.add('on');
 					resultEl.classList.remove('on');
 				}, '+=0.1');
@@ -162,6 +169,7 @@ export const agentGuiAnims = {
 				);
 				tl.add(() => {
 					resultTextEl.textContent = beat.result ?? '';
+					evEl.textContent = beat.ev ?? '';
 					resultEl.classList.add('on');
 				}, '+=0.25');
 				tl.from(resultEl, { autoAlpha: 0, x: 20, duration: 0.4 });

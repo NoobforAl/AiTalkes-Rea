@@ -524,6 +524,15 @@ table.cmp.three tr.now td {
 .gui-result.on {
 	opacity: 1;
 }
+.gui-ev {
+	display: block;
+	margin-top: 6px;
+	font: 500 18px var(--slide-mono);
+	color: var(--slide-accent-dark);
+}
+.gui-ev:empty {
+	display: none;
+}
 .gui-result .gui-label {
 	display: block;
 	font: 600 18px var(--slide-font);

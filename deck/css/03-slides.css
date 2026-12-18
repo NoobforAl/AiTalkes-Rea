@@ -180,41 +180,13 @@ table.cmp td:last-child {
 	line-height: 1.5;
 }
 
-/* source walkthrough + source→asm map */
+/* code walkthrough */
 .caps li {
 	opacity: 1;
 }
 .caps li.now {
 	color: var(--slide-ink);
 	font-weight: 700;
-}
-.maphead,
-.maprow {
-	display: grid;
-	grid-template-columns: 1fr 80px 1fr;
-	align-items: center;
-	gap: var(--s2);
-}
-.maphead {
-	font: 700 30px var(--slide-font);
-	color: var(--slide-muted);
-}
-.maprow > .ltr {
-	background: var(--slide-surface);
-	border: 2px solid var(--slide-border);
-	border-radius: var(--slide-radius-card);
-	padding: 14px 24px;
-	font-size: 30px;
-}
-.maprow > .ltr.hlc {
-	background: var(--slide-accent-soft);
-	border-color: var(--slide-accent-pale);
-	color: #000;
-}
-.maprow .arrow {
-	text-align: center;
-	font-size: 44px;
-	color: var(--slide-accent);
 }
 
 #re-progress .step span {

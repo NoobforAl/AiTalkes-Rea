@@ -121,8 +121,7 @@
 .flow .node.key span {
 	color: #fff;
 }
-.flow .arrow,
-.maprow .arrow {
+.flow .arrow {
 	width: 60px;
 	height: 60px;
 	flex: none;
@@ -134,17 +133,6 @@
 	line-height: 1;
 	padding-bottom: 4px;
 	justify-self: center;
-}
-.maprow > .ltr {
-	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-}
-.maprow > .ltr.hlc {
-	box-shadow:
-		inset 6px 0 0 var(--slide-accent),
-		0 4px 14px rgba(56, 142, 60, 0.1);
-}
-.maphead {
-	letter-spacing: 0.3px;
 }
 
 /* lanes + chips */

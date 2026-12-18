@@ -193,49 +193,7 @@
     <li>We want the algorithm and the key, so we can recover the file</li>
     <li>A quick look at the source first; then we work <span class="green">from the binary only</span>, and never run it</li>
   </ul>
-  <p class="muted" style="font-size:28px">Sample: <button type="button" class="src-link" data-source="weakcrypt">sample/easy/weakcrypt.c</button> · benign, for the talk</p>
-</section>
-
-<!-- 3b · Source: main -->
-<section class="frame" data-anim="walk">
-  <h2>Source 1: what does the program do with files?</h2>
-  <div class="split wide-l">
-    <div class="code" data-lang="c" style="font-size:26px"><span class="ln" data-step="1">#define IN_FILE  <b>"secret.txt"</b></span><span class="ln" data-step="1">#define OUT_FILE <b>"secret.enc"</b></span><span class="ln"> </span><span class="ln">int main(void) {</span><span class="ln" data-step="2">    FILE *in = fopen(IN_FILE, <b>"rb"</b>);</span><span class="ln">    ...</span><span class="ln" data-step="3">    unsigned char buf[4096];</span><span class="ln" data-step="3">    size_t n = fread(buf, 1, sizeof buf, in);</span><span class="ln">    ...</span><span class="ln" data-step="4">    <b>weak_encrypt(buf, n);</b></span><span class="ln" data-step="5">    FILE *out = fopen(OUT_FILE, <b>"wb"</b>);</span><span class="ln">    ...</span><span class="ln" data-step="5">    fwrite(buf, 1, n, out);</span><span class="ln">    ...</span><span class="ln">}</span></div>
-    <ul class="bullets caps">
-      <li data-step="1">No arguments: fixed file names</li>
-      <li data-step="2">Opens <span class="green">secret.txt</span> in binary mode</li>
-      <li data-step="3">Reads up to 4096 bytes into a buffer</li>
-      <li data-step="4">Encrypts the buffer <span class="green">in place</span></li>
-      <li data-step="5">Writes the result to <span class="green">secret.enc</span></li>
-    </ul>
-  </div>
-</section>
-
-<!-- 3c · Source: weak_encrypt -->
-<section class="frame" data-anim="walk">
-  <h2>Source 2: the weak encryption</h2>
-  <div class="split wide-code">
-    <div class="code" data-lang="c"><span class="ln" data-step="1">static const char KEY[] = <b>"S3cr3t!"</b>;</span><span class="ln"> </span><span class="ln">static void weak_encrypt(unsigned char *buf, size_t len) {</span><span class="ln" data-step="2">    size_t klen = strlen(KEY);</span><span class="ln" data-step="3">    for (size_t i = 0; i &lt; len; i++) {</span><span class="ln" data-step="4">        buf[i] = (unsigned char)((buf[i] ^ KEY[i % klen]) + 7);</span><span class="ln">    }</span><span class="ln">}</span></div>
-    <ul class="bullets caps">
-      <li data-step="1">The key is constant and stays inside the binary</li>
-      <li data-step="2">Key length: 7 bytes</li>
-      <li data-step="3">A loop over every byte</li>
-      <li data-step="4">XOR with a repeating key, then +7</li>
-    </ul>
-  </div>
-  <div class="callout">Why weak? <span class="green">The key is short, fixed and repeating; both operations are reversible.</span></div>
-</section>
-
-<!-- 3d · After compile -->
-<section class="frame" data-anim="map">
-  <h2>After compiling: the same code as disassembly</h2>
-  <div class="maphead"><span>Source (C)</span><span></span><span>Disassembly (Ghidra)</span></div>
-  <div class="maprow"><div class="ltr">klen = strlen(KEY)</div><div class="arrow">→</div><div class="ltr hlc">MOV qword ptr [RSP + 0x10],0x7</div></div>
-  <div class="maprow"><div class="ltr">i % klen</div><div class="arrow">→</div><div class="ltr hlc">DIV qword ptr [RSP + 0x10]</div></div>
-  <div class="maprow"><div class="ltr">KEY[...]</div><div class="arrow">→</div><div class="ltr hlc">LEA RCX,[0x140003000]</div></div>
-  <div class="maprow"><div class="ltr">buf[i] ^ KEY[..]</div><div class="arrow">→</div><div class="ltr hlc">XOR EAX,ECX</div></div>
-  <div class="maprow"><div class="ltr">... + 7</div><div class="arrow">→</div><div class="ltr hlc">ADD EAX,0x7</div></div>
-  <div class="callout">The compiler turned <code>strlen(KEY)</code> into <span class="green">7</span> at build time.</div>
+  <p class="muted" style="font-size:28px">Sample: <button type="button" class="src-link" data-source="weakcrypt">sample/easy/weakcrypt.c</button></p>
 </section>
 
 <!-- 4 · Divider 1 -->
@@ -261,7 +219,6 @@
     <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Listing</h3><p>The exact assembly instructions, with their addresses.</p></div>
     <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>Decompiler</h3><p>The same function as C-like code. Much faster to read.</p></div>
   </div>
-  <div class="callout">The decompiler makes a good guess; <span class="green">the assembly is the truth.</span></div>
 </section>
 
 <!-- 5 · Recon + strings -->
@@ -424,30 +381,9 @@ functions    69 (28 with a real name)
   <div class="callout">One MCP entry (<code>.mcp.json</code>) starts <span class="green">scripts/rea.mjs</span>, which points REA at our Ghidra.</div>
 </section>
 
-<!-- 11 · Agent loop -->
-<section class="frame" data-anim="loop" data-phase="1">
-  <h2>The agent loop: plan, tool, evidence</h2>
-  <div class="loop-scene">
-  <div class="flow">
-    <div class="node"><b>Prompt</b>"How does this binary encrypt?"</div><div class="arrow">→</div>
-    <div class="node"><b>Plan</b>Agent picks the next step</div><div class="arrow">→</div>
-    <div class="node key"><b>Tool call</b>REA tools</div><div class="arrow">→</div>
-    <div class="node"><b>Evidence</b>Output + hash</div>
-  </div>
-  <div class="loop-back"><span>the evidence goes back to the model</span></div>
-  <div class="loop-ball"></div>
-  </div>
-  <ul class="bullets">
-    <li>Each result goes back to the model, which <span class="green">picks the next tool</span></li>
-    <li>The loop ends when the evidence answers the question</li>
-    <li>Not enough evidence? The honest answer is "unknown"</li>
-  </ul>
-  <div class="callout">Steps 1 to 6 are the same; <span class="green">only the command selection is up to the agent.</span></div>
-</section>
-
-<!-- 11b · Watch the agent work (animated GUI) -->
+<!-- 11 · Watch the agent work: the loop, on a real run (animated GUI) -->
 <section class="frame" data-anim="agentgui">
-  <h2>Watch the agent work</h2>
+  <h2>Watch the agent work: plan, tool, evidence</h2>
   <div class="agent-gui">
     <div class="gui-pane">
       <div class="gui-head"><span class="dotrow"><i></i><i></i><i></i></span> Claude Code</div>
@@ -469,7 +405,7 @@ functions    69 (28 with a real name)
           <div class="gui-arg"></div>
         </div>
         <div class="gui-wire">↓</div>
-        <div class="gui-result"><span class="gui-label">evidence</span><span class="gui-result-text"></span></div>
+        <div class="gui-result"><span class="gui-label">evidence</span><span class="gui-result-text"></span><span class="gui-ev"></span></div>
       </div>
       <div class="gui-steps">
         <div class="gui-dot" data-p="1">Recon</div>
@@ -481,13 +417,7 @@ functions    69 (28 with a real name)
       </div>
     </div>
   </div>
-  <div class="callout">The model chooses each tool; <span class="green">REA and Ghidra do the work and return the evidence.</span></div>
-</section>
-
-<!-- 12 · Recording: REA -->
-<section class="frame" data-anim="cast" data-cast="agent" data-phase="4">
-  <h2>A real REA run on this sample</h2>
-  <div class="term"><div class="bar"><i></i> <span class="cast-title">rea</span><span class="cast-meta"></span></div><div class="body cast-body"></div></div>
+  <div class="callout">The model picks each tool; <span class="green">every answer comes back as evidence</span>, or as "unknown".</div>
 </section>
 
 <!-- 13 · Difference -->

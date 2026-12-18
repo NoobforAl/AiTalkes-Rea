@@ -252,7 +252,7 @@ export function highlightDOM(el, lang) {
 		nodes.push(text);
 	}
 	for (const n of nodes) {
-		state.mn = false; // every asm text node (one .ln line, one maprow cell) starts with a mnemonic
+		state.mn = false; // every asm text node (one .ln line) starts with a mnemonic
 		const tpl = document.createElement('template');
 		if (lang === 'asm') {
 			tpl.innerHTML = hlAsm(n.data, state);
