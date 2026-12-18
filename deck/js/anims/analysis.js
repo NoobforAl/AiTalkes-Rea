@@ -1,4 +1,4 @@
-/* Animations for the analysis results: control-flow graph, decryption, the agent loop, manual-vs-agent lanes. */
+/* Animations for the analysis results: control-flow graph, decryption, manual-vs-agent lanes. */
 
 import { drawGraph } from '../casts.js';
 import { JUMP_END } from '../config.js';
@@ -89,19 +89,6 @@ export const analysisAnims = {
 			.add(() => setPhase(6))
 			.add(() => setPhase(7), '+=0.6')
 			.fromTo(plainEl, { scale: 0.98 }, { scale: 1, duration: 0.4, ease: 'back.out(2)' });
-	},
-	/** The agent loop: the boxes appear, then the stepper runs through all six phases. */
-	loop(s) {
-		const tl = timeline();
-		tl.from(q(s, '.node,.arrow'), { x: -60, autoAlpha: 0, duration: 0.4, stagger: 0.25 });
-		for (let p = 1; p <= 6; p++) {
-			let wait = '+=0.55';
-			if (p === 1) {
-				wait = '+=0.2';
-			}
-			tl.add(() => setPhase(p), wait);
-		}
-		tl.from(q(s, '.callout'), { y: 20, autoAlpha: 0, duration: 0.5 });
 	},
 	/** Manual against agent: the steps of each lane light up, the agent's faster. */
 	lanes(s) {

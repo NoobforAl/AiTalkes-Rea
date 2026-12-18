@@ -1,14 +1,14 @@
 {
 	"tool": "mini-rea",
 	"provider": "ghidra 12.2",
-	"recordedAt": "2026-12-16T21:20:40.860Z",
+	"recordedAt": "2026-12-17T20:20:03.687Z",
 	"target": "sample/easy/weakcrypt.exe",
 	"steps": [
 		{
 			"label": "Agent",
 			"phase": 6,
 			"cmd": "make mini-agent",
-			"ms": 26588,
+			"ms": 59433,
 			"lines": [
 				"> find_strings {\"path\":\"targets/easy/weakcrypt.exe\",\"words\":[\"s3cr3t\"]}  ev_afba8ee6da16...",
 				"140003000     7  \"S3cr3t!\"",
@@ -29,8 +29,8 @@
 				"  return;",
 				"}",
 				"",
-				"> try_decrypt {\"path\":\"targets/easy/secret.enc\",\"key\":\"S3cr3t!\",\"add\":7}  ev_6658995af8fc...",
-				"Hello Persian slides, this is a secret message"
+				"> try_decrypt {\"path\":\"targets/easy/secret.enc\",\"key\":\"S3cr3t!\",\"add\":7}  ev_2f30ae046f92...",
+				"This is the key, AI can decompile everything"
 			],
 			"trimmed": false
 		}

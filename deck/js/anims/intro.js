@@ -43,12 +43,19 @@ export const introAnims = {
 	},
 	/** The default: the cards and boxes of a slide slide in one after the other. */
 	stagger(s) {
-		timeline()
-			.from(q(s, 'h2'), { y: -20, autoAlpha: 0, duration: 0.4 })
-			.from(
-				q(s, '.card,.callout,.term,.flow,.lane,.step-card,.game'),
-				{ x: -80, autoAlpha: 0, duration: 0.55, stagger: 0.25, ease: 'power2.out' },
-				'-=0.1'
+		const tl = timeline();
+		tl.from(q(s, 'h2'), { y: -20, autoAlpha: 0, duration: 0.4 }).from(
+			q(s, '.card,.callout,.term,.flow,.lane,.step-card,.game'),
+			{ x: -80, autoAlpha: 0, duration: 0.55, stagger: 0.25, ease: 'power2.out' },
+			'-=0.1'
+		);
+		const icons = q(s, '.card .ico'); // not every card slide has them; GSAP warns on an empty target
+		if (icons.length > 0) {
+			tl.from(
+				icons,
+				{ scale: 0, rotation: -25, duration: 0.5, stagger: 0.25, ease: 'back.out(2)' },
+				0.6
 			);
+		}
 	},
 };

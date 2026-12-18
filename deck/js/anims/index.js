@@ -3,6 +3,7 @@ import { agentGuiAnims } from './agentgui.js';
 import { analysisAnims } from './analysis.js';
 import { codeAnims } from './code.js';
 import { introAnims } from './intro.js';
+import { sceneAnims } from './scenes.js';
 import { terminalAnims } from './terminal.js';
 
 /** @typedef {import('../types.js').SlideAnim} SlideAnim */
@@ -14,4 +15,5 @@ export const anims = {
 	...terminalAnims,
 	...analysisAnims,
 	...agentGuiAnims,
+	...sceneAnims,
 };

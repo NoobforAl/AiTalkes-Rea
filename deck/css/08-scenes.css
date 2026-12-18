@@ -1,0 +1,251 @@
+/* Line icons (the <symbol>s at the top of index.html) and the drawn scenes of js/anims/scenes.js */
+.sprite {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+.ico {
+	flex: none;
+	width: 64px;
+	height: 64px;
+	padding: 12px;
+	box-sizing: border-box;
+	border-radius: 16px;
+	background: var(--slide-accent-soft);
+	color: var(--slide-accent-dark);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.card.soft .ico {
+	background: #fff;
+}
+.card h3:has(.ico) {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	margin-top: 0;
+	line-height: 1.25;
+}
+
+/* secret.txt -> weak_encrypt -> secret.enc */
+.enc-scene {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 270px;
+}
+.enc-scene .doc {
+	position: relative;
+	z-index: 2;
+	box-sizing: border-box;
+	width: 500px;
+	height: 100%;
+	padding: 24px 28px;
+	background: #fff;
+	border: 2px solid var(--slide-accent-pale);
+	border-radius: var(--slide-radius-card);
+	box-shadow: 0 8px 24px rgba(56, 142, 60, 0.08);
+}
+.enc-scene .doc b {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 16px;
+	font: 700 32px var(--slide-font);
+	color: var(--slide-ink);
+}
+.enc-scene .doc .ico {
+	width: 48px;
+	height: 48px;
+	padding: 8px;
+	border-radius: 12px;
+}
+.enc-scene .doc p {
+	font: 600 30px / 1.5 var(--slide-mono);
+}
+.enc-scene .cipher-text {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	color: var(--slide-danger);
+}
+.enc-scene .doc.enc {
+	border-color: var(--slide-danger);
+}
+.enc-scene .doc .seal {
+	position: absolute;
+	top: -24px;
+	right: -24px;
+	width: 80px;
+	height: 80px;
+	padding: 18px;
+	border-radius: 50%;
+	background: var(--slide-danger);
+	color: #fff;
+}
+.enc-scene .pipe {
+	flex: 1;
+	height: 14px;
+	background: var(--slide-accent-pale);
+}
+.enc-scene .machine {
+	position: relative;
+	z-index: 2;
+	display: grid;
+	justify-items: center;
+	gap: 6px;
+	width: 400px;
+	padding: 26px 0;
+	border-radius: var(--slide-radius-panel);
+	background: linear-gradient(160deg, var(--slide-accent-light), var(--slide-accent-dark));
+	box-shadow: 0 12px 30px rgba(56, 142, 60, 0.3);
+	font-size: 30px;
+	color: #fff;
+}
+.enc-scene .machine b {
+	font: 700 36px var(--slide-font);
+}
+.enc-scene .tok {
+	position: absolute;
+	z-index: 1;
+	top: 105px;
+	left: 0;
+	width: 60px;
+	height: 60px;
+	border: 2px solid var(--slide-accent);
+	border-radius: 12px;
+	box-sizing: border-box;
+	background: #fff;
+	font: 600 28px / 56px var(--slide-mono);
+	text-align: center;
+	color: var(--slide-accent-dark);
+	visibility: hidden;
+}
+.enc-scene .tok.scrambled {
+	border-color: var(--slide-danger);
+	color: var(--slide-danger);
+}
+
+/* 69 functions */
+.hay {
+	display: grid;
+	grid-template-columns: 1fr 640px;
+	gap: var(--s4);
+}
+.hay-panel {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 var(--s4);
+	border: 2px solid var(--slide-accent-pale);
+	border-radius: var(--slide-radius-card);
+	background: #fff;
+	box-shadow: 0 10px 30px rgba(56, 142, 60, 0.1);
+}
+.dots {
+	display: grid;
+	grid-template-columns: repeat(10, 22px);
+	gap: 12px;
+}
+.dots i {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--slide-accent-light);
+	transition:
+		background 0.4s,
+		box-shadow 0.4s;
+}
+.dots i.out {
+	background: #e2e8e2;
+}
+.dots i.hit {
+	background: var(--slide-accent-dark);
+	box-shadow: 0 0 0 5px var(--slide-accent-pale);
+}
+.dots i.caller {
+	background: #fff;
+	box-shadow: inset 0 0 0 5px var(--slide-accent);
+}
+.reveal .counts {
+	margin: 0;
+	list-style: none;
+}
+.reveal .counts li {
+	margin-bottom: 14px;
+	font-size: 24px;
+	line-height: 1.25;
+	color: var(--slide-body);
+}
+.reveal .counts b {
+	display: block;
+	font-size: 44px;
+	font-weight: 800;
+	line-height: 1.1;
+	color: var(--slide-ink);
+}
+.reveal .counts li:last-child {
+	margin-bottom: 0;
+}
+.reveal .counts li:last-child b {
+	color: var(--slide-accent-dark);
+}
+
+/* the agent loop: the line that leads from Evidence back to Plan */
+.loop-scene {
+	position: relative;
+	padding-bottom: 64px;
+}
+.loop-scene .node {
+	transition: box-shadow 0.2s;
+}
+.loop-scene .node.lit {
+	box-shadow: 0 0 0 8px var(--slide-accent-pale);
+}
+.loop-back {
+	position: absolute;
+	bottom: 18px;
+	height: 46px;
+	/* from the middle of box 2 to the middle of box 4: four equal boxes, three 60px arrows, six 24px gaps */
+	left: calc((100% - 324px) / 4 * 1.5 + 108px);
+	right: calc((100% - 324px) / 8);
+	box-sizing: border-box;
+	border: 4px dashed var(--slide-accent-light);
+	border-top: 0;
+	border-radius: 0 0 20px 20px;
+}
+.loop-back::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: -14px;
+	border: 12px solid transparent;
+	border-top: 0;
+	border-bottom: 16px solid var(--slide-accent);
+}
+.loop-back span {
+	position: absolute;
+	bottom: -20px;
+	left: 50%;
+	transform: translateX(-50%);
+	padding: 0 16px;
+	background: #fff;
+	font-size: 26px;
+	line-height: 36px;
+	white-space: nowrap;
+	color: var(--slide-accent-dark);
+}
+.loop-ball {
+	position: absolute;
+	z-index: 3;
+	top: -15px;
+	left: -15px;
+	width: 30px;
+	height: 30px;
+	border-radius: 50%;
+	background: var(--slide-accent-dark);
+	box-shadow: 0 0 0 8px rgba(76, 175, 80, 0.3);
+	visibility: hidden;
+}

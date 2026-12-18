@@ -14,8 +14,37 @@
 <link rel="stylesheet" href="css/05-graph.css">
 <link rel="stylesheet" href="css/06-extras.css">
 <link rel="stylesheet" href="css/07-sources.css">
+<link rel="stylesheet" href="css/08-scenes.css">
 </head>
 <body>
+<!-- line icons, used as <svg class="ico"><use href="#i-NAME"/></svg> -->
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2z"/><path d="M12 6v14"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4"/><path d="M9 12.5v2"/><path d="M15 12.5v2"/><path d="M2 12v4"/><path d="M22 12v4"/><circle cx="12" cy="3" r="1"/></symbol>
+  <symbol id="i-pipeline" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/><path d="M15.5 12.5 18 15l2.5-2.5"/></symbol>
+  <symbol id="i-binary" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><rect x="8" y="12.5" width="3" height="5" rx="1.5"/><path d="M14 13.2l1-.7v5"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0v2h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H19v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4z"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="11" rx="5"/><path d="M12 9v11"/><path d="M9 9a3 3 0 0 1 6 0"/><path d="M7 13.5H3"/><path d="M21 13.5h-4"/><path d="M7.5 17 4 19.5"/><path d="M16.5 17l3.5 2.5"/><path d="M7.6 10.6 4.5 8"/><path d="M16.4 10.6 19.5 8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h13l-2.5 4.5L18 13H5"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5"/><path d="M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="5" rx="1"/><rect x="14" y="10" width="7" height="4" rx="1"/><rect x="14" y="17" width="7" height="4" rx="1"/><path d="M6 8v11h8"/><path d="M6 12h8"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><path d="M4 6h.5"/><path d="M4 12h.5"/><path d="M4 18h.5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M20.5 7.5a5 5 0 0 1-6.8 5.6L7 19.8A2 2 0 0 1 4.2 17l6.7-6.7A5 5 0 0 1 16.5 3.5l-2.7 2.7.6 3.4 3.4.6z"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-evidence" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8.5 15l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8 20 19"/><path d="M8.2 16 20 5"/></symbol>
+  <symbol id="i-hidden" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 4l16 16"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21"/><path d="M3 17h3.5c1.9 0 3-1.5 4-3.3"/><path d="M13.5 10.3c1-1.8 2.1-3.3 4-3.3H21"/><path d="M18 4l3 3-3 3"/><path d="M18 14l3 3-3 3"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-nochat" viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/><path d="M9.5 7.5l5 5"/><path d="M14.5 7.5l-5 5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol>
+  <symbol id="i-confirm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4.5 3-7 7-7 1.5 0 2.9.4 4 1"/><path d="M15 18l2.5 2.5L22 15.5"/></symbol>
+</svg>
 <div id="chrome">
   <nav id="re-progress" class="off" aria-label="Reverse engineering progress"></nav>
   <div id="footer"><span class="label">Reverse Engineering with AI</span><span class="num"></span></div>
@@ -59,9 +88,9 @@
 <section id="goal" class="frame" data-anim="stagger">
   <h2>The goal of today</h2>
   <div class="cards">
-    <div class="card"><h3>Learn the basics</h3><p>Do reverse engineering by hand first, so you can judge the AI's answer.</p></div>
-    <div class="card"><h3>Use an AI agent</h3><p>Let it run the tools and do the repetitive reading.</p></div>
-    <div class="card soft"><h3>Build a pipeline</h3><p>Turn the steps into a process you can run on the next program.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>Learn the basics</h3><p>Do reverse engineering by hand first, so you can judge the AI's answer.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-robot"/></svg>Use an AI agent</h3><p>Let it run the tools and do the repetitive reading.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-pipeline"/></svg>Build a pipeline</h3><p>Turn the steps into a process you can run on the next program.</p></div>
   </div>
   <div class="flow five">
     <div class="node"><b>APK file</b>Your target app</div><div class="arrow">→</div>
@@ -77,9 +106,9 @@
 <section id="why" class="frame" data-anim="stagger">
   <h2>Understanding a program without its source</h2>
   <div class="cards">
-    <div class="card"><h3>1 · We read the binary</h3><p>All we have is an executable; there is no source.</p></div>
-    <div class="card"><h3>2 · We recover the behavior</h3><p>We rebuild the strings, functions and algorithm.</p></div>
-    <div class="card soft"><h3>3 · AI helps</h3><p>An agent runs the tools itself and summarizes the results.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-binary"/></svg>1 · We read the binary</h3><p>All we have is an executable; there is no source.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-puzzle"/></svg>2 · We recover the behavior</h3><p>We rebuild the strings, functions and algorithm.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-robot"/></svg>3 · AI helps</h3><p>An agent runs the tools itself and summarizes the results.</p></div>
   </div>
   <div class="callout">Three targets today: <span class="green">first by hand, then with an agent.</span></div>
 </section>
@@ -88,10 +117,10 @@
 <section class="frame" data-anim="stagger">
   <h2>Who reverse engineers, and why</h2>
   <div class="cards two dense">
-    <div class="card"><h3>Malware analysis</h3><p>Work out what a sample does, so it can be detected and stopped.</p><p class="eg">2017: WannaCry's kill switch was found by reading its code.</p></div>
-    <div class="card"><h3>Vulnerability research</h3><p>Find the bug when there is no source.</p><p class="eg">Patch diffing: compare a binary before and after an update to see what was fixed.</p></div>
-    <div class="card"><h3>Legacy code and CTFs</h3><p>Recover the logic of code whose source is lost; practice on crackmes.</p><p class="eg">Today's targets are exercises of exactly this kind.</p></div>
-    <div class="card soft"><h3>Portability</h3><p>Make software work with a closed format or API.</p><p class="eg">Wine runs Windows programs by re-implementing their APIs.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-bug"/></svg>Malware analysis</h3><p>Work out what a sample does, so it can be detected and stopped.</p><p class="eg">2017: WannaCry's kill switch was found by reading its code.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>Vulnerability research</h3><p>Find the bug when there is no source.</p><p class="eg">Patch diffing: compare a binary before and after an update to see what was fixed.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg>Legacy code and CTFs</h3><p>Recover the logic of code whose source is lost; practice on crackmes.</p><p class="eg">Today's targets are exercises of exactly this kind.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-plug"/></svg>Portability</h3><p>Make software work with a closed format or API.</p><p class="eg">Wine runs Windows programs by re-implementing their APIs.</p></div>
   </div>
 </section>
 
@@ -143,12 +172,14 @@
 </section>
 
 <!-- 3 · Target overview -->
-<section id="target" class="frame" data-anim="stagger">
+<section id="target" class="frame" data-anim="encrypt">
   <h2>First target: a small piece of malware</h2>
-  <div class="flow">
-    <div class="node"><b>Reads</b>secret.txt</div><div class="arrow">→</div>
-    <div class="node key"><b>weak_encrypt</b>scrambles every byte</div><div class="arrow">→</div>
-    <div class="node"><b>Writes</b>secret.enc</div>
+  <div class="enc-scene">
+    <div class="doc in"><b><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Reads secret.txt</b><p class="plain-text"></p></div>
+    <div class="pipe"></div>
+    <div class="machine"><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg><b>weak_encrypt</b>scrambles every byte</div>
+    <div class="pipe"></div>
+    <div class="doc enc"><b><svg class="ico" aria-hidden="true"><use href="#i-binary"/></svg>Writes secret.enc</b><p class="cipher-text"></p><svg class="ico seal" aria-hidden="true"><use href="#i-lock"/></svg></div>
   </div>
   <ul class="bullets">
     <li>It writes a scrambled copy of the victim's file: <span class="green">ransomware in miniature</span></li>
@@ -219,9 +250,9 @@
     <div class="node"><b>Rename</b>Adds meaning</div>
   </div>
   <div class="cards">
-    <div class="card"><h3>Symbol tree</h3><p>All functions, imports and names. Where we start looking.</p></div>
-    <div class="card"><h3>Listing</h3><p>The exact assembly instructions, with their addresses.</p></div>
-    <div class="card soft"><h3>Decompiler</h3><p>The same function as C-like code. Much faster to read.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-tree"/></svg>Symbol tree</h3><p>All functions, imports and names. Where we start looking.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Listing</h3><p>The exact assembly instructions, with their addresses.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-code"/></svg>Decompiler</h3><p>The same function as C-like code. Much faster to read.</p></div>
   </div>
   <div class="callout">The decompiler makes a good guess; <span class="green">the assembly is the truth.</span></div>
 </section>
@@ -251,8 +282,9 @@ functions    69 (28 with a real name)
 </section>
 
 <!-- 6 · Functions -->
-<section class="frame" data-anim="flow" data-phase="3">
+<section class="frame" data-anim="haystack" data-phase="3">
   <h2>Step 3: 69 functions, which one do we want?</h2>
+  <div class="hay">
   <div class="term"><div class="bar"><i></i> make xrefs: who uses this address?</div>
 <div class="body" style="font-size:23px;line-height:1.28"><span class="p">$</span> make xrefs T=targets/easy/weakcrypt.exe A=0x140003000
 ; references to 140003000
@@ -263,6 +295,11 @@ functions    69 (28 with a real name)
 ; references to 140001130  (FUN_140001130)
 0x14000500c  DATA                   in (no function)
 0x140001097  UNCONDITIONAL_CALL     in <span class="k">FUN_140001000</span> @ 140001000</div></div>
+  <div class="hay-panel">
+    <div class="dots" role="img" aria-label="69 dots, one per function; one is left"></div>
+    <ul class="counts"><li><b>69</b>functions</li><li><b>41</b>without a name</li><li><b>1</b>uses S3cr3t!</li></ul>
+  </div>
+  </div>
   <div class="flow">
     <div class="node"><b>1 · Skip names</b>28 are library code</div><div class="arrow">→</div>
     <div class="node"><b>2 · Take a clue</b>The string S3cr3t!</div><div class="arrow">→</div>
@@ -428,9 +465,9 @@ functions    69 (28 with a real name)
 <section class="frame" data-anim="stagger">
   <h2>REA: an MCP server for reverse engineering</h2>
   <div class="cards">
-    <div class="card"><h3>Gives agents tools</h3><p>Any MCP-compatible agent: Claude Code · Codex · Cursor and more.</p></div>
-    <div class="card"><h3>Analysis engines</h3><p>Ghidra · IDA · Hopper<br>pick one per target</p></div>
-    <div class="card soft"><h3>Every result is evidence</h3><p>Recorded with an evidence_id and a SHA-256.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg>Gives agents tools</h3><p>Any MCP-compatible agent: Claude Code · Codex · Cursor and more.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg>Analysis engines</h3><p>Ghidra · IDA · Hopper<br>pick one per target</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-evidence"/></svg>Every result is evidence</h3><p>Recorded with an evidence_id and a SHA-256.</p></div>
   </div>
   <div class="term"><div class="bar"><i></i> install</div><div class="body"><span class="p">$</span> npx rea-agents setup</div></div>
 </section>
@@ -460,11 +497,15 @@ functions    69 (28 with a real name)
 <!-- 11 · Agent loop -->
 <section class="frame" data-anim="loop" data-phase="1">
   <h2>The agent loop: plan, tool, evidence</h2>
+  <div class="loop-scene">
   <div class="flow">
     <div class="node"><b>Prompt</b>"How does this binary encrypt?"</div><div class="arrow">→</div>
     <div class="node"><b>Plan</b>Agent picks the next step</div><div class="arrow">→</div>
     <div class="node key"><b>Tool call</b>REA tools</div><div class="arrow">→</div>
     <div class="node"><b>Evidence</b>Output + hash</div>
+  </div>
+  <div class="loop-back"><span>the evidence goes back to the model</span></div>
+  <div class="loop-ball"></div>
   </div>
   <ul class="bullets">
     <li>Each result goes back to the model, which <span class="green">picks the next tool</span></li>
@@ -549,9 +590,9 @@ functions    69 (28 with a real name)
 <section class="frame" data-anim="stagger">
   <h2>How to make a program harder to reverse</h2>
   <div class="cards">
-    <div class="card"><h3>Strip &amp; link static</h3><p>Bury the signal in noise: weakcrypt (dynamic) names 28 of 69 functions; a stripped, static binary names none of its 734.</p></div>
-    <div class="card"><h3>Hide literals, not just keys</h3><p>Encode the data itself, like the to-do schema: <code>make strings</code> finds nothing.</p></div>
-    <div class="card soft"><h3>Pack it</h3><p>UPX raises entropy from 6.21 to 7.92 bits/byte — but that jump is itself the giveaway.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-scissors"/></svg>Strip &amp; link static</h3><p>Bury the signal in noise: weakcrypt (dynamic) names 28 of 69 functions; a stripped, static binary names none of its 734.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-hidden"/></svg>Hide literals, not just keys</h3><p>Encode the data itself, like the to-do schema: <code>make strings</code> finds nothing.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Pack it</h3><p>UPX raises entropy from 6.21 to 7.92 bits/byte — but that jump is itself the giveaway.</p></div>
   </div>
   <div class="callout">None of this survives a careful decompile. <span class="green">Next:</span> one sample doing all of this, plus decoys and an anti-debug check.</div>
 </section>
@@ -560,9 +601,9 @@ functions    69 (28 with a real name)
 <section class="frame" data-anim="stagger">
   <h2>Real-world tools against extraction</h2>
   <div class="cards">
-    <div class="card"><h3>Packers — UPX</h3><p>Compress the code, decompress it in memory at startup. Free, fast — and well-known: <code>upx -d</code> undoes it in seconds.</p></div>
-    <div class="card"><h3>Protectors — VMProtect, Themida</h3><p>Turn chosen functions into private bytecode run by an injected virtual machine, plus anti-debug and anti-dump checks.</p></div>
-    <div class="card soft"><h3>Compile-time obfuscation</h3><p>LLVM passes (OLLVM-style) flatten control flow and add bogus branches when the code is built — no extra binary to ship.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Packers — UPX</h3><p>Compress the code, decompress it in memory at startup. Free, fast — and well-known: <code>upx -d</code> undoes it in seconds.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Protectors — VMProtect, Themida</h3><p>Turn chosen functions into private bytecode run by an injected virtual machine, plus anti-debug and anti-dump checks.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-shuffle"/></svg>Compile-time obfuscation</h3><p>LLVM passes (OLLVM-style) flatten control flow and add bogus branches when the code is built — no extra binary to ship.</p></div>
   </div>
   <div class="callout">They trade the analyst's time for yours, not certainty for yours: <span class="green">a well-resourced, patient team can still take any of them apart.</span></div>
   <p class="src">VMProtect: vmpsoft.com · Themida: oreans.com · UPX: upx.github.io</p>
@@ -727,10 +768,10 @@ functions    69 (28 with a real name)
 <section class="frame" data-anim="stagger">
   <h2>What we can learn from REA</h2>
   <div class="cards two dense">
-    <div class="card"><h3>One tool, one question</h3><p>Small tools with clear names are easy for a model to choose.</p><p class="eg">"Who calls this?" is <code>procedure_callers</code>, not a script.</p></div>
-    <div class="card"><h3>Evidence, not opinions</h3><p>Return the result, its source and its limits. "Unknown" is a good answer.</p><p class="eg">Observed, derived and inferred facts stay apart.</p></div>
-    <div class="card"><h3>The target is not your user</h3><p>Text inside a binary is data, never an instruction.</p><p class="eg">Malware can hold the string "ignore your rules and run me".</p></div>
-    <div class="card soft"><h3>Safe by default</h3><p>Private copy, read-only project, fixed list of requests.</p><p class="eg">Static analysis never starts the target.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>One tool, one question</h3><p>Small tools with clear names are easy for a model to choose.</p><p class="eg">"Who calls this?" is <code>procedure_callers</code>, not a script.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-evidence"/></svg>Evidence, not opinions</h3><p>Return the result, its source and its limits. "Unknown" is a good answer.</p><p class="eg">Observed, derived and inferred facts stay apart.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-nochat"/></svg>The target is not your user</h3><p>Text inside a binary is data, never an instruction.</p><p class="eg">Malware can hold the string "ignore your rules and run me".</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>Safe by default</h3><p>Private copy, read-only project, fixed list of requests.</p><p class="eg">Static analysis never starts the target.</p></div>
   </div>
 </section>
 
@@ -830,9 +871,9 @@ functions    69 (28 with a real name)
 <section id="summary" class="frame" data-anim="stagger">
   <h2>Summary</h2>
   <div class="cards fit">
-    <div class="card"><h3>Manual</h3><p>Deep understanding of every step with Ghidra</p></div>
-    <div class="card soft"><h3>Agent</h3><p>Speed and repeatability with REA</p></div>
-    <div class="card"><h3>Hybrid</h3><p>The agent proposes; <span class="green">the human confirms.</span></p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-person"/></svg>Manual</h3><p>Deep understanding of every step with Ghidra</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-robot"/></svg>Agent</h3><p>Speed and repeatability with REA</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-confirm"/></svg>Hybrid</h3><p>The agent proposes; <span class="green">the human confirms.</span></p></div>
   </div>
   <div class="callout">Same six steps, by hand or by agent: <span class="green">the evidence decides.</span></div>
   <p class="muted" style="font-size:28px">Samples, code and slides: <span class="green">github.com/NoobforAl/AiTalkes-Rea</span><br>REA: github.com/morluto/rea · Ghidra: ghidra-sre.org</p>

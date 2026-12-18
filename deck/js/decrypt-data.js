@@ -3,7 +3,7 @@ import { byId } from './dom.js';
 
 /** sample/easy/secret.enc as hex. */
 const CIPHER_HEX =
-	'225d1625635b783d4817225921082766111d5d0e147a4e1222475b4f271a0959471849285d1e5965185927590b1e40';
+	'0e6211081a24597a4e121e1a264b31264a3a815b4939644a1d5d1e55454a11255d5b4b2c5d18124e234f445b70';
 /** The key hard-coded in weakcrypt.exe. */
 const KEY = 'S3cr3t!';
 

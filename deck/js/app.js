@@ -2,6 +2,7 @@
    The pieces live in the other files in js/ (config, state, stepper, casts, anims/, ...). */
 import { gsap } from 'gsap';
 import { anims } from './anims/index.js';
+import { buildScenes } from './anims/scenes.js';
 import { showGraph } from './casts.js';
 import { JUMP_END, STATIC } from './config.js';
 import { byId, must, q } from './dom.js';
@@ -14,12 +15,12 @@ import { bar, setPhase } from './stepper.js';
 
 /** @typedef {import('./types.js').RevealDeck} RevealDeck */
 
-// Reveal is a classic build, loaded by a <script> tag (avoids .mjs MIME issues on Windows)
 /** Reveal's constructor. It is a classic build, loaded by a <script> tag (avoids .mjs MIME issues on Windows). */
 const Reveal = /** @type {new (options: Record<string, unknown>) => RevealDeck} */ (
 	Reflect.get(window, 'Reveal')
 );
 
+buildScenes();
 installSourcePopup();
 installManualStepping();
 highlightSlides();
