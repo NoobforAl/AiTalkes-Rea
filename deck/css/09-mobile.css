@@ -1,0 +1,70 @@
+/* Phones and tablets. The slides stay 1920 x 1080 and Reveal scales them to the screen, which is readable sideways;
+   upright, a phone gets a note asking to turn it. Touch screens get Reveal's arrows (js/app.js),
+   and js/keys.js makes swipes and arrows step through animations like the Space key. */
+
+/* turn your phone */
+.turn {
+	display: none;
+}
+@media (orientation: portrait) and (max-width: 700px) {
+	html:not(.upright-ok) .turn {
+		position: fixed;
+		z-index: 50;
+		inset: 0;
+		display: grid;
+		place-content: center;
+		justify-items: center;
+		gap: 20px;
+		padding: 32px;
+		background: var(--slide-canvas);
+		font: 400 20px / 1.5 var(--slide-font);
+		text-align: center;
+		color: var(--slide-body);
+	}
+}
+.turn .ico {
+	width: 96px;
+	height: 96px;
+	padding: 18px;
+	border-radius: 28px;
+	animation: turn 2.4s ease-in-out infinite;
+}
+@keyframes turn {
+	0%,
+	25% {
+		transform: rotate(0);
+	}
+	50%,
+	100% {
+		transform: rotate(-90deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.turn .ico {
+		animation: none;
+	}
+}
+.turn b {
+	font-size: 26px;
+	color: var(--slide-ink);
+}
+.turn button {
+	margin-top: 8px;
+	padding: 12px 24px;
+	border: 2px solid var(--slide-accent);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--slide-accent-dark);
+	font: 600 18px var(--slide-font);
+}
+
+/* the code popup fills a small screen, with text that stays readable */
+@media (max-width: 1000px), (max-height: 560px) {
+	.src-pop {
+		--u: 0.6px;
+		width: 100vw;
+		height: 100dvh;
+		border: 0;
+		border-radius: 0;
+	}
+}

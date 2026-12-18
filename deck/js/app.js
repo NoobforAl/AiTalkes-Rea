@@ -7,7 +7,7 @@ import { showGraph } from './casts.js';
 import { JUMP_END, STATIC } from './config.js';
 import { byId, must, q } from './dom.js';
 import { highlightSlides } from './highlight-setup.js';
-import { installManualStepping } from './keys.js';
+import { installManualStepping, installTouchStepping } from './keys.js';
 import { installSourcePopup } from './sources.js';
 import { state } from './state.js';
 import { prepareAllSlides, showLastCastSteps, staticState } from './static-state.js';
@@ -23,6 +23,7 @@ const Reveal = /** @type {new (options: Record<string, unknown>) => RevealDeck} 
 buildScenes();
 installSourcePopup();
 installManualStepping();
+installTouchStepping();
 highlightSlides();
 
 /** The slide deck. */
@@ -34,7 +35,10 @@ const deck = new Reveal({
 	maxScale: 2,
 	rtl: false,
 	hash: true,
-	controls: false,
+	controls: matchMedia('(pointer: coarse)').matches, // arrows on touch screens only: the projector view stays clean
+	controlsTutorial: false,
+	controlsLayout: 'bottom-right',
+	scrollActivationWidth: null, // no scroll view on narrow screens: the stepper and footer expect one slide at a time
 	progress: true,
 	slideNumber: false,
 	transition: 'fade',
@@ -120,4 +124,8 @@ deck.on('pdf-ready', () => {
 deck.on('ready', enter);
 deck.on('slidechanged', enter);
 deck.initialize();
+byId('upright-ok').addEventListener('click', () => {
+	document.documentElement.classList.add('upright-ok');
+	deck.layout();
+});
 Object.assign(window, { deck }); // exposed for debugging and the screenshot scripts

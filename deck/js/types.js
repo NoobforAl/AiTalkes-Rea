@@ -60,6 +60,7 @@
  * @property {() => HTMLElement[]} getSlides
  * @property {() => number} getTotalSlides
  * @property {() => number} getScale
+ * @property {() => void} layout
  */
 
 export {};
