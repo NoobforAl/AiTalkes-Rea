@@ -22,12 +22,13 @@
 .card.soft .ico {
 	background: #fff;
 }
+/* Each line is as tall as the icon: one line looks centred on it, and a title that wraps keeps the icon on its first line */
 .card h3:has(.ico) {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	gap: 18px;
 	margin-top: 0;
-	line-height: 1.25;
+	line-height: 64px;
 }
 
 /* secret.txt -> weak_encrypt -> secret.enc */

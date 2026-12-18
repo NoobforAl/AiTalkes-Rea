@@ -82,13 +82,12 @@
     <li><a href="#/why"><span class="no">1</span><span class="tx"><b>Why reverse engineering</b><small>Who does it, and what we do today</small></span></a></li>
     <li><a href="#/target"><span class="no">2</span><span class="tx"><b>First target: malware</b><small>A tiny file-encrypting sample</small></span></a></li>
     <li><a href="#/manual"><span class="no">3</span><span class="tx"><b>Manual analysis with Ghidra</b><small>By hand: recon to the key</small></span></a></li>
-    <li><a href="#/todo"><span class="no">4</span><span class="tx"><b>A to-do app with SQLite</b><small>Find the schema and two bugs</small></span></a></li>
-    <li><a href="#/agent"><span class="no">5</span><span class="tx"><b>AI agent with REA</b><small>The same work, driven by one prompt</small></span></a></li>
-    <li><a href="#/hard"><span class="no">6</span><span class="tx"><b>Making it harder</b><small>Strip, hide, pack, protect</small></span></a></li>
-    <li><a href="#/inside"><span class="no">7</span><span class="tx"><b>Inside REA</b><small>The code behind the agent's tools</small></span></a></li>
-    <li><a href="#/build"><span class="no">8</span><span class="tx"><b>Build your own agent</b><small>One file, four tools</small></span></a></li>
-    <li><a href="#/verify"><span class="no">9</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
-    <li><a href="#/summary"><span class="no">10</span><span class="tx"><b>Summary</b><small>Manual, agent, hybrid</small></span></a></li>
+    <li><a href="#/agent"><span class="no">4</span><span class="tx"><b>AI agent with REA</b><small>The same work, driven by one prompt</small></span></a></li>
+    <li><a href="#/hard"><span class="no">5</span><span class="tx"><b>Making it harder</b><small>What strings leak; strip, hide, pack</small></span></a></li>
+    <li><a href="#/inside"><span class="no">6</span><span class="tx"><b>Inside REA</b><small>The code behind the agent's tools</small></span></a></li>
+    <li><a href="#/build"><span class="no">7</span><span class="tx"><b>Build your own agent</b><small>One file, four tools</small></span></a></li>
+    <li><a href="#/verify"><span class="no">8</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
+    <li><a href="#/summary"><span class="no">9</span><span class="tx"><b>Summary</b><small>Manual, agent, hybrid</small></span></a></li>
   </ol>
 </section>
 
@@ -101,13 +100,13 @@
     <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-pipeline"/></svg>Build a pipeline</h3><p>Turn the steps into a process you can run on the next program.</p></div>
   </div>
   <div class="flow five">
-    <div class="node"><b>APK file</b>Your target app</div><div class="arrow">→</div>
-    <div class="node"><b>Decompile</b>JADX</div><div class="arrow">→</div>
-    <div class="node key"><b>Agent</b>Lists the APIs</div><div class="arrow">→</div>
-    <div class="node"><b>You</b>Test for bugs</div><div class="arrow">→</div>
+    <div class="node"><b>Binary</b>Your target program</div><div class="arrow">→</div>
+    <div class="node"><b>Decompile</b>Ghidra</div><div class="arrow">→</div>
+    <div class="node key"><b>Agent</b>Maps the functions</div><div class="arrow">→</div>
+    <div class="node"><b>You</b>Check the findings</div><div class="arrow">→</div>
     <div class="node"><b>Report</b>With evidence</div>
   </div>
-  <div class="callout">For bug bounty hunters: <span class="green">one person doesn't have to read the whole app by hand</span> to find its APIs. Stay inside the program's scope.</div>
+  <div class="callout">For bug bounty hunters: <span class="green">one person doesn't have to read the whole program by hand</span> to find where it handles input. Stay inside the program's scope.</div>
 </section>
 
 <!-- 2 · Why -->
@@ -115,10 +114,10 @@
   <h2>Understanding a program without its source</h2>
   <div class="cards">
     <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-binary"/></svg>1 · We read the binary</h3><p>All we have is an executable; there is no source.</p></div>
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-puzzle"/></svg>2 · We recover the behavior</h3><p>We rebuild the strings, functions and algorithm.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-puzzle"/></svg>2 · We find the logic</h3><p>We rebuild the strings, functions and algorithm.</p></div>
     <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-robot"/></svg>3 · AI helps</h3><p>An agent runs the tools itself and summarizes the results.</p></div>
   </div>
-  <div class="callout">Three targets today: <span class="green">first by hand, then with an agent.</span></div>
+  <div class="callout">One sample, two ways: <span class="green">first by hand, then with an agent.</span></div>
 </section>
 
 <!-- 2b · Who does RE -->
@@ -244,7 +243,7 @@
   <div class="blob"></div>
   <div class="big-n">3</div>
   <h2>Manual analysis with <span class="green">Ghidra</span></h2>
-  <p class="muted">Two samples by hand: the malware, then a buggy app</p>
+  <p class="muted">One sample by hand: from recon to the key</p>
 </section>
 
 <!-- 4a · Ghidra: what it shows -->
@@ -333,19 +332,7 @@ functions    69 (28 with a real name)
   </div>
 </section>
 
-<!-- 7 · Disasm -->
-<section class="frame" data-anim="asm" data-phase="4">
-  <h2>Step 4: disassemble weak_encrypt</h2>
-  <div class="code cols2" data-lang="asm"><span class="ln">; FUN_140001130 @ 140001130, 132 bytes</span><span class="ln">0x140001130  SUB RSP,0x28</span><span class="ln">0x140001134  MOV qword ptr [RSP + 0x20],RDX</span><span class="ln">0x140001139  MOV qword ptr [RSP + 0x18],RCX</span><span class="ln">0x14000113e  MOV qword ptr [RSP + 0x10],0x7</span><span class="ln">0x140001147  MOV qword ptr [RSP + 0x8],0x0</span><span class="ln">0x140001150  MOV RAX,qword ptr [RSP + 0x8]</span><span class="ln">0x140001155  CMP RAX,qword ptr [RSP + 0x20]</span><span class="ln">0x14000115a  JNC 0x1400011af</span><span class="ln">0x14000115c  MOV RAX,qword ptr [RSP + 0x18]</span><span class="ln">0x140001161  MOV RCX,qword ptr [RSP + 0x8]</span><span class="ln">0x140001166  MOVZX EAX,byte ptr [RAX + RCX*0x1]</span><span class="ln">0x14000116a  MOV dword ptr [RSP + 0x4],EAX</span><span class="ln">0x14000116e  MOV RAX,qword ptr [RSP + 0x8]</span><span class="ln">0x140001173  XOR ECX,ECX</span><span class="ln">0x140001175  MOV EDX,ECX</span><span class="ln" data-note="n1">0x140001177  DIV qword ptr [RSP + 0x10]</span><span class="ln">0x14000117c  MOV EAX,dword ptr [RSP + 0x4]</span><span class="ln" data-note="n2">0x140001180  LEA RCX,[0x140003000]</span><span class="ln">0x140001187  MOVSX ECX,byte ptr [RCX + RDX*0x1]</span><span class="ln" data-note="n3">0x14000118b  XOR EAX,ECX</span><span class="ln" data-note="n4">0x14000118d  ADD EAX,0x7</span><span class="ln">0x140001190  MOV DL,AL</span><span class="ln">0x140001192  MOV RAX,qword ptr [RSP + 0x18]</span><span class="ln">0x140001197  MOV RCX,qword ptr [RSP + 0x8]</span><span class="ln">0x14000119c  MOV byte ptr [RAX + RCX*0x1],DL</span><span class="ln">0x14000119f  MOV RAX,qword ptr [RSP + 0x8]</span><span class="ln">0x1400011a4  ADD RAX,0x1</span><span class="ln">0x1400011a8  MOV qword ptr [RSP + 0x8],RAX</span><span class="ln">0x1400011ad  JMP 0x140001150</span><span class="ln">0x1400011af  ADD RSP,0x28</span><span class="ln">0x1400011b3  RET</span></div>
-  <ul class="bullets notes row4">
-    <li class="n1">Select the key byte: i % 7</li>
-    <li class="n2">Load the constant key <span class="green">S3cr3t!</span></li>
-    <li class="n3">Combine byte and key: XOR</li>
-    <li class="n4">Then add 7. That's all!</li>
-  </ul>
-</section>
-
-<!-- 7b · Control-flow graph -->
+<!-- 7 · Control-flow graph -->
 <section class="frame" data-anim="graph" data-phase="4">
   <h2>Step 4: the control-flow graph</h2>
   <div class="cfg">
@@ -361,6 +348,18 @@ functions    69 (28 with a real name)
       <p class="muted">As JSON: <code>make cfg</code></p>
     </div>
   </div>
+</section>
+
+<!-- 7b · Disasm -->
+<section class="frame" data-anim="asm" data-phase="4">
+  <h2>Step 4: disassemble weak_encrypt</h2>
+  <div class="code cols2" data-lang="asm"><span class="ln">; FUN_140001130 @ 140001130, 132 bytes</span><span class="ln">0x140001130  SUB RSP,0x28</span><span class="ln">0x140001134  MOV qword ptr [RSP + 0x20],RDX</span><span class="ln">0x140001139  MOV qword ptr [RSP + 0x18],RCX</span><span class="ln">0x14000113e  MOV qword ptr [RSP + 0x10],0x7</span><span class="ln">0x140001147  MOV qword ptr [RSP + 0x8],0x0</span><span class="ln">0x140001150  MOV RAX,qword ptr [RSP + 0x8]</span><span class="ln">0x140001155  CMP RAX,qword ptr [RSP + 0x20]</span><span class="ln">0x14000115a  JNC 0x1400011af</span><span class="ln">0x14000115c  MOV RAX,qword ptr [RSP + 0x18]</span><span class="ln">0x140001161  MOV RCX,qword ptr [RSP + 0x8]</span><span class="ln">0x140001166  MOVZX EAX,byte ptr [RAX + RCX*0x1]</span><span class="ln">0x14000116a  MOV dword ptr [RSP + 0x4],EAX</span><span class="ln">0x14000116e  MOV RAX,qword ptr [RSP + 0x8]</span><span class="ln">0x140001173  XOR ECX,ECX</span><span class="ln">0x140001175  MOV EDX,ECX</span><span class="ln" data-note="n1">0x140001177  DIV qword ptr [RSP + 0x10]</span><span class="ln">0x14000117c  MOV EAX,dword ptr [RSP + 0x4]</span><span class="ln" data-note="n2">0x140001180  LEA RCX,[0x140003000]</span><span class="ln">0x140001187  MOVSX ECX,byte ptr [RCX + RDX*0x1]</span><span class="ln" data-note="n3">0x14000118b  XOR EAX,ECX</span><span class="ln" data-note="n4">0x14000118d  ADD EAX,0x7</span><span class="ln">0x140001190  MOV DL,AL</span><span class="ln">0x140001192  MOV RAX,qword ptr [RSP + 0x18]</span><span class="ln">0x140001197  MOV RCX,qword ptr [RSP + 0x8]</span><span class="ln">0x14000119c  MOV byte ptr [RAX + RCX*0x1],DL</span><span class="ln">0x14000119f  MOV RAX,qword ptr [RSP + 0x8]</span><span class="ln">0x1400011a4  ADD RAX,0x1</span><span class="ln">0x1400011a8  MOV qword ptr [RSP + 0x8],RAX</span><span class="ln">0x1400011ad  JMP 0x140001150</span><span class="ln">0x1400011af  ADD RSP,0x28</span><span class="ln">0x1400011b3  RET</span></div>
+  <ul class="bullets notes row4">
+    <li class="n1">Select the key byte: i % 7</li>
+    <li class="n2">Load the constant key <span class="green">S3cr3t!</span></li>
+    <li class="n3">Combine byte and key: XOR</li>
+    <li class="n4">Then add 7. That's all!</li>
+  </ul>
 </section>
 
 <!-- 7c · Decompiler -->
@@ -384,87 +383,10 @@ functions    69 (28 with a real name)
   <div class="plain" id="plain"></div>
 </section>
 
-<!-- 12a · Todo app: the target overview (mirror of "First target: malware") -->
-<section id="todo" class="frame" data-anim="stagger">
-  <h2>Second target: a buggy to-do app</h2>
-  <div class="flow">
-    <div class="node"><b>todo add "..."</b>a title from the user</div><div class="arrow">→</div>
-    <div class="node key"><b>build SQL</b>paste the text into a query</div><div class="arrow">→</div>
-    <div class="node"><b>SQLite</b>run it on todo.db</div>
-  </div>
-  <ul class="bullets">
-    <li>A real command-line to-do app in C, keeping its tasks in <span class="green">SQLite</span></li>
-    <li>This time we hunt for <span class="green">bugs</span>, not a key — <code>add</code>, <code>done</code>, <code>del</code> and <code>tag</code> all take user input</li>
-    <li>Same method as the malware, binary only: <span class="green">recon, strings, then decompile</span></li>
-  </ul>
-  <p class="muted" style="font-size:28px">Sample: <button type="button" class="src-link" data-source="todo">sample/todo/todo.c</button> · the same walk, a new target</p>
-</section>
-
-<!-- 12b · Todo app: recon and strings (real: make strings T=targets/todo/todo.exe Q=values,where) -->
-<section class="frame" data-anim="stagger">
-  <h2>Recon and strings: the queries are in the open</h2>
-  <div class="term"><div class="bar"><i></i> make strings</div>
-<div class="body"><span class="p">$</span> make strings T=targets/todo/todo.exe Q=values,where
-140003318    32  "DELETE FROM tasks WHERE id = <span class="k">%s</span>;"
-140003340    40  "UPDATE tasks SET done = 1 WHERE id = <span class="k">%s</span>;"
-140003390    38  "INSERT INTO tasks(title) VALUES('<span class="k">%s</span>');"
-1400033b8    59  "INSERT OR IGNORE INTO tags(task_id, name) VALUES(<span class="k">%s</span>, '<span class="k">%s</span>');"</div></div>
-  <div class="flow">
-    <div class="node"><b>make info</b>PE · 90 functions · winsqlite3</div><div class="arrow">→</div>
-    <div class="node key"><b>make strings</b>every write query uses %s</div><div class="arrow">→</div>
-    <div class="node"><b>xrefs</b>who builds this SQL?</div>
-  </div>
-  <div class="callout">Four write queries, each pasting input with <span class="green">%s</span> — the <span class="green">SQL-injection trail</span>. Follow the INSERT into the <code>add</code> command.</div>
-</section>
-
-<!-- 12c · Todo app: the schema (one big string) -->
-<section class="frame" data-anim="walk">
-  <h2>The schema: one string holds the whole database</h2>
-  <div class="split wide-l" style="grid-template-columns: 1.5fr 1fr">
-    <div class="code sql"><span class="ln" data-step="1">CREATE TABLE IF NOT EXISTS tasks (</span><span class="ln" data-step="1">  id INTEGER PRIMARY KEY AUTOINCREMENT,</span><span class="ln" data-step="1">  title TEXT NOT NULL,</span><span class="ln" data-step="1">  done INTEGER NOT NULL DEFAULT 0,</span><span class="ln" data-step="1">  priority INTEGER NOT NULL DEFAULT 1,</span><span class="ln" data-step="1">  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);</span><span class="ln"> </span><span class="ln" data-step="2">CREATE TABLE IF NOT EXISTS tags (</span><span class="ln" data-step="2">  task_id INTEGER NOT NULL</span><span class="ln" data-step="2">    REFERENCES tasks(id) ON DELETE CASCADE,</span><span class="ln" data-step="2">  name TEXT NOT NULL,</span><span class="ln" data-step="2">  PRIMARY KEY (task_id, name));</span><span class="ln"> </span><span class="ln" data-step="3">CREATE INDEX IF NOT EXISTS idx_tasks_done
-  ON tasks(done, priority);</span></div>
-    <ul class="bullets caps">
-      <li data-step="1">tasks: the main table, with a timestamp</li>
-      <li data-step="2">tags: a <span class="green">foreign key</span> back to tasks</li>
-      <li data-step="3">An index for the list order</li>
-    </ul>
-  </div>
-  <div class="callout">The entire schema sits in the binary as <span class="green">one string</span> (line breaks added for reading). No source needed.</div>
-</section>
-
-<!-- 12c2 · Todo app: decompile cmd_add (real: make decompile T=targets/todo/todo.exe F=0x1400012c0) -->
-<section class="frame" data-anim="walk">
-  <h2>Decompile the <code>add</code> command: two bugs in one view</h2>
-  <div class="split code-l">
-    <div class="code" data-lang="c"><span class="ln">bool FUN_1400012c0(char *param_1)</span><span class="ln">{</span><span class="ln" data-step="1">  char local_150 [256];</span><span class="ln" data-step="1">  char local_50 [64];</span><span class="ln"> </span><span class="ln" data-step="2">  strcpy(local_50,param_1);</span><span class="ln" data-step="3">  FUN_140001650(local_150,0x100,</span><span class="ln" data-step="3">    "INSERT INTO tasks(title) VALUES('%s');",local_50);</span><span class="ln" data-step="4">  FUN_140001230(local_150);   // sqlite3_exec</span><span class="ln">  ...</span><span class="ln">}</span></div>
-    <ul class="bullets caps">
-      <li data-step="1">A <span class="green">64-byte</span> stack buffer for the title</li>
-      <li data-step="2"><code>strcpy</code> with no limit → <span class="green">stack overflow</span></li>
-      <li data-step="3">The title is pasted into SQL with <code>%s</code></li>
-      <li data-step="4">Then run as SQL → <span class="green">SQL injection</span></li>
-    </ul>
-  </div>
-  <div class="callout">No names, yet <span class="green">both bugs are clear</span>. The SQL injection is also in <code>done</code>, <code>del</code> and <code>tag</code>: <code>todo done "1 OR 1=1"</code> marks every task done.</div>
-</section>
-
-<!-- 12d · Todo app: the secure version (sample/todo/todo_secure.c) -->
-<section class="frame" data-anim="walk">
-  <h2>The fix: a secure todo app</h2>
-  <div class="split wide-l" style="grid-template-columns: 1.6fr 1fr">
-    <div class="code full" data-lang="c"><span class="ln cm" data-step="1">// add: the title is a value, never part of the SQL</span><span class="ln" data-step="1">st = prepare(<b>"INSERT INTO tasks(title) VALUES(?);"</b>);</span><span class="ln" data-step="1">sqlite3_bind_text(st, 1, title, -1, SQLITE_TRANSIENT);</span><span class="ln" data-step="1">finish(st);</span><span class="ln"> </span><span class="ln cm" data-step="2">// done: an id is a number and nothing else</span><span class="ln" data-step="2">n = strtoll(text, &amp;end, 10);</span><span class="ln" data-step="2">if (errno || end == text || *end != <b>'\0'</b> || n &lt;= 0)</span><span class="ln" data-step="2">    return 0;              <i>// bad id</i></span><span class="ln" data-step="3">st = prepare(<b>"UPDATE tasks SET done = 1 WHERE id = ?;"</b>);</span><span class="ln" data-step="3">sqlite3_bind_int64(st, 1, n);</span><span class="ln" data-step="3">finish(st);</span></div>
-    <ul class="bullets caps">
-      <li data-step="1">No 64-byte copy: <span class="green">no overflow</span></li>
-      <li data-step="2">Check input before you use it</li>
-      <li data-step="3">A <code>?</code> keeps input as data: <span class="green">no SQL injection</span></li>
-    </ul>
-  </div>
-  <div class="callout">Hiding the code would not fix these bugs. <span class="green">Fix the source:</span> bind values, never copy without a size limit.</div>
-</section>
-
 <!-- 9 · Divider 2 -->
 <section id="agent" class="divider" data-anim="divider">
   <div class="blob"></div>
-  <div class="big-n">5</div>
+  <div class="big-n">4</div>
   <h2>AI agent with <span class="green">REA</span></h2>
   <p class="muted">The same target, one prompt</p>
 </section>
@@ -475,7 +397,7 @@ functions    69 (28 with a real name)
   <div class="cards">
     <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg>Gives agents tools</h3><p>Any MCP-compatible agent: Claude Code · Codex · Cursor and more.</p></div>
     <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg>Analysis engines</h3><p>Ghidra · IDA · Hopper<br>pick one per target</p></div>
-    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-evidence"/></svg>Every result is evidence</h3><p>Recorded with an evidence_id and a SHA-256.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-evidence"/></svg>Results are evidence</h3><p>Recorded with an evidence_id and a SHA-256.</p></div>
   </div>
   <div class="term"><div class="bar"><i></i> install</div><div class="body"><span class="p">$</span> npx rea-agents setup</div></div>
 </section>
@@ -584,22 +506,44 @@ functions    69 (28 with a real name)
   <div class="callout">The tools are the same. <span class="green">You keep the first word and the last.</span></div>
 </section>
 
-<!-- 12e · Todo app: hiding the schema (sample/todo/todo_hidden_sql.c) -->
-<section class="frame" data-anim="stagger">
-  <h2>Hiding the strings is not enough</h2>
-  <div class="cards two">
-    <div class="card risk"><h3>todo.exe</h3><p class="mono sm">make strings T=targets/todo/todo.exe Q=CREATE,SELECT</p><p>Schema and every query, in the clear.</p></div>
-    <div class="card soft"><h3>todo_hidden.exe</h3><p class="mono sm">make strings T=targets/todo/todo_hidden.exe Q=CREATE,SELECT</p><p>(no matching strings) — <span class="green">every SQL statement</span> is XOR-encoded, decoded only when used.</p></div>
+<!-- 13 · Strings give away the logic: todo.exe (real: make strings T=targets/todo/todo.exe Q=values,where) -->
+<section id="hard" class="frame" data-anim="stagger">
+  <h2>A strings dump gives away the logic</h2>
+  <div class="term"><div class="bar"><i></i> make strings</div>
+<div class="body"><span class="p">$</span> make strings T=targets/todo/todo.exe Q=values,where
+140003318    32  "DELETE FROM tasks WHERE id = <span class="k">%s</span>;"
+140003340    40  "UPDATE tasks SET done = 1 WHERE id = <span class="k">%s</span>;"
+140003390    38  "INSERT INTO tasks(title) VALUES('<span class="k">%s</span>');"
+1400033b8    59  "INSERT OR IGNORE INTO tags(task_id, name) VALUES(<span class="k">%s</span>, '<span class="k">%s</span>');"</div></div>
+  <div class="flow">
+    <div class="node"><b>make info</b>PE · 90 functions · winsqlite3</div><div class="arrow">→</div>
+    <div class="node key"><b>make strings</b>every write query uses %s</div><div class="arrow">→</div>
+    <div class="node"><b>xrefs</b>who builds this SQL?</div>
   </div>
-  <div class="callout">Not a fix, just friction: even with the decoder inlined at every call site, <code>make decompile</code> still shows six copies of the decode loop and its key, <span class="green">"Hidden!"</span>.</div>
+  <div class="callout">A small to-do app: from its strings alone we know the <span class="green">database, every write query</span> and a likely <span class="green">SQL injection</span> (input pasted in with <code>%s</code>).</div>
+</section>
+
+<!-- 13b · todo.exe: the schema (one big string) -->
+<section class="frame" data-anim="walk">
+  <h2>The schema: one string holds the whole database</h2>
+  <div class="split wide-l" style="grid-template-columns: 1.5fr 1fr">
+    <div class="code sql"><span class="ln" data-step="1">CREATE TABLE IF NOT EXISTS tasks (</span><span class="ln" data-step="1">  id INTEGER PRIMARY KEY AUTOINCREMENT,</span><span class="ln" data-step="1">  title TEXT NOT NULL,</span><span class="ln" data-step="1">  done INTEGER NOT NULL DEFAULT 0,</span><span class="ln" data-step="1">  priority INTEGER NOT NULL DEFAULT 1,</span><span class="ln" data-step="1">  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);</span><span class="ln"> </span><span class="ln" data-step="2">CREATE TABLE IF NOT EXISTS tags (</span><span class="ln" data-step="2">  task_id INTEGER NOT NULL</span><span class="ln" data-step="2">    REFERENCES tasks(id) ON DELETE CASCADE,</span><span class="ln" data-step="2">  name TEXT NOT NULL,</span><span class="ln" data-step="2">  PRIMARY KEY (task_id, name));</span><span class="ln"> </span><span class="ln" data-step="3">CREATE INDEX IF NOT EXISTS idx_tasks_done
+  ON tasks(done, priority);</span></div>
+    <ul class="bullets caps">
+      <li data-step="1">tasks: the main table, with a timestamp</li>
+      <li data-step="2">tags: a <span class="green">foreign key</span> back to tasks</li>
+      <li data-step="3">An index for the list order</li>
+    </ul>
+  </div>
+  <div class="callout">The entire schema sits in the binary as <span class="green">one string</span> (line breaks added for reading). No source needed.</div>
 </section>
 
 <!-- 13a · General hardening recipe -->
-<section id="hard" class="frame" data-anim="stagger">
+<section class="frame" data-anim="stagger">
   <h2>How to make a program harder to reverse</h2>
   <div class="cards">
     <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-scissors"/></svg>Strip &amp; link static</h3><p>Bury the signal in noise: weakcrypt (dynamic) names 28 of 69 functions; a stripped, static binary names none of its 734.</p></div>
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-hidden"/></svg>Hide literals, not just keys</h3><p>Encode the data itself, like the to-do schema: <code>make strings</code> finds nothing.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-hidden"/></svg>Hide every literal</h3><p>Encode the queries and the schema too: on an encoded build, <code>make strings</code> finds none of them.</p></div>
     <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Pack it</h3><p>UPX raises entropy from 6.21 to 7.92 bits/byte — but that jump is itself the giveaway.</p></div>
   </div>
   <div class="callout">None of this survives a careful decompile: <span class="green">it slows the analyst down, it does not stop them.</span></div>
@@ -609,39 +553,18 @@ functions    69 (28 with a real name)
 <section class="frame" data-anim="stagger">
   <h2>Real-world tools against extraction</h2>
   <div class="cards">
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Packers — UPX</h3><p>Compress the code, decompress it in memory at startup. Free, fast — and well-known: <code>upx -d</code> undoes it in seconds.</p></div>
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Protectors — VMProtect, Themida</h3><p>Turn chosen functions into private bytecode run by an injected virtual machine, plus anti-debug and anti-dump checks.</p></div>
-    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-shuffle"/></svg>Compile-time obfuscation</h3><p>LLVM passes (OLLVM-style) flatten control flow and add bogus branches when the code is built — no extra binary to ship.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Packers</h3><p>UPX compresses the code and decompresses it in memory at startup. Free, fast — and well-known: <code>upx -d</code> undoes it in seconds.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Protectors</h3><p>VMProtect and Themida turn chosen functions into private bytecode run by an injected virtual machine, plus anti-debug and anti-dump checks.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-shuffle"/></svg>Obfuscators</h3><p>OLLVM-style compiler passes flatten control flow and add bogus branches at compile time — no extra binary to ship.</p></div>
   </div>
   <div class="callout">They trade the analyst's time for yours, not certainty for yours: <span class="green">a well-resourced, patient team can still take any of them apart.</span></div>
   <p class="src">VMProtect: vmpsoft.com · Themida: oreans.com · UPX: upx.github.io</p>
 </section>
 
-<!-- 13d · The agent's own safeguards -->
-<section class="frame" data-anim="stagger">
-  <h2>The agent has its own safeguards</h2>
-  <div class="cards two dense">
-    <div class="card risk">
-      <h3>What can happen</h3>
-      <div class="term"><div class="bar"><i></i> Claude Code</div><div class="body" style="font-size:24px">Sonnet 5.5's safeguards flagged this session…<br>stronger safeguards, which can sometimes flag<br>non&#8209;cybersecurity work. Sonnet 5 is<br>answering instead…<br><br>Details: <span class="k">[cyber]</span></div></div>
-      <p class="muted" style="font-size:22px">A real message from Claude Code, shortened.</p>
-    </div>
-    <div class="card soft">
-      <h3>What it means for you</h3>
-      <ul class="bullets">
-        <li>Legitimate security work can still trip a safety filter</li>
-        <li>Here it only switched models; it did not refuse</li>
-        <li>Real misuse of a model or account can lead to real account action</li>
-      </ul>
-    </div>
-  </div>
-  <div class="callout">Say why you're doing this: <span class="green">your own samples, a course, authorized work.</span> Clear context helps the agent help you.</div>
-</section>
-
 <!-- 13e · Divider 3 -->
 <section id="inside" class="divider" data-anim="divider">
   <div class="blob"></div>
-  <div class="big-n">7</div>
+  <div class="big-n">6</div>
   <h2>Inside <span class="green">REA</span>, and how to build your own</h2>
   <p class="muted">Read the agent's tools as we read a binary: piece by piece</p>
 </section>
@@ -862,6 +785,27 @@ functions    69 (28 with a real name)
     <div class="card soft"><h3>Mitigation</h3><ul class="bullets"><li>Every claim needs an evidence_id</li><li>Check the pseudo-C against the assembly</li><li>Strings are data, never instructions</li><li>Static analysis only; never run the target</li></ul></div>
   </div>
   <div class="callout">An agent's answer is a hypothesis <span class="green">until you can check it.</span></div>
+</section>
+
+<!-- 14b · The agent's own safeguards -->
+<section class="frame" data-anim="stagger">
+  <h2>The agent has its own safeguards</h2>
+  <div class="cards two dense">
+    <div class="card risk">
+      <h3>What can happen</h3>
+      <div class="term"><div class="bar"><i></i> Claude Code</div><div class="body" style="font-size:24px">Sonnet 5.5's safeguards flagged this session…<br>stronger safeguards, which can sometimes flag<br>non&#8209;cybersecurity work. Sonnet 5 is<br>answering instead…<br><br>Details: <span class="k">[cyber]</span></div></div>
+      <p class="muted" style="font-size:22px">A real message from Claude Code, shortened.</p>
+    </div>
+    <div class="card soft">
+      <h3>What it means for you</h3>
+      <ul class="bullets">
+        <li>Legitimate security work can still trip a safety filter</li>
+        <li>Here it only switched models; it did not refuse</li>
+        <li>Real misuse of a model or account can lead to real account action</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">Say why you're doing this: <span class="green">your own samples, a course, authorized work.</span> Clear context helps the agent help you.</div>
 </section>
 
 <!-- 15 · Summary -->
