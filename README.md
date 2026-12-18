@@ -14,7 +14,7 @@ sample/hard-rust/ src/main.rs hard sample, Rust (LTO, compile-time key, modified
 agent/           mini-rea.mjs (our own small MCP server, four tools) + ask.mjs (a client that uses it without an LLM)
 .mcp.json        REA setup for Claude Code (runs on this machine through scripts/rea.mjs)
 prompts/         easy.md, easy-todo.md, hard.md, hard-go.md, hard-rust.md  (prompts for Claude)
-solution/        answers to the hard and todo samples (spoilers; the prompts tell the agent not to read them)
+solution/        answers to every sample (spoilers; read solution/README.md first, and try the samples yourself; the prompts tell the agent not to read them)
 docker/          image with Linux analysis tools for `make shell`
 deck/            the slides (reveal.js + GSAP, left-to-right)
 ```
@@ -131,8 +131,8 @@ replace the engine and `try_decrypt`. Needs `make targets` and Ghidra.
 `prompts/easy.md`, `easy-todo.md`, `hard.md`, `hard-go.md`, `hard-rust.md` are written for an agent that uses the REA MCP
 server (Ghidra as its engine), can cross-check with `make`, and reads only `targets/`. `easy-todo.md` is a different kind
 of task: a small C todo app that stores its data in SQLite, and the job is to recover the database schema and find the
-bugs. Spoilers: `solution/todo/ANSWER.md`, `python solution/hard/solve.py`, `python solution/hard-go/solve.py`,
-`python solution/hard-rust/solve.py`.
+bugs. Spoilers (see `solution/README.md` for how to learn with them): `solution/easy/ANSWER.md`, `python solution/easy/solve.py`, `solution/todo/ANSWER.md`, and an `ANSWER.md` plus `solve.py` in `solution/hard`, `solution/hard-go` and
+`solution/hard-rust`.
 
 ```bash
 make test-prompts-dry              # free: every prompt has existing targets and an answer key
