@@ -116,6 +116,9 @@ Use larger gaps between separate content groups and smaller gaps within a card. 
 - Preferred card corner radius: 8–12 px in a web-like design system; adapt proportionally to the slide authoring tool.
 - Use 16 px radius only for large feature panels or cover elements.
 - Use pill shapes for small category labels or status badges, not for every component.
+- Card titles carry no running numbers ("1 ·", "3"); an icon or the words carry the order. Numbers are kept only where
+  the order is the point: the Contents list, the stepper (Step 1–6) and the numbered step circles of a how-to.
+- A card may end with one quiet line under a thin rule (`.eg`), e.g. "Cost: …"; keep it to one line.
 - Prefer a subtle `#F0F0F0` border or pale-green border over heavy outlines.
 - Shadows should be restrained and low-contrast. Avoid floating-card effects on every element.
 - Use a consistent stroke width for icons and diagrams.
@@ -133,7 +136,7 @@ Use larger gaps between separate content groups and smaller gaps within a card. 
 - Avoid a wall of logos and multiple competing decorative elements.
 
 ### B. Section divider
-- Large section number or short label in green.
+- A short label in green; no big section number (the Contents slide numbers the sections).
 - One strong title, ideally 3–7 words.
 - Pale-green block or simple geometric motif.
 - Minimal additional text.
@@ -143,6 +146,8 @@ Use larger gaps between separate content groups and smaller gaps within a card. 
 - 3–5 concise bullets or one compact visual.
 - Highlight one key phrase or number in green.
 - If the slide requires more than five bullets, split it into multiple slides.
+- A callout must add something the slide does not already show. No filler lines that only restate the slide or
+  moralize ("Each one slows the analyst…", "Test it like any program…"); when in doubt, leave the callout out.
 
 ### D. Two-column comparison
 - Two aligned cards with equal visual weight.
@@ -175,13 +180,22 @@ Use larger gaps between separate content groups and smaller gaps within a card. 
 - Use a near-white or very light-gray code panel.
 - Use a monospaced font for code and preserve LTR direction inside code blocks.
 - Limit the code to the smallest useful excerpt.
-- Highlight one or two lines with pale green; do not color every token.
+- Syntax colors come from `js/highlight.js` (token colors in `css/02-components.css`): C, JS, asm, command lines and
+  command output, in every terminal and listing, static or animated. Commands: program purple, make target blue,
+  `T=` variables gold, paths blue, flags teal, `#` comments grey. Output: addresses grey, numbers amber, strings
+  green, function names blue, reference kinds (`DATA`, `CALL`) purple, evidence ids teal, `;`/`#` comment lines grey
+  italic. Do not hand-color tokens in the HTML.
+- On top of that, highlight one or two lines (or one value) with pale green; the one result worth reading, like a
+  decrypted plaintext, gets the bold green `.tk-ok` box.
 - Keep explanatory text outside the code block.
+- Terminals show real output (see CLAUDE.md); cut long output with a `⋮ N lines` marker, never silently.
 
-### I. Closing / summary
-- Restate 3 key takeaways, or one main conclusion plus a next step.
-- Use green to highlight the final message.
-- Keep contact details or references in a quiet footer.
+### I. Closing
+- The last content slide carries the closing message (here: verify the agent's evidence); there is no separate summary
+  slide.
+- The deck ends on a Thank-you / Questions slide in the cover layout (badge, two-line title with the green second line,
+  one subtitle, and the cover's code panel showing the talk's result). It is not listed on the Contents slide.
+- Keep contact details or references in a quiet footer or the subtitle.
 - Do not end with a dense list of everything covered.
 
 ## 7. Text direction and content rules
@@ -208,6 +222,14 @@ The design system should support animation without depending on it.
 - Make the static slide understandable if animations are disabled or lost during export.
 - If exporting to PowerPoint, verify which animations survive the export. Web/CSS/Vue animations generally do not automatically become native PowerPoint animations.
 - If the presentation must work offline, test all media and fonts on the target computer.
+
+### Presenting
+
+- Some slides hold their steps (the agent conversation, recordings): Space / → plays the next step, and only moves to the
+  next slide when the steps are done. Touch screens get the same with a swipe or the on-screen arrow.
+- `S` opens reveal.js's speaker view for a second monitor: current slide, next slide and a timer. Keys pressed there
+  drive the main window, through the same step logic (`installSpeakerStepping` in `js/keys.js`).
+- `?static`, `?end` and `?print-pdf` give the animation-free views; every slide must read well in them.
 
 ## 9. Accessibility and projection
 
