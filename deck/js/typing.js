@@ -1,4 +1,5 @@
 /* The typed-command effect used by the terminal slides. */
+import { hlCmd } from './highlight.js';
 /** @typedef {import('./types.js').Timeline} Timeline */
 
 /** Types `text` into `el` on timeline `t`, after a prompt, with a blinking cursor.
@@ -15,11 +16,11 @@ export function typeInto(t, el, text, { prompt = '', speed = 0.035, at } = {}) {
 		ease: 'none',
 		/** Shows the characters typed so far, and the cursor. */
 		onUpdate() {
-			el.innerHTML = `<span class="p">${prompt}</span>${text.slice(0, Math.round(o.n))}<span class="cur"></span>`;
+			el.innerHTML = `<span class="p">${prompt}</span>${hlCmd(text.slice(0, Math.round(o.n)))}<span class="cur"></span>`;
 		},
 		/** Leaves the full command, without the cursor. */
 		onComplete() {
-			el.innerHTML = `<span class="p">${prompt}</span>${text}`;
+			el.innerHTML = `<span class="p">${prompt}</span>${hlCmd(text)}`;
 		},
 	});
 }
@@ -30,6 +31,6 @@ export function typeInto(t, el, text, { prompt = '', speed = 0.035, at } = {}) {
  * @param {string} prompt */
 export const fillStatic = (el, text, prompt) => {
 	if (el) {
-		el.innerHTML = `<span class="p">${prompt}</span>${text}`;
+		el.innerHTML = `<span class="p">${prompt}</span>${hlCmd(text)}`;
 	}
 };

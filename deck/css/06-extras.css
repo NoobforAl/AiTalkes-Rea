@@ -3,7 +3,7 @@
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	grid-auto-flow: column;
-	grid-template-rows: repeat(5, auto);
+	grid-template-rows: repeat(4, auto);
 	gap: var(--s3) var(--s5);
 	margin: 0;
 	padding: 0;
@@ -320,31 +320,21 @@ table.cmp.three tr.now td {
 	min-height: 0;
 }
 
-/* the main message and a fun fact side by side (tools slide) */
-.with-fact {
-	display: grid;
-	grid-template-columns: 1fr 1.6fr;
-	gap: var(--s4);
-	align-items: stretch;
-}
-.with-fact .callout {
-	margin: 0;
-}
-.with-fact .card.fact {
+.card.fact {
 	display: grid;
 	align-items: center;
 	min-height: 0;
 	padding: var(--s2) var(--s3);
 }
-.with-fact .card.fact p {
+.card.fact p {
 	margin: 0;
 	font-size: 30px;
 	line-height: 1.45;
 }
-.with-fact .card.fact b {
+.card.fact b {
 	font-weight: 700;
 }
-.with-fact .card.fact a {
+.card.fact a {
 	color: var(--slide-accent);
 	text-decoration: underline;
 }
@@ -364,8 +354,9 @@ table.cmp.three tr.now td {
 	display: grid;
 	grid-template-columns: 1.15fr 1fr;
 	gap: var(--s4);
-	flex: 1;
-	min-height: 0;
+	/* fixed: a longer chat scrolls inside instead of pushing the callout into the footer */
+	height: 560px;
+	flex: none;
 }
 .gui-pane {
 	display: flex;
@@ -420,6 +411,10 @@ table.cmp.three tr.now td {
 	display: flex;
 	flex-direction: column;
 	gap: var(--s2);
+}
+/* the static end state shows the newest messages; older ones leave at the top, as in a chat */
+.gui-chat.at-end {
+	justify-content: flex-end;
 }
 .gui-msg {
 	max-width: 88%;

@@ -46,16 +46,32 @@ const STORY = [
 	},
 	{
 		who: 'agent',
+		say: 'Who calls it? That tells me where the buffer comes from.',
+		tool: 'procedure_callers',
+		arg: '0x140001130',
+		result: 'FUN_140001000 (main) @ 0x140001097',
+		phase: 3,
+	},
+	{
+		who: 'agent',
 		say: 'I will decompile that function.',
 		tool: 'procedure_pseudo_code',
 		arg: '0x140001130',
 		result: 'buf[i] = (buf[i] ^ "S3cr3t!"[i%7]) + 7;',
-		ev: 'ev_4620a2e3… · observed · real REA run, 2026-12-16',
+		ev: 'ev_c797338a… · observed · real REA run, 2026-12-18',
 		phase: 5,
 	},
 	{
 		who: 'agent',
-		say: 'It is repeating-key XOR, then +7. Key "S3cr3t!". Evidence: ev_4620a2e3… Reverse it to decrypt.',
+		say: 'Repeating-key XOR, then +7. I will write analysis/easy_decrypt.py to undo it and run it.',
+		tool: 'python3',
+		arg: 'p = ((c - 7) & 0xFF) ^ key[i % 7]',
+		result: '"This is the key, AI can decompile everything"',
+		phase: 6,
+	},
+	{
+		who: 'agent',
+		say: 'Decrypted. Key "S3cr3t!", evidence ev_c797338a…, plaintext from my script.',
 		phase: 6,
 	},
 ];
@@ -65,6 +81,7 @@ const STORY = [
 export function agentGuiStatic(s) {
 	const chat = must(s, '.gui-chat');
 	chat.replaceChildren();
+	chat.classList.add('at-end');
 	for (const beat of STORY) {
 		const bubble = document.createElement('div');
 		bubble.className = `gui-msg ${beat.who}`;
@@ -112,6 +129,7 @@ export const agentGuiAnims = {
 
 		// reset to an empty GUI
 		chat.replaceChildren();
+		chat.classList.remove('at-end');
 		callCard.classList.remove('on');
 		wire.classList.remove('on');
 		resultEl.classList.remove('on');

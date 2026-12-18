@@ -2,7 +2,7 @@
 
 import { addClass, must } from './dom.js';
 import { renderGraph } from './graph.js';
-import { hlAsmLine, hlC, hlLog } from './highlight.js';
+import { esc, hlAsmLine, hlC, hlLog } from './highlight.js';
 
 /** @typedef {import('./types.js').Cast} Cast */
 /** @typedef {import('./types.js').CastStep} CastStep */
@@ -68,18 +68,36 @@ function castNote(st) {
 
 /** Highlighted HTML for one output line, by what the step printed.
  * @param {CastStep} st
- * @param {string} l */
-function castHighlight(st, l) {
+ * @param {string} l
+ * @param {string} tool  the last mini-rea tool call above this line ("" before the first) */
+function castHighlight(st, l, tool) {
 	if (l.startsWith('⋮')) {
 		return `<span class="cut">${l}</span>`;
 	}
 	if (st.label === 'Disassemble') {
 		return hlAsmLine(l);
 	}
-	if (st.label === 'Decompile') {
+	if (st.label === 'Decompile' || tool === 'decompile') {
 		return hlC(l);
 	}
+	if (tool === 'try_decrypt' && l.trim()) {
+		return `<span class="tk-ok">${esc(l)}</span>`; // the plaintext
+	}
 	return hlLog(l);
+}
+
+/** Highlighted HTML for a step's output lines; a "> tool …" line changes how the lines under it are colored.
+ * @param {CastStep} st */
+function castLines(st) {
+	let tool = '';
+	return st.lines.map((l) => {
+		const call = /^> (?<tool>[a-z_]+)/.exec(l);
+		if (call) {
+			tool = call.groups?.tool ?? '';
+			return `<span class="o">${hlLog(l)}</span>`;
+		}
+		return `<span class="o">${castHighlight(st, l, tool) || ' '}</span>`;
+	});
 }
 
 /** Fills the window title and the caption under a recording slide's terminal.
@@ -127,9 +145,7 @@ export function castBoxes(s, c) {
 		if (layout) {
 			out.classList.add(layout);
 		}
-		out.innerHTML =
-			st.lines.map((l) => `<span class="o">${castHighlight(st, l) || ' '}</span>`).join('') +
-			`<span class="o cm">${castNote(st)}</span>`;
+		out.innerHTML = `${castLines(st).join('')}<span class="o cm">${castNote(st)}</span>`;
 		b.append(cmd, out);
 		body.append(b);
 		return { b, cmd, out };

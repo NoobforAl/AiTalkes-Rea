@@ -288,12 +288,14 @@
 	/* biome-ignore lint/complexity/noImportantStyles: overrides Reveal's inline display:block */
 	display: flex !important;
 }
-.divider .big-n {
-	font-size: 220px;
-	font-weight: 800;
-	color: var(--slide-accent);
-	line-height: 1;
-}
 .divider h2 {
 	font-size: 80px;
+}
+/* a recording's result worth reading: the decrypted plaintext */
+.tk-ok {
+	color: #1b6e2a;
+	font-weight: 700;
+	background: #e3f4e5;
+	border-radius: 4px;
+	padding: 0 4px;
 }

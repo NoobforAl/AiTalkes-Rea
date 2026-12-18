@@ -7,7 +7,7 @@ import { showGraph } from './casts.js';
 import { JUMP_END, STATIC } from './config.js';
 import { byId, must, q } from './dom.js';
 import { highlightSlides } from './highlight-setup.js';
-import { installManualStepping, installTouchStepping } from './keys.js';
+import { installManualStepping, installSpeakerStepping, installTouchStepping } from './keys.js';
 import { installSourcePopup } from './sources.js';
 import { state } from './state.js';
 import { prepareAllSlides, showLastCastSteps, staticState } from './static-state.js';
@@ -46,7 +46,9 @@ const deck = new Reveal({
 	backgroundTransition: 'none',
 	center: false,
 	pdfSeparateFragments: false,
+	plugins: [Reflect.get(window, 'RevealNotes')], // S opens the speaker view: this slide, the next one, a timer
 });
+installSpeakerStepping(deck);
 
 /** The style="..." attributes written in index.html; enter() clears every inline style, so it has to put these back. */
 const ownStyles = new Map(

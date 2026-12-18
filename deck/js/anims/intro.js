@@ -37,8 +37,7 @@ export const introAnims = {
 	/** A chapter divider. */
 	divider(s) {
 		timeline()
-			.from(q(s, '.big-n'), { scale: 0.5, autoAlpha: 0, duration: 0.6, ease: 'back.out(1.6)' })
-			.from(q(s, 'h2,p'), { x: -60, autoAlpha: 0, duration: 0.6, stagger: 0.15 }, '-=0.2')
+			.from(q(s, 'h2,p'), { x: -60, autoAlpha: 0, duration: 0.6, stagger: 0.15 })
 			.from(q(s, '.blob'), { scale: 0.7, autoAlpha: 0, duration: 0.9 }, 0);
 	},
 	/** The default: the cards and boxes of a slide slide in one after the other. */

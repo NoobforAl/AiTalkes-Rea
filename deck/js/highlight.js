@@ -218,9 +218,20 @@ export function hlAsmLine(line) {
 	return esc(line);
 }
 
-/* ---------- command output (make info / strings / functions): addresses and numbers only ---------- */
+/* ---------- command output (make info / strings / functions, mini-rea, xrefs) ---------- */
+/** A match that starts a line, or follows only spaces.
+ * @param {string} m
+ * @param {string} text
+ * @param {number} end */
+const atLineStart = (m, text, end) => !text.slice(0, end - m.length).trim();
 /** @type {Rule[]} */
 const LOG_RULES = [
+	[/[;#] .*/y, (m, text, end) => (atLineStart(m, text, end) && 'comment') || null], // "; references to …", "# 69 functions"
+	[/> [a-z_]+/y, (m, text, end) => (atLineStart(m, text, end) && 'flow') || null], // a mini-rea tool call
+	[/ev_[0-9a-f]+(?:\.\.\.|…)?/y, 'type'], // REA / mini-rea evidence id
+	[/"(?:[^"\\]|\\.)*"/y, 'str'],
+	[/\b(?:FUN|LAB|DAT)_[0-9a-fA-F]+\b|\bfcn\.[0-9a-f]+\b/y, 'fn'],
+	[/\[?\b(?:[A-Z]+_)?(?:DATA|CALL|JUMP|READ|WRITE)\b\]?/y, 'kw'], // reference kinds
 	[/\b0x[0-9a-fA-F]{6,}\b/y, 'addr'],
 	[/\b[0-9a-f]{8,16}\b/y, 'addr'], // Ghidra prints addresses without the 0x prefix
 	[/\b(?:0x[0-9a-fA-F]+|\d+)\b/y, 'num'],
@@ -228,6 +239,32 @@ const LOG_RULES = [
 /** Command output to highlighted HTML.
  * @param {string} text */
 export const hlLog = (text) => scan(text, LOG_RULES);
+
+/* ---------- a typed shell command ---------- */
+/** @type {Rule[]} */
+const CMD_RULES = [
+	[/#.*/y, 'comment'],
+	[/^[\w.-]+/y, 'kw'], // the program: make, npx, claude, export …
+	[/"(?:[^"\\]|\\.)*"|'[^']*'/y, 'str'],
+	[/(?<=\s)--?[\w-]+/y, 'type'], // flags
+	[/\b[A-Z][A-Z_]*(?==)/y, 'const'], // T=, F=, GHIDRA_INSTALL_DIR=
+	[/\$\w+/y, 'const'],
+	[
+		/(?<=\s)[a-z][\w-]*(?=\s|$)/y,
+		(m, text, end) =>
+			(text
+				.slice(0, end - m.length)
+				.trim()
+				.split(/\s+/).length === 1 &&
+				'fn') ||
+			null,
+	], // make target / subcommand
+	[/[\w./-]*\/[\w./-]*/y, 'sym'], // paths
+	[/\b0x[0-9a-fA-F]+\b|\b\d+\b/y, 'num'],
+];
+/** A shell command (without the prompt) to highlighted HTML.
+ * @param {string} text */
+export const hlCmd = (text) => scan(text, CMD_RULES);
 
 /**
  * Highlights an element's text in place; existing child markup (<b>, <span class="hl">) is kept.
@@ -246,8 +283,8 @@ export function highlightDOM(el, lang) {
 		if (!text.data.trim()) {
 			continue;
 		}
-		if (lang === 'log' && text.parentElement?.closest('.k, .p')) {
-			continue; // prompts and call-outs keep their own style
+		if (lang === 'log' && text.parentElement?.closest('.k, .p, span[style], [class*="tk-"]')) {
+			continue; // prompts, call-outs, styled comments and text colored already keep their style
 		}
 		nodes.push(text);
 	}

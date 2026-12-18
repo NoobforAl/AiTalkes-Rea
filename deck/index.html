@@ -50,8 +50,6 @@
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-nochat" viewBox="0 0 24 24"><path d="M4 4h16v12H10l-5 4v-4H4z"/><path d="M9.5 7.5l5 5"/><path d="M14.5 7.5l-5 5"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 15v2"/></symbol>
-  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></symbol>
-  <symbol id="i-confirm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4.5 3-7 7-7 1.5 0 2.9.4 4 1"/><path d="M15 18l2.5 2.5L22 15.5"/></symbol>
 </svg>
 <div id="chrome">
   <nav id="re-progress" class="off" aria-label="Reverse engineering progress"></nav>
@@ -83,11 +81,10 @@
     <li><a href="#/target"><span class="no">2</span><span class="tx"><b>First target: malware</b><small>A tiny file-encrypting sample</small></span></a></li>
     <li><a href="#/manual"><span class="no">3</span><span class="tx"><b>Manual analysis with Ghidra</b><small>By hand: recon to the key</small></span></a></li>
     <li><a href="#/agent"><span class="no">4</span><span class="tx"><b>AI agent with REA</b><small>The same work, driven by one prompt</small></span></a></li>
-    <li><a href="#/hard"><span class="no">5</span><span class="tx"><b>Making it harder</b><small>What strings leak; strip, hide, pack</small></span></a></li>
+    <li><a href="#/hard"><span class="no">5</span><span class="tx"><b>Making it harder</b><small>Strip, hide, pack</small></span></a></li>
     <li><a href="#/inside"><span class="no">6</span><span class="tx"><b>Inside REA</b><small>The code behind the agent's tools</small></span></a></li>
     <li><a href="#/build"><span class="no">7</span><span class="tx"><b>Build your own agent</b><small>One file, four tools</small></span></a></li>
     <li><a href="#/verify"><span class="no">8</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
-    <li><a href="#/summary"><span class="no">9</span><span class="tx"><b>Summary</b><small>Manual, agent, hybrid</small></span></a></li>
   </ol>
 </section>
 
@@ -113,11 +110,10 @@
 <section id="why" class="frame" data-anim="stagger">
   <h2>Understanding a program without its source</h2>
   <div class="cards">
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-binary"/></svg>1 · We read the binary</h3><p>All we have is an executable; there is no source.</p></div>
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-puzzle"/></svg>2 · We find the logic</h3><p>We rebuild the strings, functions and algorithm.</p></div>
-    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-robot"/></svg>3 · AI helps</h3><p>An agent runs the tools itself and summarizes the results.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-binary"/></svg>We read the binary</h3><p>All we have is an executable; there is no source.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-puzzle"/></svg>We find the logic</h3><p>We rebuild the strings, functions and algorithm.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-robot"/></svg>AI helps</h3><p>An agent runs the tools itself and summarizes the results.</p></div>
   </div>
-  <div class="callout">One sample, two ways: <span class="green">first by hand, then with an agent.</span></div>
 </section>
 
 <!-- 2b · Who does RE -->
@@ -172,10 +168,7 @@
     <a class="card tool soft" href="https://ghidra-sre.org/" target="_blank" rel="noopener"><img src="images/ghidra.png" class="contain" alt="Ghidra dragon logo"><h3>Ghidra <span class="ext">↗</span></h3><p>The NSA's open-source suite: disassembler, decompiler and scripting.</p><p class="eg">Free · <span class="green">we use it today</span>.</p></a>
     <a class="card tool" href="https://www.radare.org/" target="_blank" rel="noopener"><img src="images/radare2.png" class="contain boxed" alt="radare2 logo"><h3>radare2 <span class="ext">↗</span></h3><p>A command-line framework: disassemble, debug and patch from a shell.</p><p class="eg">Free, open source; GUI: Cutter / Iaito.</p></a>
   </div>
-  <div class="with-fact">
-    <div class="callout">All three turn a binary into <span class="green">functions, strings and pseudo-C</span>.</div>
-    <div class="card fact"><p><b>Fun fact:</b> the woman in the IDA logo is not <a href="https://www.computerhistory.org/babbage/adalovelace/" target="_blank" rel="noopener">Ada Lovelace ↗</a>, often called "the first programmer". She is <span class="green">Madame de Maintenon</span>, who secretly married King Louis XIV of France.</p></div>
-  </div>
+  <div class="card fact"><p><b>Fun fact:</b> the woman in the IDA logo is not <a href="https://www.computerhistory.org/babbage/adalovelace/" target="_blank" rel="noopener">Ada Lovelace ↗</a>, often called "the first programmer". She is <span class="green">Madame de Maintenon</span>, who secretly married King Louis XIV of France.</p></div>
 </section>
 
 <!-- 3 · Target overview -->
@@ -199,7 +192,6 @@
 <!-- 4 · Divider 1 -->
 <section id="manual" class="divider" data-anim="divider">
   <div class="blob"></div>
-  <div class="big-n">3</div>
   <h2>Manual analysis with <span class="green">Ghidra</span></h2>
   <p class="muted">One sample by hand: from recon to the key</p>
 </section>
@@ -265,10 +257,10 @@ functions    69 (28 with a real name)
   </div>
   </div>
   <div class="flow">
-    <div class="node"><b>1 · Skip names</b>28 are library code</div><div class="arrow">→</div>
-    <div class="node"><b>2 · Take a clue</b>The string S3cr3t!</div><div class="arrow">→</div>
-    <div class="node key"><b>3 · Who uses it?</b>FUN_140001130</div><div class="arrow">→</div>
-    <div class="node"><b>4 · Who calls it?</b>main</div>
+    <div class="node"><b>Skip names</b>28 are library code</div><div class="arrow">→</div>
+    <div class="node"><b>Take a clue</b>The string S3cr3t!</div><div class="arrow">→</div>
+    <div class="node key"><b>Who uses it?</b>FUN_140001130</div><div class="arrow">→</div>
+    <div class="node"><b>Who calls it?</b>main</div>
   </div>
   <div class="callout">No clue? Try the largest (<code>Q=top:12</code>), but <span class="green">the top one here is only runtime code.</span></div>
 </section>
@@ -343,7 +335,6 @@ functions    69 (28 with a real name)
 <!-- 9 · Divider 2 -->
 <section id="agent" class="divider" data-anim="divider">
   <div class="blob"></div>
-  <div class="big-n">4</div>
   <h2>AI agent with <span class="green">REA</span></h2>
   <p class="muted">The same target, one prompt</p>
 </section>
@@ -359,26 +350,21 @@ functions    69 (28 with a real name)
   <div class="term"><div class="bar"><i></i> install</div><div class="body"><span class="p">$</span> npx rea-agents setup</div></div>
 </section>
 
-<!-- 10b · Wiring REA -->
+<!-- 10b · Install REA (its own setup: github.com/morluto/rea, docs/getting-started/installation.md) -->
 <section class="frame" data-anim="stagger">
-  <h2>Wiring REA to Ghidra: three commands, one prompt</h2>
+  <h2>Install REA: one setup, then a prompt</h2>
   <div class="steps">
-    <div class="step-card"><span class="n">1</span><b class="mono">make ghidra</b><p>Installs Ghidra 12.2 into tools/</p></div>
-    <div class="step-card"><span class="n">2</span><b class="mono">make rea-doctor</b><p>Checks that REA can use that Ghidra</p></div>
-    <div class="step-card"><span class="n">3</span><b class="mono">make rea-setup</b><p>Adds the MCP server and the REA skill to your agent</p></div>
-    <div class="step-card"><span class="n">4</span><b class="mono">paste a prompt</b><p>Any file in prompts/ (the agent never sees the answers)</p></div>
+    <div class="step-card"><span class="n">1</span><b class="mono">make ghidra</b><p>Ghidra 12.2 into tools/, once; it needs a full JDK</p></div>
+    <div class="step-card"><span class="n">2</span><b class="mono">npx rea-agents setup</b><p>Tell it where Ghidra is, pick your agent, approve, restart the agent</p></div>
+    <div class="step-card"><span class="n">3</span><b class="mono">npx rea-agents doctor</b><p>Checks that REA can use that Ghidra</p></div>
+    <div class="step-card"><span class="n">4</span><b class="mono">make targets</b><p>Copies the samples, then paste any file from prompts/</p></div>
   </div>
-  <div class="term"><div class="bar"><i></i> .mcp.json</div>
-<div class="body" style="font-size:24px;line-height:1.35;tab-size:4"><span class="p">$</span> cat .mcp.json
-{
-	"mcpServers": {
-		"rea": {
-			"command": "node",
-			"args": ["scripts/rea.mjs"]
-		}
-	}
-}</div></div>
-  <div class="callout">One MCP entry (<code>.mcp.json</code>) starts <span class="green">scripts/rea.mjs</span>, which points REA at our Ghidra.</div>
+  <div class="term"><div class="bar"><i></i> install REA, step by step</div>
+<div class="body" style="font-size:24px;line-height:1.55"><span class="p">$</span> make ghidra                                               <span style="color:var(--slide-muted)"># Ghidra 12.2 into tools/ (once)</span>
+<span class="p">$</span> export GHIDRA_INSTALL_DIR=$PWD/tools/ghidra_12.2_PUBLIC   <span style="color:var(--slide-muted)"># where REA finds Ghidra</span>
+<span class="p">$</span> npx rea-agents setup                                      <span style="color:var(--slide-muted)"># REA's MCP connection + skill for your agent</span>
+<span class="p">$</span> npx rea-agents doctor --provider ghidra                   <span style="color:var(--slide-muted)"># is Ghidra ready for REA?</span>
+<span class="p">$</span> make targets                                              <span style="color:var(--slide-muted)"># the samples the prompts read</span></div></div>
 </section>
 
 <!-- 11 · Watch the agent work: the loop, on a real run (animated GUI) -->
@@ -390,13 +376,14 @@ functions    69 (28 with a real name)
       <div class="gui-chat"></div>
     </div>
     <div class="gui-pane gui-right">
-      <div class="gui-head green"><i></i> REA · Ghidra 12.2</div>
+      <div class="gui-head green"><i></i> REA · Ghidra 12.2 · Python</div>
       <div class="gui-tools">
         <span class="gui-pill" data-tool="open_binary">open_binary</span>
         <span class="gui-pill" data-tool="search_strings">search_strings</span>
         <span class="gui-pill" data-tool="xrefs">xrefs</span>
         <span class="gui-pill" data-tool="procedure_pseudo_code">procedure_pseudo_code</span>
         <span class="gui-pill" data-tool="procedure_callers">procedure_callers</span>
+        <span class="gui-pill" data-tool="python3">python3</span>
       </div>
       <div class="gui-body">
         <div class="gui-call">
@@ -433,68 +420,23 @@ functions    69 (28 with a real name)
     <div class="card"><h3>Manual: <span class="stat" style="font-size:56px">6</span> human decisions</h3><p>Full control, but slow and repetitive.</p></div>
     <div class="card soft"><h3>Agent: <span class="stat" style="font-size:56px">2</span> human touchpoints</h3><p>Prompt and review; everything else is automated.</p></div>
   </div>
-  <div class="callout">The tools are the same. <span class="green">You keep the first word and the last.</span></div>
 </section>
 
-<!-- 13 · Strings give away the logic: todo.exe (real: make strings T=targets/todo/todo.exe Q=values,where) -->
+<!-- 13a · Making it harder: what we did to the samples, and the tools that go further -->
 <section id="hard" class="frame" data-anim="stagger">
-  <h2>A strings dump gives away the logic</h2>
-  <div class="term"><div class="bar"><i></i> make strings</div>
-<div class="body"><span class="p">$</span> make strings T=targets/todo/todo.exe Q=values,where
-140003318    32  "DELETE FROM tasks WHERE id = <span class="k">%s</span>;"
-140003340    40  "UPDATE tasks SET done = 1 WHERE id = <span class="k">%s</span>;"
-140003390    38  "INSERT INTO tasks(title) VALUES('<span class="k">%s</span>');"
-1400033b8    59  "INSERT OR IGNORE INTO tags(task_id, name) VALUES(<span class="k">%s</span>, '<span class="k">%s</span>');"</div></div>
-  <div class="flow">
-    <div class="node"><b>make info</b>PE · 90 functions · winsqlite3</div><div class="arrow">→</div>
-    <div class="node key"><b>make strings</b>every write query uses %s</div><div class="arrow">→</div>
-    <div class="node"><b>xrefs</b>who builds this SQL?</div>
+  <h2>How to make reverse engineering harder</h2>
+  <div class="cards two dense fit">
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-scissors"/></svg>Strip &amp; link static</h3><p>weakcrypt names 28 of its 69 functions; the stripped, static hard sample names none of its 734.</p><p class="eg">Cost: bigger files (739 KB here); no names in your crash reports.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-hidden"/></svg>Hide every literal</h3><p><code>make strings</code> never shows the hard sample's key: it is stored XOR-encoded.</p><p class="eg">Cost: a little CPU to decode each value at run time.</p></div>
+    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Pack it</h3><p>UPX: entropy jumps from 6.21 to 7.92 bits/byte, a giveaway, and <code>upx -d</code> undoes it.</p><p class="eg">Cost: every start unpacks it in memory; antivirus often flags it.</p></div>
+    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Virtualize &amp; obfuscate</h3><p>VMProtect, Themida: functions run as private bytecode. OLLVM: flattened control flow.</p><p class="eg">Cost: protected code runs many times slower, so protect little.</p></div>
   </div>
-  <div class="callout">A small to-do app: from its strings alone we know the <span class="green">database, every write query</span> and a likely <span class="green">SQL injection</span> (input pasted in with <code>%s</code>).</div>
-</section>
-
-<!-- 13b · todo.exe: the schema (one big string) -->
-<section class="frame" data-anim="walk">
-  <h2>The schema: one string holds the whole database</h2>
-  <div class="split wide-l" style="grid-template-columns: 1.5fr 1fr">
-    <div class="code sql"><span class="ln" data-step="1">CREATE TABLE IF NOT EXISTS tasks (</span><span class="ln" data-step="1">  id INTEGER PRIMARY KEY AUTOINCREMENT,</span><span class="ln" data-step="1">  title TEXT NOT NULL,</span><span class="ln" data-step="1">  done INTEGER NOT NULL DEFAULT 0,</span><span class="ln" data-step="1">  priority INTEGER NOT NULL DEFAULT 1,</span><span class="ln" data-step="1">  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);</span><span class="ln"> </span><span class="ln" data-step="2">CREATE TABLE IF NOT EXISTS tags (</span><span class="ln" data-step="2">  task_id INTEGER NOT NULL</span><span class="ln" data-step="2">    REFERENCES tasks(id) ON DELETE CASCADE,</span><span class="ln" data-step="2">  name TEXT NOT NULL,</span><span class="ln" data-step="2">  PRIMARY KEY (task_id, name));</span><span class="ln"> </span><span class="ln" data-step="3">CREATE INDEX IF NOT EXISTS idx_tasks_done
-  ON tasks(done, priority);</span></div>
-    <ul class="bullets caps">
-      <li data-step="1">tasks: the main table, with a timestamp</li>
-      <li data-step="2">tags: a <span class="green">foreign key</span> back to tasks</li>
-      <li data-step="3">An index for the list order</li>
-    </ul>
-  </div>
-  <div class="callout">The entire schema sits in the binary as <span class="green">one string</span> (line breaks added for reading). No source needed.</div>
-</section>
-
-<!-- 13a · General hardening recipe -->
-<section class="frame" data-anim="stagger">
-  <h2>How to make a program harder to reverse</h2>
-  <div class="cards">
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-scissors"/></svg>Strip &amp; link static</h3><p>Bury the signal in noise: weakcrypt (dynamic) names 28 of 69 functions; a stripped, static binary names none of its 734.</p></div>
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-hidden"/></svg>Hide every literal</h3><p>Encode the queries and the schema too: on an encoded build, <code>make strings</code> finds none of them.</p></div>
-    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Pack it</h3><p>UPX raises entropy from 6.21 to 7.92 bits/byte — but that jump is itself the giveaway.</p></div>
-  </div>
-  <div class="callout">None of this survives a careful decompile: <span class="green">it slows the analyst down, it does not stop them.</span></div>
-</section>
-
-<!-- 13a2 · Real-world protection tools (informational, like the "tools of reverse engineering" slide; not run here) -->
-<section class="frame" data-anim="stagger">
-  <h2>Real-world tools against extraction</h2>
-  <div class="cards">
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Packers</h3><p>UPX compresses the code and decompresses it in memory at startup. Free, fast — and well-known: <code>upx -d</code> undoes it in seconds.</p></div>
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Protectors</h3><p>VMProtect and Themida turn chosen functions into private bytecode run by an injected virtual machine, plus anti-debug and anti-dump checks.</p></div>
-    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-shuffle"/></svg>Obfuscators</h3><p>OLLVM-style compiler passes flatten control flow and add bogus branches at compile time — no extra binary to ship.</p></div>
-  </div>
-  <div class="callout">They trade the analyst's time for yours, not certainty for yours: <span class="green">a well-resourced, patient team can still take any of them apart.</span></div>
   <p class="src">VMProtect: vmpsoft.com · Themida: oreans.com · UPX: upx.github.io</p>
 </section>
 
 <!-- 13e · Divider 3 -->
 <section id="inside" class="divider" data-anim="divider">
   <div class="blob"></div>
-  <div class="big-n">6</div>
   <h2>Inside <span class="green">REA</span>, and how to build your own</h2>
   <p class="muted">Read the agent's tools as we read a binary: piece by piece</p>
 </section>
@@ -527,15 +469,14 @@ functions    69 (28 with a real name)
   </div>
   <div class="cards">
     <div class="card"><h3>The model decides</h3><p>It reads the result and picks the next tool. Exact bytes come from the tools.</p></div>
-    <div class="card"><h3>REA connects</h3><p>TypeScript. REA 7.0.0 offers 274 tools to our agent.</p></div>
+    <div class="card"><h3>REA connects</h3><p>TypeScript. REA 7.2.0 offers 288 tools to our agent.</p></div>
     <div class="card soft"><h3>Ghidra computes</h3><p>A Java script inside Ghidra answers each request.</p></div>
   </div>
-  <div class="callout">The AI part is small: <span class="green">exact tools do the exact work.</span></div>
 </section>
 
 <!-- 13h · REA code: contract -->
 <section class="frame" data-anim="walk">
-  <h2>REA code 1: a tool is a contract</h2>
+  <h2>REA code: a tool is a contract</h2>
   <div class="split code-l">
     <div class="code" data-lang="js"><span class="ln" data-step="1">official(</span><span class="ln" data-step="1">  "procedure_pseudo_code",</span><span class="ln" data-step="2">  providerUiNetworkEvidenceEffects,</span><span class="ln" data-step="3">  "Decompile one analyzed procedure by symbol or
    provider-normalized address. Returns provider-specific
@@ -548,12 +489,12 @@ functions    69 (28 with a real name)
     </ul>
   </div>
   <div class="callout">A tool description is <span class="green">part of the prompt</span>. Write it as carefully as code.</div>
-  <p class="src">REA 7.0.0 · <button type="button" class="src-link" data-source="rea-contract">src/contracts/officialToolContracts.ts</button> · shortened: ... marks what is left out</p>
+  <p class="src">REA 7.2.0 · <button type="button" class="src-link" data-source="rea-contract">src/contracts/officialToolContracts.ts</button> · shortened: ... marks what is left out</p>
 </section>
 
 <!-- 13i · REA code: start Ghidra -->
 <section class="frame" data-anim="walk">
-  <h2>REA code 2: start Ghidra without a window</h2>
+  <h2>REA code: start Ghidra without a window</h2>
   <div class="split code-l">
     <div class="code" data-lang="js"><span class="ln">return [</span><span class="ln" data-step="1">  options.projectRoot,</span><span class="ln" data-step="1">  existing?.projectName ?? "rea-project",</span><span class="ln">  ...</span><span class="ln" data-step="2">  "-import",</span><span class="ln" data-step="2">  options.packedProgramPath ?? options.targetPath,</span><span class="ln">  ...</span><span class="ln" data-step="3">  "-readOnly",</span><span class="ln" data-step="3">  "-deleteProject",</span><span class="ln">  ...</span><span class="ln" data-step="4">  "-postScript",</span><span class="ln">  ...</span><span class="ln" data-step="4">  options.bridgeScriptPath,</span><span class="ln" data-step="4">  options.descriptorPath,</span><span class="ln">];</span></div>
     <ul class="bullets caps">
@@ -564,12 +505,12 @@ functions    69 (28 with a real name)
     </ul>
   </div>
   <div class="callout">Same <code>analyzeHeadless</code> as <code>make decompile</code>, but REA <span class="green">keeps Ghidra running</span> between questions.</div>
-  <p class="src">REA 7.0.0 · <button type="button" class="src-link" data-source="rea-launcher">src/ghidra/GhidraLauncher.ts</button> · shortened: ... marks what is left out</p>
+  <p class="src">REA 7.2.0 · <button type="button" class="src-link" data-source="rea-launcher">src/ghidra/GhidraLauncher.ts</button> · shortened: ... marks what is left out</p>
 </section>
 
 <!-- 13j · REA code: bridge -->
 <section class="frame" data-anim="walk">
-  <h2>REA code 3: the bridge inside Ghidra</h2>
+  <h2>REA code: the bridge inside Ghidra</h2>
   <div class="split code-l">
     <div class="code" data-lang="c"><span class="ln" data-step="1">return switch (request.method) {</span><span class="ln">  ...</span><span class="ln" data-step="2">  case "procedure_assembly" -&gt;</span><span class="ln" data-step="2">      procedureAssembly(request.params);</span><span class="ln" data-step="2">  case "procedure_callers" -&gt;</span><span class="ln" data-step="2">      procedureCalls(request.params, true);</span><span class="ln" data-step="2">  case "xrefs" -&gt; xrefs(request.params);</span><span class="ln">  ...</span><span class="ln" data-step="3">  default -&gt; throw new RequestFailure(</span><span class="ln" data-step="3">      "method_unavailable", ...</span><span class="ln">};</span><span class="ln">...</span><span class="ln" data-step="4">results = decompiler.decompileFunction(</span><span class="ln" data-step="4">    function, decompileTimeoutSeconds, monitor);</span></div>
     <ul class="bullets caps">
@@ -580,12 +521,12 @@ functions    69 (28 with a real name)
     </ul>
   </div>
   <div class="callout">The agent gets a <span class="green">fixed list of questions</span>, not a shell inside Ghidra.</div>
-  <p class="src">REA 7.0.0 · <button type="button" class="src-link" data-source="rea-bridge">bridge/ghidra/ReaGhidraBridge.java</button> · shortened: ... marks what is left out</p>
+  <p class="src">REA 7.2.0 · <button type="button" class="src-link" data-source="rea-bridge">bridge/ghidra/ReaGhidraBridge.java</button> · shortened: ... marks what is left out</p>
 </section>
 
 <!-- 13k · REA code: evidence -->
 <section class="frame" data-anim="walk">
-  <h2>REA code 4: every answer becomes evidence</h2>
+  <h2>REA code: every answer becomes evidence</h2>
   <div class="split code-l">
     <div class="code" data-lang="js"><span class="ln">const evidenceSemanticContent = (evidence) =&gt; ({</span><span class="ln" data-step="1">  subject: evidence.subject.identity,</span><span class="ln" data-step="1">  provider: evidence.provider,</span><span class="ln">  ...</span><span class="ln" data-step="2">  operation: evidence.operation,</span><span class="ln" data-step="2">  parameters: evidence.parameters,</span><span class="ln">  ...</span><span class="ln" data-step="2">  normalized_result: evidence.normalized_result,</span><span class="ln">  ...</span><span class="ln" data-step="3">  limitations: evidence.limitations,</span><span class="ln">  ...</span><span class="ln">});</span><span class="ln"> </span><span class="ln" data-step="4">const computeEvidenceId = (evidence) =&gt;</span><span class="ln" data-step="4">  `ev_${digestCanonicalValue(</span><span class="ln" data-step="4">    evidenceSemanticContent(evidence), "Evidence")}`;</span></div>
     <ul class="bullets caps">
@@ -596,7 +537,7 @@ functions    69 (28 with a real name)
     </ul>
   </div>
   <div class="callout">Change one byte of the record and the ID no longer fits: <span class="green">a claim can be checked.</span></div>
-  <p class="src">REA 7.0.0 · <button type="button" class="src-link" data-source="rea-evidence">src/domain/evidence.ts</button> · shortened, types removed: ... marks what is left out</p>
+  <p class="src">REA 7.2.0 · <button type="button" class="src-link" data-source="rea-evidence">src/domain/evidence.ts</button> · shortened, types removed: ... marks what is left out</p>
 </section>
 
 <!-- 13l · C/C++ questions -->
@@ -639,12 +580,11 @@ functions    69 (28 with a real name)
     <div class="card"><h3>General agent</h3><p>Many tools, any binary. REA already does this.</p></div>
     <div class="card soft"><h3>Special agent</h3><p>Few tools, one kind of program, and <span class="green">one tool that tests a theory.</span></p></div>
   </div>
-  <div class="callout">Next: a special agent for weak ciphers in C programs. <span class="green">One file, four tools.</span></div>
 </section>
 
 <!-- 13o · mini-rea: generic tool -->
 <section class="frame" data-anim="walk">
-  <h2>mini-rea 1: put one tool on top of Ghidra</h2>
+  <h2>mini-rea: put one tool on top of Ghidra</h2>
   <div class="split code-l">
     <div class="code" data-lang="js"><span class="ln" data-step="1">async function ghidra(mode, file, arg) {</span><span class="ln" data-step="1">  const { stdout } = await run(process.execPath,</span><span class="ln" data-step="1">    [driver, mode, file, arg], { cwd: root });</span><span class="ln" data-step="1">  return stdout.replace(/\r/g, '').trim();</span><span class="ln" data-step="1">}</span><span class="ln"> </span><span class="ln" data-step="2">server.registerTool('decompile', {</span><span class="ln" data-step="2">  description: 'Decompile one function of a C/C++ binary...',</span><span class="ln" data-step="3">  inputSchema: z.object({ path: z.string(),</span><span class="ln" data-step="3">    address: z.string().regex(/^0x[0-9a-f]+$/i) }),</span><span class="ln">}, async ({ path, address }) =&gt; {</span><span class="ln" data-step="3">  const file = target(path);   // only files in targets/</span><span class="ln">  const result = await ghidra('decompile', file, address);</span><span class="ln" data-step="4">  return evidence('decompile', file, { address }, result);</span><span class="ln">});</span></div>
     <ul class="bullets caps">
@@ -654,13 +594,12 @@ functions    69 (28 with a real name)
       <li data-step="4">Evidence: hash of file, question and result</li>
     </ul>
   </div>
-  <div class="callout">No AI in this file. <span class="green">Any MCP agent can use it.</span></div>
   <p class="src"><button type="button" class="src-link" data-source="mini-decompile">agent/mini-rea.mjs</button> · line breaks changed to fit</p>
 </section>
 
 <!-- 13p · mini-rea: special tool -->
 <section class="frame" data-anim="walk">
-  <h2>mini-rea 2: the tool that makes it special</h2>
+  <h2>mini-rea: the tool that makes it special</h2>
   <div class="split code-l">
     <div class="code" data-lang="js"><span class="ln" data-step="1">server.registerTool('try_decrypt', {</span><span class="ln" data-step="1">  description:
     'Test a theory: plain = (cipher - add) XOR key[i % key length].',</span><span class="ln" data-step="2">  inputSchema: z.object({ path: z.string(),</span><span class="ln" data-step="2">    key: z.string().min(1),</span><span class="ln" data-step="2">    add: z.number().int().min(0).max(255) }),</span><span class="ln">}, async ({ path, key, add }) =&gt; {</span><span class="ln">  const file = target(path);</span><span class="ln">  const k = Buffer.from(key, 'latin1');</span><span class="ln" data-step="3">  const plain = (await readFile(file))</span><span class="ln" data-step="3">    .map((c, i) =&gt; (c - add) ^ k[i % k.length]);</span><span class="ln">  return evidence('try_decrypt', file, { key, add }, ...);</span><span class="ln">});</span><span class="ln"> </span><span class="ln" data-step="4">await server.connect(new StdioServerTransport());</span></div>
@@ -689,69 +628,38 @@ functions    69 (28 with a real name)
     <div class="card"><h3>The prompt</h3><ul class="bullets"><li>Target: <code>targets/easy/weakcrypt.exe</code></li><li>String → its users → decompile → test</li><li>Quote an evidence_id for every claim</li><li>Not sure? Write "hypothesis"</li></ul></div>
     <div class="card soft"><h3>What changes</h3><ul class="bullets"><li>Our demo client followed a fixed script</li><li>A model <span class="green">chooses the next call itself</span></li><li>It can try again when a theory fails</li><li>Server and tools stay the same</li></ul></div>
   </div>
-  <div class="callout">Test it like any program: <span class="green">a target with a known answer</span>, run again after every change.</div>
 </section>
 
-<!-- 13s · Other special programs -->
-<section class="frame" data-anim="stagger">
-  <h2>Same recipe, other special programs</h2>
-  <div class="card"><table class="cmp compact three">
-    <tr><th>Program</th><th>Engine</th><th>The special tool</th></tr>
-    <tr><td>C++ app with classes</td><td>Ghidra + a class script</td><td>List classes and their virtual tables</td></tr>
-    <tr><td>Malware triage</td><td>YARA, capa</td><td>Which known behavior matches?</td></tr>
-    <tr><td>Device firmware</td><td>Binwalk + Ghidra</td><td>Extract parts, find the main program</td></tr>
-    <tr><td>Unknown file format</td><td>Your own parser</td><td>Does this layout fit all sample files?</td></tr>
-    <tr><td>C# / .NET app</td><td>ILSpy</td><td>Show one class as C#</td></tr>
-    <tr><td>Android app</td><td>JADX</td><td>Which code uses this permission?</td></tr>
-  </table></div>
-  <div class="callout">Change the engine and the special tool; <span class="green">keep the rest.</span> Only analyze software you own or may examine.</div>
-</section>
-
-<!-- 14 · Cautions -->
+<!-- 14 · Cautions: the agent's mistakes, how we check them, and the agent's own safeguards -->
 <section id="verify" class="frame" data-anim="stagger">
   <h2>Agents make mistakes too; verify the evidence</h2>
-  <div class="cards two">
+  <div class="cards">
     <div class="card risk"><h3>Risk</h3><ul class="bullets"><li>It claims things without evidence</li><li>It trusts a wrong decompile</li><li>It obeys text hidden in the binary</li><li>It runs an unknown file</li></ul></div>
     <div class="card soft"><h3>Mitigation</h3><ul class="bullets"><li>Every claim needs an evidence_id</li><li>Check the pseudo-C against the assembly</li><li>Strings are data, never instructions</li><li>Static analysis only; never run the target</li></ul></div>
-  </div>
-  <div class="callout">An agent's answer is a hypothesis <span class="green">until you can check it.</span></div>
-</section>
-
-<!-- 14b · The agent's own safeguards -->
-<section class="frame" data-anim="stagger">
-  <h2>The agent has its own safeguards</h2>
-  <div class="cards two dense">
-    <div class="card risk">
-      <h3>What can happen</h3>
-      <div class="term"><div class="bar"><i></i> Claude Code</div><div class="body" style="font-size:24px">Sonnet 5.5's safeguards flagged this session…<br>stronger safeguards, which can sometimes flag<br>non&#8209;cybersecurity work. Sonnet 5 is<br>answering instead…<br><br>Details: <span class="k">[cyber]</span></div></div>
-      <p class="muted" style="font-size:22px">A real message from Claude Code, shortened.</p>
-    </div>
-    <div class="card soft">
-      <h3>What it means for you</h3>
-      <ul class="bullets">
-        <li>Legitimate security work can still trip a safety filter</li>
-        <li>Here it only switched models; it did not refuse</li>
-        <li>Real misuse of a model or account can lead to real account action</li>
-      </ul>
+    <div class="card"><h3>Its own safeguards</h3>
+      <div class="term"><div class="bar"><i></i> Claude Code</div><div class="body" style="font-size:20px">Sonnet 5.5's safeguards flagged<br>this session… Sonnet 5 is<br>answering instead…<br>Details: <span class="k">[cyber]</span></div></div>
+      <ul class="bullets"><li>Security work can trip them; here it only switched models</li><li>Say why: your own samples, a course, authorized work</li></ul>
     </div>
   </div>
-  <div class="callout">Say why you're doing this: <span class="green">your own samples, a course, authorized work.</span> Clear context helps the agent help you.</div>
 </section>
 
-<!-- 15 · Summary -->
-<section id="summary" class="frame" data-anim="stagger">
-  <h2>Summary</h2>
-  <div class="cards fit">
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-person"/></svg>Manual</h3><p>Deep understanding of every step with Ghidra</p></div>
-    <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-robot"/></svg>Agent</h3><p>Speed and repeatability with REA</p></div>
-    <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-confirm"/></svg>Hybrid</h3><p>The agent proposes; <span class="green">the human confirms.</span></p></div>
+<!-- 15 · Thank you (not in Contents) -->
+<section id="thanks" class="cover" data-anim="cover">
+  <div class="blob"></div><div class="blob2"></div>
+  <div class="deco" aria-hidden="true">
+    <div class="bar"><i></i> secret.enc, decrypted</div>
+    <span class="r"><b>key</b> "S3cr3t!": -7, then XOR</span>
+    <span class="r hot"><b>out</b> This is the key,</span>
+    <span class="r hot"><b>&nbsp;&nbsp;&nbsp;</b> AI can decompile everything</span>
   </div>
-  <div class="callout">Same six steps, by hand or by agent: <span class="green">the evidence decides.</span></div>
-  <p class="muted" style="font-size:28px">Samples, code and slides: <span class="green">github.com/NoobforAl/AiTalkes-Rea</span><br>Try the samples yourself first; the answers are in <code>solution/</code><br>REA: github.com/morluto/rea · Ghidra: ghidra-sre.org</p>
+  <span class="badge tag">AI Talks · Reverse Engineering</span>
+  <h1>Thank you!<br><span class="green">Questions?</span></h1>
+  <p class="sub">Slides, samples and prompts: all in the repo</p>
 </section>
 
 </div></div>
 <script src="node_modules/reveal.js/dist/reveal.js"></script>
+<script src="node_modules/reveal.js/dist/plugin/notes.js"></script>
 <script type="importmap">{ "imports": { "gsap": "./node_modules/gsap/index.js" } }</script>
 <script type="module" src="js/app.js"></script>
 </body>

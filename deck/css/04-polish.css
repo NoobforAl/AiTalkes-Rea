@@ -233,12 +233,6 @@
 .cover .deco .r.hot b {
 	color: var(--slide-accent-dark);
 }
-.divider .big-n {
-	background: linear-gradient(180deg, var(--slide-accent-light), var(--slide-accent-dark));
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-}
 .cover .deco .bar i {
 	margin-right: 72px;
 }

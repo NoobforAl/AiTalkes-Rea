@@ -61,6 +61,7 @@
  * @property {() => number} getTotalSlides
  * @property {() => number} getScale
  * @property {() => void} layout
+ * @property {(keyCode: number) => void} triggerKey  a key from the speaker view (S)
  */
 
 export {};
