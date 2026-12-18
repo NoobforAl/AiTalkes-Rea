@@ -84,7 +84,7 @@
     <li><a href="#/manual"><span class="no">3</span><span class="tx"><b>Manual analysis with Ghidra</b><small>By hand: recon to the key</small></span></a></li>
     <li><a href="#/todo"><span class="no">4</span><span class="tx"><b>A to-do app with SQLite</b><small>Find the schema and two bugs</small></span></a></li>
     <li><a href="#/agent"><span class="no">5</span><span class="tx"><b>AI agent with REA</b><small>The same work, driven by one prompt</small></span></a></li>
-    <li><a href="#/hard"><span class="no">6</span><span class="tx"><b>A harder target</b><small>Stripped, static, hidden key, decoys</small></span></a></li>
+    <li><a href="#/hard"><span class="no">6</span><span class="tx"><b>Making it harder</b><small>Strip, hide, pack, protect</small></span></a></li>
     <li><a href="#/inside"><span class="no">7</span><span class="tx"><b>Inside REA</b><small>The code behind the agent's tools</small></span></a></li>
     <li><a href="#/build"><span class="no">8</span><span class="tx"><b>Build your own agent</b><small>One file, four tools</small></span></a></li>
     <li><a href="#/verify"><span class="no">9</span><span class="tx"><b>Verify the agent</b><small>Risks and mitigations</small></span></a></li>
@@ -595,14 +595,14 @@ functions    69 (28 with a real name)
 </section>
 
 <!-- 13a · General hardening recipe -->
-<section class="frame" data-anim="stagger">
+<section id="hard" class="frame" data-anim="stagger">
   <h2>How to make a program harder to reverse</h2>
   <div class="cards">
     <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-scissors"/></svg>Strip &amp; link static</h3><p>Bury the signal in noise: weakcrypt (dynamic) names 28 of 69 functions; a stripped, static binary names none of its 734.</p></div>
     <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-hidden"/></svg>Hide literals, not just keys</h3><p>Encode the data itself, like the to-do schema: <code>make strings</code> finds nothing.</p></div>
     <div class="card soft"><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Pack it</h3><p>UPX raises entropy from 6.21 to 7.92 bits/byte — but that jump is itself the giveaway.</p></div>
   </div>
-  <div class="callout">None of this survives a careful decompile. <span class="green">Next:</span> one sample doing all of this, plus decoys and an anti-debug check.</div>
+  <div class="callout">None of this survives a careful decompile: <span class="green">it slows the analyst down, it does not stop them.</span></div>
 </section>
 
 <!-- 13a2 · Real-world protection tools (informational, like the "tools of reverse engineering" slide; not run here) -->
@@ -615,17 +615,6 @@ functions    69 (28 with a real name)
   </div>
   <div class="callout">They trade the analyst's time for yours, not certainty for yours: <span class="green">a well-resourced, patient team can still take any of them apart.</span></div>
   <p class="src">VMProtect: vmpsoft.com · Themida: oreans.com · UPX: upx.github.io</p>
-</section>
-
-<!-- 13b · Hard sample -->
-<section id="hard" class="frame" data-anim="stagger">
-  <h2>Sample 3: a hard target (vault)</h2>
-  <div class="cards">
-    <div class="card"><h3>Stripped + static</h3><p>734 functions and not one name; most of them are libc.</p></div>
-    <div class="card"><h3>Hidden key</h3><p>The key is never a string; it is decoded at runtime.</p></div>
-    <div class="card soft"><h3>Custom cipher</h3><p>FNV-1a → xorshift64*<br>→ rotate + add</p></div>
-  </div>
-  <div class="callout">Decoys: fake AES-256 and S-box; <span class="green">anti-debug corrupts the key under a debugger.</span></div>
 </section>
 
 <!-- 13d · The agent's own safeguards -->
