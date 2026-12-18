@@ -4,6 +4,7 @@
   recon easy/weakcrypt.exe                         first look: type, hash, entropy, sections, imports, strings
   file hard/*                                      file types
   strings -n 6 -t x easy/weakcrypt.exe             strings with their file offset
+  straddr easy/weakcrypt.exe S3cr                  strings with their address (0x140003000), offset, section
   xxd easy/secret.enc                              hex dump
   checksec --file=hard/vault                       ELF protections (NX, PIE, canary, RELRO)
   readelf -hSlW hard/vault                         ELF header, sections, segments
@@ -15,6 +16,11 @@
   objdump -d --start-address=0x140001130 --stop-address=0x1400011b4 easy/weakcrypt.exe
   r2 -q -c 'af @ 0x140001130; pdf @ 0x140001130' easy/weakcrypt.exe   one function, with jump arrows
   r2 -q -c 'aaa; afl' todo/todo.exe                list of functions
+
+  Cross-references (who uses this?)
+  xrefs easy/weakcrypt.exe S3cr3t                  code that uses a string (found by its text)
+  xrefs easy/weakcrypt.exe 0x140003000             code that uses an address
+  xrefs easy/weakcrypt.exe 0x140001130             who calls a function
 
   Packed
   upx -t hard/vault.upx                            is it UPX?

@@ -1,0 +1,18 @@
+#!/bin/bash
+# Strings with the address the program uses for them (not only the file offset): straddr <file> [text]
+# The text filter ignores case. Pass an address to xrefs to see which code uses a string.
+set -u
+if [ $# -lt 1 ] || [ $# -gt 2 ] || [ ! -f "$1" ]; then
+	echo "usage: straddr <file> [text]" >&2
+	exit 2
+fi
+f=$1
+q=${2:-}
+printf '%-12s %-12s %-8s %s\n' address offset section string
+rabin2 -z -- "$f" 2>/dev/null | awk -v q="$q" '
+	# rabin2 -z columns: nth paddr vaddr len size section type string...
+	$1 ~ /^[0-9]+$/ && $2 ~ /^0x/ {
+		s = $0
+		sub(/^ *([^ ]+ +){7}/, "", s)
+		if (q == "" || index(tolower(s), tolower(q))) printf "%-12s %-12s %-8s %s\n", $3, $2, $6, s
+	}'

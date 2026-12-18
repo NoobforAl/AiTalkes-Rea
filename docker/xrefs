@@ -1,0 +1,25 @@
+#!/bin/bash
+# Which code uses an address, a function or a string: xrefs <file> <0xADDR | text>
+# Text is looked up with straddr first (every string that contains it). radare2 analyzes the whole
+# file first: a few seconds, even for the 739 KB static hard sample.
+set -u
+if [ $# -ne 2 ] || [ ! -f "$1" ]; then
+	echo "usage: xrefs <file> <0xADDR | text>" >&2
+	exit 2
+fi
+f=$1
+if [[ $2 =~ ^0[xX][0-9a-fA-F]+$ ]]; then
+	addrs=$2
+else
+	addrs=$(straddr "$f" "$2" | awk 'NR > 1 { print $1 }')
+	if [ -z "$addrs" ]; then
+		echo "no string contains: $2" >&2
+		exit 1
+	fi
+fi
+cmd='aaa'
+for a in $addrs; do
+	cmd="$cmd; ?e; ?e == references to $a; axt @ $a"
+done
+# no -- before the file: radare2 5.5 then opens nothing
+r2 -q -e scr.color=0 -c "$cmd" "$f" 2>/dev/null

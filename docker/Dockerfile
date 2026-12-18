@@ -8,11 +8,11 @@ RUN apt-get update \
 		radare2 ripgrep strace upx-ucl vim-tiny xxd yara \
 	&& rm -rf /var/lib/apt/lists/*
 
-COPY recon /usr/local/bin/recon
+COPY recon straddr xrefs /usr/local/bin/
 COPY cheat.txt /etc/re-cheat.txt
 # a Windows checkout may have CRLF line endings, which break the shebang
-RUN sed -i 's/\r$//' /usr/local/bin/recon /etc/re-cheat.txt \
-	&& chmod 755 /usr/local/bin/recon \
+RUN sed -i 's/\r$//' /usr/local/bin/recon /usr/local/bin/straddr /usr/local/bin/xrefs /etc/re-cheat.txt \
+	&& chmod 755 /usr/local/bin/recon /usr/local/bin/straddr /usr/local/bin/xrefs \
 	&& useradd --create-home --shell /bin/bash re && chmod 755 /home/re \
 	&& mkdir -p /targets /work && chown re:re /work \
 	&& printf '%s\n' "alias cheat='cat /etc/re-cheat.txt'" "alias ll='ls -la'" \
