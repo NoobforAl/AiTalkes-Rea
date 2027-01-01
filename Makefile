@@ -29,8 +29,8 @@ endif
 EASY_BIN = sample/easy/weakcrypt.exe
 
 GHIDRA = node scripts/ghidra.mjs
-BIOME = npx -y @biomejs/biome@2.6.9
-TSC = npx -y -p typescript@5 tsc
+BIOME = npx -y @biomejs/biome@2.6.12
+TSC = npx -y -p typescript@7 tsc
 
 .PHONY: help dev install lint typecheck fix sample record sources clean ghidra ghidra-gui ghidra-easy ghidra-todo ghidra-hard ghidra-hard-upx ghidra-go ghidra-rust mini-agent rea-doctor rea-decompile rea-setup targets info strings functions disasm decompile cfg xrefs search entropy triage shell todo todo-hidden hard hard-go hard-rust hard-all test-prompts test-prompts-dry test-prompt
 
