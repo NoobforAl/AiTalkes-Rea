@@ -1,6 +1,7 @@
 /* contents slide */
 .toc {
 	display: grid;
+	align-content: start;
 	grid-template-columns: 1fr 1fr;
 	grid-auto-flow: column;
 	grid-template-rows: repeat(4, auto);
@@ -13,15 +14,16 @@
 	display: flex;
 	align-items: center;
 	gap: var(--s3);
-	padding: var(--s2) var(--s3);
-	border: 2px solid var(--slide-border);
+	padding: 26px var(--s4);
+	border: 2px solid var(--slide-accent-pale);
 	border-radius: var(--slide-radius-card);
 	background: #fff;
 	color: inherit;
 	text-decoration: none;
-	box-shadow: 0 6px 18px rgba(56, 142, 60, 0.08);
 }
-.toc a:hover {
+.toc a:hover,
+.toc a:focus-visible {
+	outline: none;
 	border-color: var(--slide-accent);
 	background: var(--slide-accent-soft);
 }
@@ -29,29 +31,26 @@
 	flex: none;
 	display: grid;
 	place-items: center;
-	width: 64px;
-	height: 64px;
+	width: 76px;
+	height: 76px;
 	border-radius: 50%;
-	background: var(--slide-accent);
+	background: var(--slide-accent-dark);
 	color: #fff;
-	font: 700 32px var(--slide-mono);
+	font: 700 36px var(--slide-mono);
 }
 .toc .tx {
 	display: flex;
 	flex-direction: column;
 }
 .toc b {
-	font-size: 38px;
+	font-size: 42px;
 	line-height: 1.3;
 	color: var(--slide-ink);
 }
 .toc small {
-	font-size: 26px;
+	font-size: 30px;
 	line-height: 1.4;
 	color: var(--slide-muted);
-}
-.toc b {
-	font-weight: 700;
 }
 
 /* Reveal shows the current slide with display:block, so the flex gap above never applies: space the parts by margin */
@@ -63,8 +62,8 @@
 .card .eg {
 	margin-top: var(--s2);
 	padding-top: var(--s2);
-	border-top: 2px dashed var(--slide-accent-pale);
-	font-size: 26px;
+	border-top: 2px solid var(--slide-accent-pale);
+	font-size: 28px;
 	color: var(--slide-muted);
 }
 .card.risk .eg {
@@ -102,10 +101,9 @@
 .step-card {
 	position: relative;
 	padding: 40px var(--s3) var(--s3);
-	border: 2px solid var(--slide-border);
+	border: 2px solid var(--slide-accent-pale);
 	border-radius: var(--slide-radius-card);
 	background: #fff;
-	box-shadow: 0 10px 30px rgba(56, 142, 60, 0.08);
 }
 .step-card .n {
 	position: absolute;
@@ -116,7 +114,7 @@
 	width: 52px;
 	height: 52px;
 	border-radius: 50%;
-	background: var(--slide-accent);
+	background: var(--slide-accent-dark);
 	color: #fff;
 	font: 700 28px var(--slide-mono);
 }
@@ -127,7 +125,7 @@
 	color: var(--slide-ink);
 }
 .step-card p {
-	font-size: 26px;
+	font-size: 29px;
 	line-height: 1.45;
 }
 
@@ -147,12 +145,12 @@
 	padding: var(--s3) var(--s4);
 }
 .cards.two.dense .card p {
-	font-size: 30px;
+	font-size: 32px;
 	line-height: 1.45;
 }
 .cards.two.dense .card .eg {
-	margin-top: var(--s1);
-	padding-top: var(--s1);
+	margin-top: 12px;
+	padding-top: 12px;
 	font-size: 26px;
 }
 
@@ -303,7 +301,7 @@ table.cmp.three th {
 	color: var(--slide-muted);
 }
 table.cmp.compact.three td:first-child {
-	width: 27%;
+	width: 24%;
 }
 table.cmp.compact.three td:last-child {
 	width: 30%;
@@ -313,6 +311,11 @@ table.cmp.three tr.now td {
 	background: var(--slide-accent-pale);
 	font-weight: 700;
 	color: var(--slide-ink);
+}
+
+/* a list under a terminal inside a card */
+.card .term + .bullets {
+	margin-top: var(--s3);
 }
 
 /* cards as tall as their text */
@@ -335,7 +338,7 @@ table.cmp.three tr.now td {
 	font-weight: 700;
 }
 .card.fact a {
-	color: var(--slide-accent);
+	color: var(--slide-accent-text);
 	text-decoration: underline;
 }
 /* smaller logos, so the fun fact fits above the footer */
@@ -344,8 +347,8 @@ table.cmp.three tr.now td {
 	padding-bottom: var(--s2);
 }
 #tools .card.tool img {
-	width: 116px;
-	height: 116px;
+	width: 136px;
+	height: 136px;
 	margin-bottom: var(--s2);
 }
 
@@ -404,6 +407,7 @@ table.cmp.three tr.now td {
 
 /* left: the chat */
 .gui-chat {
+	mask-image: linear-gradient(transparent, #000 var(--s3)); /* messages that scroll away fade out */
 	flex: 1;
 	min-height: 0;
 	overflow: hidden;
@@ -425,7 +429,7 @@ table.cmp.three tr.now td {
 }
 .gui-msg.you {
 	align-self: flex-end;
-	background: var(--slide-accent);
+	background: var(--slide-accent-dark);
 	color: #fff;
 	border-bottom-right-radius: 4px;
 }
@@ -457,8 +461,8 @@ table.cmp.three tr.now td {
 	transition: all 0.25s;
 }
 .gui-pill.on {
-	background: var(--slide-accent);
-	border-color: var(--slide-accent);
+	background: var(--slide-accent-dark);
+	border-color: var(--slide-accent-dark);
 	color: #fff;
 	box-shadow: 0 6px 16px rgba(76, 175, 80, 0.3);
 }
@@ -483,14 +487,12 @@ table.cmp.three tr.now td {
 	border-color: var(--slide-accent-light);
 }
 .gui-call .gui-label {
-	font: 600 18px var(--slide-font);
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	font: 600 20px var(--slide-font);
 	color: var(--slide-muted);
 }
 .gui-call .gui-tool {
 	font: 700 28px var(--slide-mono);
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .gui-call .gui-arg {
 	font: 400 24px var(--slide-mono);
@@ -523,17 +525,15 @@ table.cmp.three tr.now td {
 	display: block;
 	margin-top: 6px;
 	font: 500 18px var(--slide-mono);
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .gui-ev:empty {
 	display: none;
 }
 .gui-result .gui-label {
 	display: block;
-	font: 600 18px var(--slide-font);
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
-	color: var(--slide-accent-dark);
+	font: 600 20px var(--slide-font);
+	color: var(--slide-accent-text);
 	margin-bottom: 4px;
 }
 
@@ -560,8 +560,114 @@ table.cmp.three tr.now td {
 	transition: background 0.3s;
 }
 .gui-dot.on {
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .gui-dot.on::before {
 	background: var(--slide-accent);
+}
+
+/* ---------- slides with little on them: larger, so they read from the back of the room ---------- */
+.roomy .cards .card p,
+.roomy .cards .card li {
+	font-size: 38px;
+	line-height: 1.55;
+}
+.roomy .card h3 {
+	font-size: 44px;
+}
+.roomy .card .ico {
+	width: 72px;
+	height: 72px;
+	padding: 13px;
+}
+.roomy .card h3:has(.ico) {
+	margin-bottom: var(--s3);
+	font-size: 40px; /* "Results are evidence" stays on one line */
+	line-height: 72px;
+}
+.roomy .flow .node {
+	padding: var(--s4) var(--s1);
+	font-size: 30px;
+}
+.roomy .flow .node b {
+	font-size: 38px;
+}
+.roomy .flow.five .node {
+	font-size: 28px;
+}
+.roomy .flow.five .node b {
+	font-size: 35px;
+}
+.roomy .term .body {
+	font-size: 31px;
+}
+.roomy > .bullets {
+	font-size: 40px;
+}
+.roomy .lane {
+	grid-template-columns: 200px 1fr;
+	margin-bottom: var(--s4);
+}
+.roomy .lane .chips {
+	gap: 12px;
+}
+.roomy .chip {
+	padding: 14px 20px;
+	font-size: 29px;
+}
+.roomy .bytes {
+	gap: 12px;
+	font-size: 34px;
+}
+.roomy .bytes .b {
+	padding: 10px 0;
+}
+.roomy .bytes .b small {
+	font-size: 19px;
+}
+.roomy .plain {
+	font-size: 48px;
+}
+
+/* three ideas and nothing else: the icon leads */
+.poster .cards .card {
+	padding: 56px 44px 64px;
+}
+.poster .card h3:has(.ico) {
+	display: block;
+	font-size: 50px;
+	line-height: 1.25;
+}
+.poster .card .ico {
+	display: block;
+	width: 140px;
+	height: 140px;
+	margin-bottom: 48px;
+	padding: 28px;
+	border-radius: 28px;
+}
+.poster .cards .card p {
+	font-size: 42px;
+}
+
+/* the same for short listings and tables */
+.split.code-l.lg .code {
+	font-size: 26px;
+}
+.split.code-l.xl .code {
+	font-size: 28px;
+}
+table.cmp.compact.three {
+	font-size: 29px;
+}
+
+/* ---------- ?print-pdf ---------- */
+/* Reveal prints slides without padding; only !important beats its !important. No stepper on paper, so every title is at the top */
+html.reveal-print .reveal .slides section:is(.frame, .cover, .divider) {
+	/* biome-ignore lint/complexity/noImportantStyles: overrides Reveal's print stylesheet */
+	padding: 96px var(--s6) 0 !important;
+}
+/* the live stepper and footer; each page has its own footer (preparePrint in js/app.js) */
+html.reveal-print #chrome {
+	display: none;
 }

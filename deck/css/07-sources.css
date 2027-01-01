@@ -5,7 +5,7 @@
 	border: 0;
 	border-bottom: 2px dashed var(--slide-accent);
 	background: none;
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 	font: inherit;
 	cursor: pointer;
 }
@@ -56,14 +56,14 @@
 	color: var(--slide-muted);
 }
 .src-pop .gh {
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .src-pop .close {
 	width: calc(52 * var(--u));
 	height: calc(52 * var(--u));
 	border: 0;
 	border-radius: 50%;
-	background: var(--slide-accent);
+	background: var(--slide-accent-dark);
 	color: #fff;
 	font: 700 calc(26 * var(--u)) / 1 var(--slide-font);
 	cursor: pointer;

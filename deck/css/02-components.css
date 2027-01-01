@@ -37,7 +37,7 @@
 	display: inline-block;
 	padding: 4px 20px;
 	border-radius: 999px;
-	background: var(--slide-accent);
+	background: var(--slide-accent-dark);
 	color: #fff;
 	font: 600 24px var(--slide-font);
 }
@@ -46,7 +46,7 @@
 }
 .badge.pale {
 	background: var(--slide-accent-soft);
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .callout {
 	background: var(--slide-accent-soft);
@@ -66,7 +66,7 @@
 	content: "";
 	position: absolute;
 	left: 0;
-	top: 24px;
+	top: calc(0.5lh - 7px); /* the middle of the first line, at any font size */
 	width: 14px;
 	height: 14px;
 	border-radius: 50%;
@@ -152,7 +152,7 @@
 	background: var(--slide-accent-soft);
 	padding: 10px 24px;
 	font: 600 22px var(--slide-mono);
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 	display: flex;
 	gap: 10px;
 	align-items: center;
@@ -170,7 +170,7 @@
 	min-height: 120px;
 }
 .term .p {
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 	font-weight: 600;
 }
 .term .o {
@@ -289,7 +289,23 @@
 	display: flex !important;
 }
 .divider h2 {
-	font-size: 80px;
+	max-width: 1160px; /* clear of the circle */
+	font-size: 88px;
+	line-height: 1.2;
+}
+.reveal .divider > p {
+	font-size: 42px;
+}
+.divider .blob .ico {
+	position: absolute;
+	left: 190px;
+	top: 210px;
+	width: 340px;
+	height: 340px;
+	padding: 0;
+	background: none;
+	color: var(--slide-accent);
+	stroke-width: 1;
 }
 /* a recording's result worth reading: the decrypted plaintext */
 .tk-ok {

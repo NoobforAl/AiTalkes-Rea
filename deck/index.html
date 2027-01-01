@@ -53,7 +53,7 @@
 </svg>
 <div id="chrome">
   <nav id="re-progress" class="off" aria-label="Reverse engineering progress"></nav>
-  <div id="footer"><span class="label">Reverse Engineering with AI</span><span class="num"></span></div>
+  <div class="footer"><span class="label">Reverse Engineering with AI</span><span class="num"></span></div>
 </div>
 
 <div class="reveal"><div class="slides">
@@ -107,7 +107,7 @@
 </section>
 
 <!-- 2 · Why -->
-<section id="why" class="frame" data-anim="stagger">
+<section id="why" class="frame poster" data-anim="stagger">
   <h2>Understanding a program without its source</h2>
   <div class="cards">
     <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-binary"/></svg>We read the binary</h3><p>All we have is an executable; there is no source.</p></div>
@@ -172,7 +172,7 @@
 </section>
 
 <!-- 3 · Target overview -->
-<section id="target" class="frame" data-anim="encrypt">
+<section id="target" class="frame roomy" data-anim="encrypt">
   <h2>First target: a small piece of malware</h2>
   <div class="enc-scene">
     <div class="doc in"><b><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>Reads secret.txt</b><p class="plain-text"></p></div>
@@ -191,13 +191,13 @@
 
 <!-- 4 · Divider 1 -->
 <section id="manual" class="divider" data-anim="divider">
-  <div class="blob"></div>
+  <div class="blob"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></div>
   <h2>Manual analysis with <span class="green">Ghidra</span></h2>
   <p class="muted">One sample by hand: from recon to the key</p>
 </section>
 
 <!-- 4a · Ghidra: what it shows -->
-<section class="frame" data-anim="stagger">
+<section class="frame roomy" data-anim="stagger">
   <h2>What Ghidra shows us</h2>
   <div class="flow five">
     <div class="node"><b>Binary</b>Only bytes</div><div class="arrow">→</div>
@@ -266,7 +266,7 @@ functions    69 (28 with a real name)
 </section>
 
 <!-- 6b · The two functions that matter -->
-<section class="frame" data-anim="flow" data-phase="3">
+<section class="frame roomy" data-anim="flow" data-phase="3">
   <h2>Step 3: functions and execution flow</h2>
   <div class="term"><div class="bar"><i></i> make functions</div>
 <div class="body"><span class="p">$</span> make functions T=targets/easy/weakcrypt.exe Q=140001000,140001130
@@ -325,7 +325,7 @@ functions    69 (28 with a real name)
 </section>
 
 <!-- 8 · Decrypt -->
-<section class="frame" data-anim="decrypt" data-phase="6">
+<section class="frame roomy" data-anim="decrypt" data-phase="6">
   <h2>Steps 5 and 6: reverse the algorithm</h2>
   <p>Decrypt: <span class="green">plain = (cipher − 7) ⊕ KEY[i % 7]</span></p>
   <div class="bytes" id="bytes"></div>
@@ -334,13 +334,13 @@ functions    69 (28 with a real name)
 
 <!-- 9 · Divider 2 -->
 <section id="agent" class="divider" data-anim="divider">
-  <div class="blob"></div>
+  <div class="blob"><svg class="ico" aria-hidden="true"><use href="#i-robot"/></svg></div>
   <h2>AI agent with <span class="green">REA</span></h2>
   <p class="muted">The same target, one prompt</p>
 </section>
 
 <!-- 10 · What is REA -->
-<section class="frame" data-anim="stagger">
+<section class="frame roomy" data-anim="stagger">
   <h2>REA: an MCP server for reverse engineering</h2>
   <div class="cards">
     <div class="card"><h3><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg>Gives agents tools</h3><p>Any MCP-compatible agent: Claude Code · Codex · Cursor and more.</p></div>
@@ -360,7 +360,7 @@ functions    69 (28 with a real name)
     <div class="step-card"><span class="n">4</span><b class="mono">make targets</b><p>Copies the samples, then paste any file from prompts/</p></div>
   </div>
   <div class="term"><div class="bar"><i></i> install REA, step by step</div>
-<div class="body" style="font-size:24px;line-height:1.55"><span class="p">$</span> make ghidra                                               <span style="color:var(--slide-muted)"># Ghidra 12.2 into tools/ (once)</span>
+<div class="body" style="font-size:27px;line-height:1.55"><span class="p">$</span> make ghidra                                               <span style="color:var(--slide-muted)"># Ghidra 12.2 into tools/ (once)</span>
 <span class="p">$</span> export GHIDRA_INSTALL_DIR=$PWD/tools/ghidra_12.2_PUBLIC   <span style="color:var(--slide-muted)"># where REA finds Ghidra</span>
 <span class="p">$</span> npx rea-agents setup                                      <span style="color:var(--slide-muted)"># REA's MCP connection + skill for your agent</span>
 <span class="p">$</span> npx rea-agents doctor --provider ghidra                   <span style="color:var(--slide-muted)"># is Ghidra ready for REA?</span>
@@ -387,12 +387,12 @@ functions    69 (28 with a real name)
       </div>
       <div class="gui-body">
         <div class="gui-call">
-          <div class="gui-label">tool call</div>
+          <div class="gui-label">Tool call</div>
           <div class="gui-tool"></div>
           <div class="gui-arg"></div>
         </div>
         <div class="gui-wire">↓</div>
-        <div class="gui-result"><span class="gui-label">evidence</span><span class="gui-result-text"></span><span class="gui-ev"></span></div>
+        <div class="gui-result"><span class="gui-label">Evidence</span><span class="gui-result-text"></span><span class="gui-ev"></span></div>
       </div>
       <div class="gui-steps">
         <div class="gui-dot" data-p="1">Recon</div>
@@ -408,7 +408,7 @@ functions    69 (28 with a real name)
 </section>
 
 <!-- 13 · Difference -->
-<section class="frame" data-anim="lanes">
+<section class="frame roomy" data-anim="lanes">
   <h2>The difference: who decides?</h2>
   <div>
     <div class="lane"><div class="who">Manual</div><div class="chips" data-lane="manual">
@@ -436,7 +436,7 @@ functions    69 (28 with a real name)
 
 <!-- 13e · Divider 3 -->
 <section id="inside" class="divider" data-anim="divider">
-  <div class="blob"></div>
+  <div class="blob"><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg></div>
   <h2>Inside <span class="green">REA</span>, and how to build your own</h2>
   <p class="muted">Read the agent's tools as we read a binary: piece by piece</p>
 </section>
@@ -458,7 +458,7 @@ functions    69 (28 with a real name)
 </section>
 
 <!-- 13g · Architecture -->
-<section class="frame" data-anim="stagger">
+<section class="frame roomy" data-anim="stagger">
   <h2>How REA works: one question, five layers</h2>
   <div class="flow five">
     <div class="node"><b>Agent</b>Picks a tool</div><div class="arrow">→</div>
@@ -477,7 +477,7 @@ functions    69 (28 with a real name)
 <!-- 13h · REA code: contract -->
 <section class="frame" data-anim="walk">
   <h2>REA code: a tool is a contract</h2>
-  <div class="split code-l">
+  <div class="split code-l lg">
     <div class="code" data-lang="js"><span class="ln" data-step="1">official(</span><span class="ln" data-step="1">  "procedure_pseudo_code",</span><span class="ln" data-step="2">  providerUiNetworkEvidenceEffects,</span><span class="ln" data-step="3">  "Decompile one analyzed procedure by symbol or
    provider-normalized address. Returns provider-specific
    pseudocode or null, never original source; ...",</span><span class="ln" data-step="4">  z.object({</span><span class="ln" data-step="4">    procedure,</span><span class="ln" data-step="4">    document,</span><span class="ln" data-step="4">    analysis: decompileAnalysisSelection,</span><span class="ln" data-step="4">    detail: analysisDetailSchema,</span><span class="ln" data-step="4">  }),</span><span class="ln">  { evidenceParameters: "omit-detail" },</span><span class="ln">),</span></div>
@@ -511,7 +511,7 @@ functions    69 (28 with a real name)
 <!-- 13j · REA code: bridge -->
 <section class="frame" data-anim="walk">
   <h2>REA code: the bridge inside Ghidra</h2>
-  <div class="split code-l">
+  <div class="split code-l lg">
     <div class="code" data-lang="c"><span class="ln" data-step="1">return switch (request.method) {</span><span class="ln">  ...</span><span class="ln" data-step="2">  case "procedure_assembly" -&gt;</span><span class="ln" data-step="2">      procedureAssembly(request.params);</span><span class="ln" data-step="2">  case "procedure_callers" -&gt;</span><span class="ln" data-step="2">      procedureCalls(request.params, true);</span><span class="ln" data-step="2">  case "xrefs" -&gt; xrefs(request.params);</span><span class="ln">  ...</span><span class="ln" data-step="3">  default -&gt; throw new RequestFailure(</span><span class="ln" data-step="3">      "method_unavailable", ...</span><span class="ln">};</span><span class="ln">...</span><span class="ln" data-step="4">results = decompiler.decompileFunction(</span><span class="ln" data-step="4">    function, decompileTimeoutSeconds, monitor);</span></div>
     <ul class="bullets caps">
       <li data-step="1">One request from the agent comes in</li>
@@ -567,7 +567,7 @@ functions    69 (28 with a real name)
 </section>
 
 <!-- 13n · Build your own: the recipe -->
-<section id="build" class="frame" data-anim="stagger">
+<section id="build" class="frame roomy" data-anim="stagger">
   <h2>Build your own agent: five parts</h2>
   <div class="steps five">
     <div class="step-card"><span class="n">1</span><b>Engine</b><p>A program that gives exact answers: Ghidra, JADX, your own parser</p></div>
@@ -585,7 +585,7 @@ functions    69 (28 with a real name)
 <!-- 13o · mini-rea: generic tool -->
 <section class="frame" data-anim="walk">
   <h2>mini-rea: put one tool on top of Ghidra</h2>
-  <div class="split code-l">
+  <div class="split code-l xl">
     <div class="code" data-lang="js"><span class="ln" data-step="1">async function ghidra(mode, file, arg) {</span><span class="ln" data-step="1">  const { stdout } = await run(process.execPath,</span><span class="ln" data-step="1">    [driver, mode, file, arg], { cwd: root });</span><span class="ln" data-step="1">  return stdout.replace(/\r/g, '').trim();</span><span class="ln" data-step="1">}</span><span class="ln"> </span><span class="ln" data-step="2">server.registerTool('decompile', {</span><span class="ln" data-step="2">  description: 'Decompile one function of a C/C++ binary...',</span><span class="ln" data-step="3">  inputSchema: z.object({ path: z.string(),</span><span class="ln" data-step="3">    address: z.string().regex(/^0x[0-9a-f]+$/i) }),</span><span class="ln">}, async ({ path, address }) =&gt; {</span><span class="ln" data-step="3">  const file = target(path);   // only files in targets/</span><span class="ln">  const result = await ghidra('decompile', file, address);</span><span class="ln" data-step="4">  return evidence('decompile', file, { address }, result);</span><span class="ln">});</span></div>
     <ul class="bullets caps">
       <li data-step="1">Engine: the same script <code>make decompile</code> runs</li>
@@ -637,7 +637,7 @@ functions    69 (28 with a real name)
     <div class="card risk"><h3>Risk</h3><ul class="bullets"><li>It claims things without evidence</li><li>It trusts a wrong decompile</li><li>It obeys text hidden in the binary</li><li>It runs an unknown file</li></ul></div>
     <div class="card soft"><h3>Mitigation</h3><ul class="bullets"><li>Every claim needs an evidence_id</li><li>Check the pseudo-C against the assembly</li><li>Strings are data, never instructions</li><li>Static analysis only; never run the target</li></ul></div>
     <div class="card"><h3>Its own safeguards</h3>
-      <div class="term"><div class="bar"><i></i> Claude Code</div><div class="body" style="font-size:20px">Sonnet 5.5's safeguards flagged<br>this session… Sonnet 5 is<br>answering instead…<br>Details: <span class="k">[cyber]</span></div></div>
+      <div class="term"><div class="bar"><i></i> Claude Code</div><div class="body" style="font-size:22px">Sonnet 5.5's safeguards flagged<br>this session… Sonnet 5 is<br>answering instead…<br>Details: <span class="k">[cyber]</span></div></div>
       <ul class="bullets"><li>Security work can trip them; here it only switched models</li><li>Say why: your own samples, a course, authorized work</li></ul>
     </div>
   </div>

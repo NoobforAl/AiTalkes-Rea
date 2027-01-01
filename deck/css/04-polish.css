@@ -1,13 +1,9 @@
 /* ---------- UI polish ---------- */
 /* title marker + footer */
 .reveal .slides section.frame > h2::before {
-	background: linear-gradient(180deg, var(--slide-accent-light), var(--slide-accent-dark));
 	width: 10px;
 }
-#footer {
-	background: linear-gradient(0deg, #fff 55%, rgba(255, 255, 255, 0));
-}
-#footer .label {
+.footer .label {
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -15,14 +11,14 @@
 	font-weight: 600;
 	letter-spacing: 0.3px;
 }
-#footer .label::before {
+.footer .label::before {
 	content: "";
 	width: 12px;
 	height: 12px;
 	border-radius: 50%;
 	background: var(--slide-accent);
 }
-#footer .num {
+.footer .num {
 	font-family: var(--slide-mono);
 	font-weight: 600;
 }
@@ -31,40 +27,25 @@
 	background: var(--slide-accent-soft);
 }
 .reveal .progress span {
-	background: linear-gradient(90deg, var(--slide-accent-dark), var(--slide-accent-light));
+	background: var(--slide-accent);
 }
 
-/* cards */
+/* cards: an outline for a normal card, a pale-green fill for the one to look at */
 .card {
 	position: relative;
 	overflow: hidden;
-	border-color: var(--slide-border);
-	box-shadow:
-		0 10px 30px rgba(56, 142, 60, 0.08),
-		0 2px 6px rgba(0, 0, 0, 0.04);
-}
-.card::before {
-	content: "";
-	position: absolute;
-	top: 0;
-	right: 0;
-	left: 0;
-	height: 8px;
-	background: linear-gradient(90deg, var(--slide-accent), var(--slide-accent-light));
+	border-color: var(--slide-accent-pale);
+	box-shadow: none;
 }
 .card.soft {
-	background: linear-gradient(160deg, var(--slide-accent-soft), #fff 130%);
+	background: var(--slide-accent-soft);
 }
-.card.risk::before {
-	background: var(--slide-danger);
-}
-.card h3 {
-	margin-top: 8px;
+.card.risk {
+	border-color: var(--slide-danger);
 }
 .callout {
 	position: relative;
 	padding-left: 112px;
-	box-shadow: 0 6px 20px rgba(56, 142, 60, 0.1);
 }
 .callout::before {
 	content: "✓";
@@ -75,7 +56,7 @@
 	width: 52px;
 	height: 52px;
 	border-radius: 50%;
-	background: var(--slide-accent);
+	background: var(--slide-accent-dark);
 	color: #fff;
 	display: grid;
 	place-items: center;
@@ -86,21 +67,15 @@
 }
 
 /* code & terminal */
-.code {
-	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
-}
 .code .hl {
 	box-shadow: inset 6px 0 0 var(--slide-accent);
-}
-.term {
-	box-shadow: 0 10px 30px rgba(56, 142, 60, 0.1);
 }
 .term .bar {
 	padding: 14px 24px;
 	border-bottom: 2px solid var(--slide-accent-pale);
 }
 .term .bar i {
-	margin-right: 44px;
+	margin-right: 54px; /* the other two dots are its shadows */
 	background: #ef9a9a;
 	box-shadow:
 		22px 0 0 #ffe082,
@@ -111,12 +86,8 @@
 }
 
 /* flow + map */
-.flow .node {
-	box-shadow: 0 8px 24px rgba(56, 142, 60, 0.08);
-}
 .flow .node.key {
-	background: linear-gradient(160deg, var(--slide-accent-light), var(--slide-accent-dark));
-	box-shadow: 0 12px 30px rgba(56, 142, 60, 0.3);
+	box-shadow: 0 8px 20px rgba(56, 142, 60, 0.25);
 }
 .flow .node.key span {
 	color: #fff;
@@ -146,7 +117,6 @@
 	background: var(--slide-accent-soft);
 }
 .chip {
-	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
 	transition:
 		background 0.25s,
 		color 0.25s;
@@ -185,7 +155,7 @@
 	position: absolute;
 	right: 70px;
 	top: 300px;
-	width: 560px;
+	width: 590px;
 	direction: ltr;
 	text-align: left;
 	background: #fff;
@@ -199,7 +169,7 @@
 	background: var(--slide-accent-soft);
 	padding: 10px 22px;
 	font: 600 20px var(--slide-mono);
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 	display: flex;
 	align-items: center;
 	border-bottom: 2px solid var(--slide-accent-pale);
@@ -231,7 +201,7 @@
 	box-shadow: inset 6px 0 0 var(--slide-accent);
 }
 .cover .deco .r.hot b {
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .cover .deco .bar i {
 	margin-right: 72px;
@@ -243,12 +213,6 @@
 .card li {
 	font-size: 34px;
 	line-height: 1.7;
-}
-.cards .card {
-	min-height: 300px;
-}
-.cards.two .card {
-	min-height: 260px;
 }
 
 /* compact comparison table (detection toolchain slide) */
@@ -278,6 +242,7 @@ table.cmp.compact td:last-child {
 }
 .callout {
 	line-height: 1.45;
+	text-wrap: pretty;
 }
 
 /* inline code in titles and notes */

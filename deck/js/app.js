@@ -55,12 +55,42 @@ const ownStyles = new Map(
 	q(document, '.slides section [style]').map((el) => [el, el.style.cssText])
 );
 
+/** The label in the footer: the part of the talk this slide belongs to. */
+const footerLabel = must(document, '.footer .label');
+/** The title of the talk, as written in index.html. */
+const talkTitle = footerLabel.textContent;
+/** The parts of the talk: the id of each part's first slide and its title, from the Contents slide. */
+const parts = new Map(
+	q(document, '.toc a').map((a) => [
+		(a.getAttribute('href') ?? '').replace('#/', ''),
+		must(a, 'b').textContent,
+	])
+);
+
+/** The part of the talk a slide belongs to; the talk's title before the first part and on the last slide.
+ * @param {HTMLElement} s
+ * @returns {string | null} */
+function partOf(s) {
+	if (s.classList.contains('cover')) {
+		return talkTitle;
+	}
+	const slides = deck.getSlides();
+	for (let i = slides.indexOf(s); i >= 0; i--) {
+		const title = parts.get(slides[i].id);
+		if (title) {
+			return title;
+		}
+	}
+	return talkTitle;
+}
+
 /** Runs when a slide is shown: resets the previous slide's effects, then plays this slide's animation.
  * @param {{ currentSlide: HTMLElement }} e */
 function enter(e) {
 	const s = e.currentSlide;
 	const idx = deck.getSlides().indexOf(s);
-	must(document, '#footer .num').textContent = `${idx + 1} / ${deck.getTotalSlides()}`;
+	must(document, '.footer .num').textContent = `${idx + 1} / ${deck.getTotalSlides()}`;
+	footerLabel.textContent = partOf(s);
 	if (state.tl) {
 		state.tl.kill();
 		state.tl = null;
@@ -118,11 +148,21 @@ function fitChrome() {
 }
 deck.on('ready', fitChrome);
 deck.on('resize', fitChrome);
-deck.on('pdf-ready', () => {
+/** Print: every slide is laid out at once, so the graph is drawn now and each page gets a footer of its own.
+ * @returns {void} */
+function preparePrint() {
 	for (const s of q(document, '[data-anim=graph]')) {
 		showGraph(s);
 	}
-}); // print: every slide is laid out at once
+	const footer = must(chrome, '.footer');
+	deck.getSlides().forEach((s, i) => {
+		const own = /** @type {HTMLElement} */ (footer.cloneNode(true));
+		must(own, '.label').textContent = partOf(s);
+		must(own, '.num').textContent = `${i + 1} / ${deck.getTotalSlides()}`;
+		s.parentElement?.append(own);
+	});
+}
+deck.on('pdf-ready', preparePrint);
 deck.on('ready', enter);
 deck.on('slidechanged', enter);
 deck.initialize();

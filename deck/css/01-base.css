@@ -44,6 +44,7 @@
 	--slide-muted: #475569;
 	--slide-accent: #4caf50;
 	--slide-accent-dark: #388e3c;
+	--slide-accent-text: #2e7d32; /* green words: 5:1 on white, 4.5:1 on accent-soft */
 	--slide-accent-light: #66bb6a;
 	--slide-accent-soft: #e8f5e9;
 	--slide-accent-pale: #c8e6c9;
@@ -106,8 +107,23 @@ body {
 	font-size: 40px;
 	font-weight: 700;
 }
+.reveal h2 {
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+/* reset.css takes the weight off <b> */
+.reveal b {
+	font-weight: 700;
+}
+/* code is shown as it is typed: no arrow for "->", no merged "..." (the `font` shorthand would switch ligatures back on) */
+.reveal .slides *,
+.src-pop * {
+	/* biome-ignore lint/complexity/noImportantStyles: must win over every later `font` shorthand */
+	font-variant-ligatures: no-contextual !important;
+}
 .reveal p {
 	margin: 0;
+	text-wrap: pretty;
 	line-height: 1.6;
 }
 .reveal ul {
@@ -118,6 +134,7 @@ body {
 }
 .reveal li {
 	line-height: 1.6;
+	text-wrap: pretty;
 }
 .ltr {
 	direction: ltr;
@@ -126,7 +143,7 @@ body {
 	font-family: var(--slide-mono);
 }
 .green {
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .muted {
 	color: var(--slide-muted);
@@ -170,7 +187,7 @@ body {
 	pointer-events: none;
 	z-index: 20;
 }
-#footer {
+.footer {
 	position: absolute;
 	left: 0;
 	right: 0;
@@ -178,7 +195,7 @@ body {
 	height: 80px;
 	pointer-events: none;
 }
-#footer .num {
+.footer .num {
 	position: absolute;
 	right: 64px;
 	bottom: 28px;
@@ -186,7 +203,7 @@ body {
 	color: var(--slide-muted);
 	direction: ltr;
 }
-#footer .label {
+.footer .label {
 	position: absolute;
 	left: 64px;
 	bottom: 28px;
@@ -206,9 +223,8 @@ body {
 	transition: opacity 0.3s;
 	padding: 16px 32px 14px;
 	background: #fff;
-	border: 2px solid var(--slide-border);
+	border: 2px solid var(--slide-accent-pale);
 	border-radius: 24px;
-	box-shadow: 0 8px 28px rgba(56, 142, 60, 0.1);
 }
 #re-progress.off {
 	opacity: 0;
@@ -229,7 +245,7 @@ body {
 	left: 0;
 	height: 100%;
 	width: 0;
-	background: linear-gradient(90deg, var(--slide-accent-dark), var(--slide-accent-light));
+	background: var(--slide-accent);
 	border-radius: 2px;
 }
 #re-progress .step {
@@ -254,14 +270,14 @@ body {
 	transition: all 0.35s;
 }
 #re-progress .step.done .dot {
-	background: var(--slide-accent);
-	border-color: var(--slide-accent);
+	background: var(--slide-accent-dark);
+	border-color: var(--slide-accent-dark);
 	color: #fff;
 }
 #re-progress .step.now .dot {
 	background: #fff;
 	border-color: var(--slide-accent);
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 	box-shadow: 0 0 0 8px var(--slide-accent-soft);
 }
 #re-progress .step.now,
@@ -269,5 +285,5 @@ body {
 	color: var(--slide-ink);
 }
 #re-progress .step.now span {
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }

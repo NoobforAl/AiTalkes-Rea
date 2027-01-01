@@ -12,7 +12,7 @@
 	box-sizing: border-box;
 	border-radius: 16px;
 	background: var(--slide-accent-soft);
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 	fill: none;
 	stroke: currentColor;
 	stroke-width: 1.8;
@@ -48,7 +48,6 @@
 	background: #fff;
 	border: 2px solid var(--slide-accent-pale);
 	border-radius: var(--slide-radius-card);
-	box-shadow: 0 8px 24px rgba(56, 142, 60, 0.08);
 }
 .enc-scene .doc b {
 	display: flex;
@@ -100,8 +99,8 @@
 	width: 400px;
 	padding: 26px 0;
 	border-radius: var(--slide-radius-panel);
-	background: linear-gradient(160deg, var(--slide-accent-light), var(--slide-accent-dark));
-	box-shadow: 0 12px 30px rgba(56, 142, 60, 0.3);
+	background: var(--slide-accent-dark);
+	box-shadow: 0 8px 20px rgba(56, 142, 60, 0.25);
 	font-size: 30px;
 	color: #fff;
 }
@@ -121,7 +120,7 @@
 	background: #fff;
 	font: 600 28px / 56px var(--slide-mono);
 	text-align: center;
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 	visibility: hidden;
 }
 .enc-scene .tok.scrambled {
@@ -143,7 +142,6 @@
 	border: 2px solid var(--slide-accent-pale);
 	border-radius: var(--slide-radius-card);
 	background: #fff;
-	box-shadow: 0 10px 30px rgba(56, 142, 60, 0.1);
 }
 .dots {
 	display: grid;
@@ -191,5 +189,5 @@
 	margin-bottom: 0;
 }
 .reveal .counts li:last-child b {
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }

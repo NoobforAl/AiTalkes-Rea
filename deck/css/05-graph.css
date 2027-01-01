@@ -23,7 +23,7 @@
 	background: var(--slide-accent-soft);
 	border-bottom: 2px solid var(--slide-accent-pale);
 	font: 600 20px / 28px var(--slide-mono);
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .cfg-head i {
 	font-style: normal;
@@ -81,7 +81,7 @@
 	white-space: nowrap;
 }
 .cfg-label.true {
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .cfg-label.false {
 	color: #c2410c;

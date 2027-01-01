@@ -74,6 +74,9 @@ const C_KW = new Set([
 	'switch',
 	'case',
 	'sizeof',
+	'default', // the Java of REA's bridge is colored as C
+	'throw',
+	'new',
 	'static',
 	'const',
 	'struct',

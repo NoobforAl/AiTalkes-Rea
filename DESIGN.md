@@ -27,7 +27,8 @@ The result should feel like a polished technology/education presentation, not a 
 | `canvas` | `#FFFFFF` | Default slide background |
 | `ink` | `#000000` | Main headings and high-priority text |
 | `accent` | `#4CAF50` | Brand green, key numbers, emphasis, progress markers |
-| `accent-dark` | `#388E3C` | Green text on pale surfaces; stronger emphasis |
+| `accent-dark` | `#388E3C` | Green fills that carry white text: badges, chips, step numbers, the key node |
+| `accent-text` | `#2E7D32` | Green words, on white and on pale green (contrast 5.1:1 and 4.6:1) |
 | `accent-light` | `#66BB6A` | Secondary green accents and diagrams |
 | `accent-soft` | `#E8F5E9` | Highlight panels, quote cards, callouts |
 | `accent-pale` | `#C8E6C9` | Light borders, separators, subtle fills |
@@ -49,7 +50,7 @@ The result should feel like a polished technology/education presentation, not a 
 - Red is reserved for warnings, risks, failures, or negative comparisons.
 - Black is the default title color. Body copy should usually be `#292D32` or `#475569`.
 - Do not use `#979797` for small or essential text; contrast may be too low on white.
-- Avoid large areas of saturated green with black text unless contrast and visual balance have been checked. Prefer white text on green for compact labels and black/dark text on pale green for large text blocks.
+- Avoid large areas of saturated green with black text unless contrast and visual balance have been checked. Use white text on `accent-dark` (not on `accent`, where it is only 2.8:1) for compact labels and black/dark text on pale green for large text blocks.
 - Keep each slide to white + one main green + neutrals, with at most one supporting accent unless a chart needs more.
 
 ## 3. Typography — English / LTR
@@ -100,7 +101,10 @@ These are slide-design recommendations, not website CSS sizes.
 - Leave generous whitespace. Do not fill every empty area.
 - Use 2-column layouts only when both sides are short and meaningfully comparable.
 - The primary reading flow begins at the upper-left and proceeds rightward.
-- Put slide number and optional deck/section label in a consistent footer position. A common convention is the section label bottom-left and the slide number bottom-right; choose one convention and keep it stable.
+- The footer shows the part of the talk bottom-left and the slide number bottom-right. The part comes from the Contents
+  slide by itself (`partOf` in `js/app.js`): link a new part there and its slides get the label.
+- A slide with little on it gets larger type, not empty space: `class="frame roomy"`, or `frame poster` for three cards
+  and nothing else. Code slides with few lines take `split code-l lg` (26 px) or `xl` (28 px).
 - Keep decorative green rules, corner marks, or small geometric motifs consistent and subtle.
 
 ### Spacing scale
@@ -120,7 +124,9 @@ Use larger gaps between separate content groups and smaller gaps within a card. 
   the order is the point: the Contents list, the stepper (Step 1–6) and the numbered step circles of a how-to.
 - A card may end with one quiet line under a thin rule (`.eg`), e.g. "Cost: …"; keep it to one line.
 - Prefer a subtle `#F0F0F0` border or pale-green border over heavy outlines.
-- Shadows should be restrained and low-contrast. Avoid floating-card effects on every element.
+- Cards, code and terminals are flat: a pale-green outline, no shadow, no colored bar on top. The one card to look at is
+  filled with pale green (`.card.soft`). Keep shadows for things that really lie on top: the key node, the cover panel,
+  pictures.
 - Use a consistent stroke width for icons and diagrams.
 - Prefer simple line icons over emoji in formal or technical decks.
 - Do not place body text over busy images. Add a clean surface or overlay if necessary.
@@ -138,7 +144,7 @@ Use larger gaps between separate content groups and smaller gaps within a card. 
 ### B. Section divider
 - A short label in green; no big section number (the Contents slide numbers the sections).
 - One strong title, ideally 3–7 words.
-- Pale-green block or simple geometric motif.
+- The pale-green circle with one line icon for the part (`.blob .ico`).
 - Minimal additional text.
 
 ### C. Standard content
@@ -179,6 +185,7 @@ Use larger gaps between separate content groups and smaller gaps within a card. 
 ### H. Code / technical slide
 - Use a near-white or very light-gray code panel.
 - Use a monospaced font for code and preserve LTR direction inside code blocks.
+- Ligatures are off: `->`, `=>` and `...` look the way they are typed and printed.
 - Limit the code to the smallest useful excerpt.
 - Syntax colors come from `js/highlight.js` (token colors in `css/02-components.css`): C, JS, asm, command lines and
   command output, in every terminal and listing, static or animated. Commands: program purple, make target blue,
@@ -263,6 +270,7 @@ Framework-agnostic CSS-style tokens:
   --slide-muted: #475569;
   --slide-accent: #4CAF50;
   --slide-accent-dark: #388E3C;
+  --slide-accent-text: #2E7D32;
   --slide-accent-light: #66BB6A;
   --slide-accent-soft: #E8F5E9;
   --slide-accent-pale: #C8E6C9;

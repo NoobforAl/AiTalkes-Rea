@@ -20,8 +20,8 @@
 	margin-bottom: 8px;
 }
 .flow .node.key {
-	background: var(--slide-accent);
-	border-color: var(--slide-accent);
+	background: var(--slide-accent-dark);
+	border-color: var(--slide-accent-dark);
 }
 .flow .node.key,
 .flow .node.key b {
@@ -57,7 +57,7 @@
 .bytes .b.dec {
 	background: var(--slide-accent-soft);
 	border-color: var(--slide-accent);
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 }
 .plain {
 	direction: ltr;
@@ -67,6 +67,8 @@
 	border-radius: var(--slide-radius-panel);
 	padding: var(--s3) var(--s4);
 	color: #000;
+	display: grid;
+	align-items: center;
 	min-height: 72px;
 }
 
@@ -97,8 +99,8 @@
 	font: 500 26px var(--slide-font);
 }
 .chip.on {
-	background: var(--slide-accent);
-	border-color: var(--slide-accent);
+	background: var(--slide-accent-dark);
+	border-color: var(--slide-accent-dark);
 	color: #fff;
 }
 .chip.human::before {
@@ -232,9 +234,9 @@ table.cmp td:last-child {
 /* two commands side by side */
 .term .body.duo {
 	display: grid;
-	grid-template-columns: 0.68fr 1fr;
+	grid-template-columns: 0.58fr 1fr;
 	gap: var(--s4);
-	font-size: 22px;
+	font-size: 24px;
 }
 .cut {
 	color: var(--slide-muted);

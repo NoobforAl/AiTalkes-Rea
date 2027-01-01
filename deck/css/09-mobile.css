@@ -54,7 +54,7 @@
 	border: 2px solid var(--slide-accent);
 	border-radius: 999px;
 	background: #fff;
-	color: var(--slide-accent-dark);
+	color: var(--slide-accent-text);
 	font: 600 18px var(--slide-font);
 }
 
